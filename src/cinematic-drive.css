@@ -1,0 +1,257 @@
+/* Cinematic night-drive art direction
+   Layered over the existing experience; journey data, editor and storage stay intact. */
+
+:root {
+  --night: #050914;
+  --navy: #0a1222;
+  --gold: #d8bd8a;
+  --gold-bright: #f3dfb8;
+  --silver: #e5e9f1;
+  --muted: #aeb8ca;
+}
+
+html, body, #root { width: 100%; min-height: 100%; background: #050914; }
+body {
+  background:
+    radial-gradient(ellipse at 50% 4%, rgba(49,67,108,.34), transparent 54%),
+    linear-gradient(180deg,#050914 0%,#0a1221 58%,#050914 100%);
+}
+.drive-app { background: #050914; }
+.drive-app .starscape {
+  z-index: 1;
+  opacity: .74;
+  background:
+    radial-gradient(ellipse 62% 43% at 48% 20%, rgba(79,96,142,.2), transparent 76%),
+    radial-gradient(ellipse 80% 42% at 80% 68%, rgba(25,49,82,.24), transparent 72%),
+    linear-gradient(180deg,rgba(4,8,17,.08),rgba(4,8,17,.1));
+  mix-blend-mode: screen;
+}
+.drive-app .sky-star { background: rgba(231,237,249,.72); box-shadow: 0 0 7px rgba(206,220,246,.32); }
+.drive-app .sky-star--bright { background:#fff1d1; box-shadow:0 0 10px rgba(255,229,179,.72),0 0 26px rgba(188,207,244,.24); }
+.drive-app .ambient-glow { z-index: 2; width: 80vw; height: 80vw; top: 44%; background:radial-gradient(ellipse,rgba(75,98,145,.12),transparent 68%); }
+
+.drive-app .site-header {
+  z-index: 30;
+  height: 68px;
+  padding-inline: clamp(20px,4.2vw,68px);
+  border: 0;
+  background: linear-gradient(180deg,rgba(3,7,15,.68),rgba(3,7,15,.08));
+}
+.drive-app .wordmark { color:rgba(235,231,222,.72); font-size:8px; letter-spacing:.2em; }
+.drive-app .wordmark__symbol { color:#e0c99b; filter:drop-shadow(0 0 9px rgba(222,194,142,.45)); }
+.drive-app .privacy-chip { opacity:.58; }
+.drive-app .admin-trigger {
+  width:40px;height:40px;border-color:rgba(226,211,179,.25);
+  background:rgba(5,10,20,.38);backdrop-filter:blur(12px);
+}
+.drive-app .admin-trigger:hover { background:rgba(28,35,51,.72); }
+
+.drive-stage { background:#050914; }
+.windshield-scene {
+  background:
+    radial-gradient(ellipse at 50% 44%,rgba(58,79,122,.22),transparent 48%),
+    linear-gradient(180deg,#070d1d 0%,#111b31 54%,#0a101c 100%);
+}
+.scene-sky {
+  inset:0 0 24%;
+  background:
+    radial-gradient(ellipse 48% 52% at 55% 36%,rgba(191,203,226,.12),transparent 82%),
+    radial-gradient(ellipse 34% 28% at 78% 20%,rgba(100,123,171,.13),transparent 78%),
+    radial-gradient(ellipse 70% 35% at 26% 28%,rgba(53,78,125,.16),transparent 78%),
+    linear-gradient(180deg,#070d1d 0%,#111b30 72%,#111a29 100%);
+}
+.scene-sky::before {
+  position:absolute;inset:0;content:"";pointer-events:none;
+  opacity:.36;
+  background:
+    radial-gradient(ellipse 42% 20% at 51% 30%,rgba(177,190,220,.22),transparent 70%),
+    radial-gradient(ellipse 65% 12% at 46% 42%,rgba(116,142,188,.13),transparent 75%);
+  filter:blur(18px);
+  transform:rotate(-13deg);
+}
+.scene-sky::after {
+  opacity:.72;background-size:29px 27px,53px 47px;
+  background-image:
+    radial-gradient(circle,rgba(232,238,250,.72) .7px,transparent 1px),
+    radial-gradient(circle,rgba(222,229,246,.32) .6px,transparent 1px);
+  mask-image:linear-gradient(180deg,black 0%,black 62%,transparent 96%);
+}
+.scene-moon {
+  top:12%;left:72%;width:clamp(52px,7vw,92px);
+  background:radial-gradient(circle at 34% 29%,#fffbe9 0%,#e1e2dc 34%,#b5bfd0 70%,#7d8ba5 100%);
+  box-shadow:0 0 34px rgba(226,232,244,.32),0 0 105px rgba(174,194,226,.2),0 0 190px rgba(128,155,201,.1);
+}
+.scene-moon::after {
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 40%,transparent 0 25%,rgba(104,119,145,.12) 26% 28%,transparent 30%),
+    radial-gradient(circle at 65% 63%,rgba(104,119,145,.12) 0 8%,transparent 9%);
+}
+.scene-city { bottom:37%;height:20%;filter:blur(.2px); }
+.scene-city i { width:clamp(7px,1.15vw,17px);background:linear-gradient(90deg,#101a2a,#263247 48%,#111827);box-shadow:0 0 18px rgba(238,184,119,.1); }
+.scene-ridges { bottom:32%;height:31%;filter:drop-shadow(0 -5px 22px rgba(116,139,181,.08)); }
+.scene-ridges i { background:linear-gradient(180deg,rgba(92,111,148,.56),rgba(24,36,59,.98)); }
+.scene-ridges i:nth-child(2) { background:linear-gradient(180deg,rgba(62,82,119,.65),rgba(13,24,43,.99)); }
+.scene-ridges i:nth-child(3) { background:linear-gradient(180deg,rgba(38,56,86,.88),#080f1d); }
+.scene-trees { filter:drop-shadow(0 0 12px rgba(0,0,0,.8)); }
+.scene-trees i { border-bottom-color:#080f1b; }
+.scene-coast { filter:blur(1px);background:linear-gradient(180deg,rgba(155,181,209,.1),rgba(42,84,123,.3) 55%,transparent); }
+.scene-horizon { bottom:37%;width:64%;box-shadow:0 0 32px rgba(202,208,220,.12); }
+.scene-road {
+  bottom:7%;width:min(86vw,1240px);height:49%;
+  clip-path:polygon(48.9% 0,51.1% 0,100% 100%,0 100%);
+  background:
+    repeating-linear-gradient(178deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 0%,rgba(89,101,122,.35),rgba(28,35,48,.9) 48%,#080c14 100%);
+  box-shadow:0 -18px 60px rgba(168,184,215,.11);
+}
+.scene-road::after {
+  position:absolute;inset:0;content:"";pointer-events:none;
+  background:linear-gradient(90deg,rgba(3,7,13,.25),transparent 18% 82%,rgba(3,7,13,.25));
+}
+.road-edge { width:2px;background:linear-gradient(180deg,rgba(255,236,199,.8),rgba(231,205,158,.04));filter:drop-shadow(0 0 5px rgba(255,220,166,.35)); }
+.road-dashes { width:4px;opacity:.86;filter:drop-shadow(0 0 4px rgba(255,224,176,.25)); }
+.scene-road::before { background:linear-gradient(90deg,transparent 49.7%,rgba(236,222,192,.12) 49.9%,rgba(236,222,192,.32) 50%,rgba(236,222,192,.12) 50.1%,transparent 50.3%); }
+.scene-dashboard {
+  right:-12%;bottom:-44%;left:-12%;height:64%;
+  border-radius:48% 48% 0 0 / 22% 22% 0 0;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(214,137,91,.24),transparent 24%),
+    radial-gradient(ellipse at 50% 8%,rgba(71,47,43,.48),transparent 44%),
+    linear-gradient(180deg,#211b1b 0%,#111117 35%,#05070d 72%);
+  box-shadow:0 -20px 65px rgba(0,0,0,.82),inset 0 1px rgba(237,190,143,.2);
+}
+.scene-dashboard::before {
+  position:absolute;top:8%;left:7%;right:7%;height:1px;content:"";
+  background:linear-gradient(90deg,transparent,rgba(226,166,116,.32),transparent);
+  box-shadow:0 0 18px rgba(229,161,109,.16);
+}
+.scene-dashboard i { top:14%;width:min(480px,58vw);background:linear-gradient(90deg,transparent,rgba(244,179,122,.48),transparent); }
+.scene-dashboard span { top:22%;width:42px;height:42px;border-color:rgba(234,166,109,.24);box-shadow:0 0 24px rgba(228,154,98,.17),inset 0 0 15px rgba(228,154,98,.07); }
+.scene-passing-lights { mix-blend-mode:screen; }
+.passing-light { filter:blur(.4px);box-shadow:0 0 18px rgba(255,220,167,.75); }
+.scene-edge { opacity:.72;border-color:rgba(208,220,240,.16)!important; }
+.scene-rain { z-index:4; }
+.scene-rain__streaks { opacity:.68; }
+.scene-rain__wiper { opacity:.55; }
+
+.drive-content { scrollbar-width:none;scrollbar-color:transparent transparent; }
+.drive-content::-webkit-scrollbar { display:none; }
+.drive-message-viewport {
+  align-items:flex-start;
+  padding:clamp(145px,19vh,205px) clamp(26px,8vw,128px) 0;
+}
+.windshield-message-panel {
+  width:min(600px,48vw);
+  max-height:min(58vh,calc(100svh - 210px));
+  overflow-y:auto;
+  padding:0 0 8px;
+  border:0;
+  border-left:0;
+  background:linear-gradient(90deg,rgba(5,10,20,.18),rgba(5,10,20,.04) 78%,transparent);
+  box-shadow:none;
+  backdrop-filter:none;
+  scrollbar-width:none;
+  color:#e5e5e2;
+  text-shadow:0 2px 24px rgba(0,0,0,.46);
+}
+.windshield-message-panel::-webkit-scrollbar { display:none; }
+.windshield-message-panel > .eyebrow { margin-bottom:18px;color:#d3bb8d;font-size:9px;letter-spacing:.24em;text-shadow:0 2px 12px #050914; }
+.windshield-message-panel h1 { max-width:680px;font-size:clamp(3rem,6.2vw,6rem);line-height:.98;letter-spacing:-.055em;text-shadow:0 4px 44px rgba(0,0,0,.42); }
+.windshield-message-panel h2 { max-width:620px;font-size:clamp(2.4rem,4.8vw,4.6rem);line-height:1.02;text-shadow:0 4px 35px rgba(0,0,0,.5); }
+.windshield-message-panel > p:not(.eyebrow,.hero-subtitle,.hero-footnote,.horizontal-hint,.timeline-date,.small-note,.quiet-copy,.panel-scroll-hint) {
+  max-width:520px;color:rgba(230,234,241,.88);font-size:clamp(14px,1.2vw,17px);line-height:1.8;
+  text-shadow:0 2px 18px rgba(0,0,0,.75);
+}
+.windshield-message-panel .hero-subtitle { max-width:480px;margin:20px 0 25px;color:rgba(225,231,242,.84);font-size:clamp(14px,1.25vw,17px);line-height:1.7; }
+.windshield-message-panel .hero-footnote { margin-top:15px;color:rgba(211,218,231,.72);font-size:10px; }
+.windshield-message-panel .horizontal-hint { margin-top:18px;color:rgba(211,195,160,.8);font-size:8px; }
+.windshield-message-panel .drive-button {
+  min-height:50px;min-width:220px;padding:13px 20px;
+  border-color:rgba(229,204,157,.7);background:rgba(10,15,25,.42);
+  box-shadow:0 8px 28px rgba(0,0,0,.16);backdrop-filter:blur(8px);
+  color:#f0dfbd;font-size:16px;
+}
+.windshield-message-panel .drive-button:hover { background:rgba(213,184,132,.17);box-shadow:0 0 28px rgba(220,192,145,.12); }
+.windshield-message-panel .timeline-date { color:#e0c99b;font-size:10px;letter-spacing:.2em; }
+.windshield-message-panel .small-note { color:rgba(212,220,234,.68);font-size:10px; }
+.windshield-message-panel .quiet-copy { color:rgba(232,235,242,.88);font-size:19px; }
+.windshield-message-panel .constellation-tabs button {
+  border-color:rgba(226,218,201,.24);background:rgba(8,14,26,.4);backdrop-filter:blur(7px);
+}
+.windshield-message-panel .constellation-tabs button.is-selected { border-color:rgba(229,203,157,.7);background:rgba(220,192,143,.12); }
+.windshield-message-panel .gallery-empty { border:1px solid rgba(226,219,202,.2);background:rgba(8,14,25,.44);backdrop-filter:blur(9px); }
+.windshield-message-panel .gallery-empty h3 { color:#f0e9dc; }
+.windshield-message-panel .reflection-lead { color:#f0e9dc;text-shadow:0 2px 20px #050914; }
+.windshield-message-panel .reflection-item h3,.windshield-message-panel .possibility-item h3 { color:#f1e9db; }
+.windshield-message-panel .reflection-item p,.windshield-message-panel .possibility-item p { color:rgba(228,233,242,.83); }
+.windshield-message-panel .playlist-intro h3 { color:#f0e9dc; }
+.windshield-message-panel .track-meta strong { color:#f0e9dc; }
+.windshield-message-panel .letter-body p { color:#f1eadf;text-shadow:0 2px 18px rgba(0,0,0,.4); }
+.windshield-message-panel .destination-copy { color:rgba(232,235,243,.85); }
+.windshield-message-panel .reply-choice { border-color:rgba(226,219,202,.24);background:rgba(8,14,25,.45);backdrop-filter:blur(8px); }
+.windshield-message-panel .reply-choice:hover,.windshield-message-panel .reply-choice.is-chosen { border-color:rgba(231,203,156,.72);background:rgba(197,168,119,.13); }
+.windshield-message-panel .no-pressure-note { color:rgba(222,226,235,.68); }
+
+.scene-controls {
+  top:auto;right:clamp(20px,4vw,58px);bottom:34px;left:auto;
+  display:flex;align-items:center;gap:9px;
+}
+.drive-status { color:rgba(226,221,208,.58);font-size:8px;letter-spacing:.2em;text-shadow:0 2px 10px #050914; }
+.scene-controls button {
+  min-height:38px;padding:9px 12px;border-color:rgba(221,207,178,.24);
+  background:rgba(5,10,19,.42);backdrop-filter:blur(12px);
+  color:rgba(229,220,199,.78);font-size:8px;letter-spacing:.14em;
+}
+.scene-controls button:hover { border-color:rgba(232,207,162,.66);background:rgba(18,25,38,.7); }
+.scene-star-map { top:12%;right:20%;bottom:46%;left:42%;pointer-events:none; }
+.scene-star { pointer-events:auto; }
+.scene-star::before { width:16px;height:16px;background:radial-gradient(circle,#fff8df 0 12%,rgba(237,220,180,.5) 24%,transparent 70%);filter:drop-shadow(0 0 8px rgba(255,229,173,.85)); }
+.scene-star::after { content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(240,224,188,.0);transition:all .35s ease; }
+.scene-star:hover::after,.scene-star.is-selected::after { inset:2px;border-color:rgba(240,224,188,.28);box-shadow:0 0 24px rgba(232,211,170,.14); }
+
+@keyframes cinematic-star-drift {
+  from { transform:translate3d(0,0,0); }
+  to { transform:translate3d(-12px,7px,0); }
+}
+@keyframes dashboard-breathe {
+  0%,100% { opacity:.68; }
+  50% { opacity:1; }
+}
+.scene-dashboard::before { animation:dashboard-breathe 6s ease-in-out infinite; }
+.scene-sky::before { animation:cinematic-star-drift 34s ease-in-out infinite alternate; }
+.scene-rain__streaks { animation-duration:1.2s; }
+
+@media (max-width: 760px) {
+  .drive-app .site-header { height:60px;padding-inline:15px; }
+  .drive-app .wordmark { font-size:6.5px;letter-spacing:.12em; }
+  .drive-app .admin-trigger { width:42px;height:42px; }
+  .drive-message-viewport { align-items:flex-start;padding:clamp(128px,17vh,160px) 22px 0; }
+  .windshield-message-panel {
+    width:min(540px,calc(100vw - 44px));
+    max-height:min(55svh,calc(100svh - 190px));
+    padding:0 0 8px;
+    background:linear-gradient(90deg,rgba(5,10,20,.2),transparent 100%);
+  }
+  .windshield-message-panel h1 { font-size:clamp(2.8rem,11vw,4.7rem); }
+  .windshield-message-panel h2 { font-size:clamp(2.25rem,9vw,3.6rem); }
+  .windshield-message-panel .hero-subtitle { max-width:340px;font-size:14px; }
+  .windshield-message-panel > p:not(.eyebrow,.hero-subtitle,.hero-footnote,.horizontal-hint,.timeline-date,.small-note,.quiet-copy,.panel-scroll-hint) { font-size:14px; }
+  .scene-moon { top:13%;left:73%;width:54px; }
+  .scene-road { bottom:8%;width:118vw;height:43%; }
+  .scene-dashboard { bottom:-42%;height:60%; }
+  .scene-controls { right:12px;bottom:18px;top:auto; }
+  .scene-controls button { min-height:44px;padding:10px 12px; }
+  .drive-status { display:none; }
+  .scene-star-map { top:11%;right:12%;bottom:48%;left:35%; }
+}
+@media (max-width: 420px) {
+  .drive-app .wordmark { max-width:190px;font-size:6px; }
+  .drive-app .privacy-chip { display:none; }
+  .drive-message-viewport { padding:128px 18px 0; }
+  .windshield-message-panel { width:calc(100vw - 36px);max-height:56svh; }
+  .windshield-message-panel h1 { font-size:clamp(2.6rem,12.5vw,3.7rem); }
+  .scene-controls { bottom:12px;right:10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-dashboard::before,.scene-sky::before { animation:none !important; }
+}
