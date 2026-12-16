@@ -2864,3 +2864,44 @@ body {
   .drive-app .scene-controls { z-index:12; gap:6px; }
   .drive-app .scene-controls button { min-width:42px; min-height:42px; }
 }
+
+
+/* Final art direction: a real Milky Way mountain road, not a generic landscape. */
+.drive-app .windshield-scene {
+  background:
+    linear-gradient(180deg, rgba(3, 7, 17, .12) 0%, rgba(4, 8, 18, .18) 38%, rgba(4, 8, 16, .72) 76%, rgba(4, 7, 13, .94) 100%),
+    url("https://images.unsplash.com/photo-1622960748104-094380e1d892?auto=format&fit=crop&w=2600&q=90") center 54% / cover no-repeat,
+    #070d19;
+}
+.starscape {
+  background:
+    linear-gradient(180deg, rgba(3, 7, 17, .28) 0%, rgba(5, 10, 21, .18) 42%, rgba(5, 10, 19, .74) 100%),
+    url("https://images.unsplash.com/photo-1622960748104-094380e1d892?auto=format&fit=crop&w=2400&q=88") center 48% / cover no-repeat,
+    #080d18;
+}
+.starscape::before {
+  background:
+    radial-gradient(ellipse 48% 35% at 50% 38%, rgba(151, 174, 211, .10), transparent 76%),
+    linear-gradient(180deg, rgba(3, 7, 17, .12), transparent 40%, rgba(4, 8, 16, .56) 100%);
+}
+.starscape::after {
+  opacity: .42;
+  filter: blur(2px);
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(5, 9, 17, .16) 35%, #080d18 100%),
+    radial-gradient(ellipse at 4% 100%, #080f1c 0 28%, transparent 28.5%),
+    radial-gradient(ellipse at 23% 100%, #101b2d 0 33%, transparent 33.5%),
+    radial-gradient(ellipse at 45% 100%, #0a1423 0 29%, transparent 29.5%),
+    radial-gradient(ellipse at 68% 100%, #111d30 0 35%, transparent 35.5%),
+    radial-gradient(ellipse at 92% 100%, #080f1c 0 31%, transparent 31.5%);
+}
+.opening-screen {
+  background: linear-gradient(180deg, rgba(4, 8, 18, .14), rgba(4, 8, 18, .08) 48%, rgba(4, 8, 18, .28));
+}
+.hero-scene {
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 9, 17, .08) 48%, rgba(5, 9, 17, .84) 100%);
+}
+@media (max-width: 760px) {
+  .starscape { background-position: 54% center; }
+  .drive-app .windshield-scene { background-position: 57% center; }
+}
