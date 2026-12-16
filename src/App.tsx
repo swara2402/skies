@@ -673,14 +673,30 @@ function App() {
     '--coast-shift': `${journeyProgress * 24}px`,
     '--journey-progress': journeyProgress,
   } as CSSProperties
+  const moveJourney = (direction: -1 | 1) => {
+    const track = trackRef.current
+    if (!track) return
+    setSelectedStar(null)
+    setJourneyStarted(false)
+    const distance = Math.max(220, Math.round(track.clientWidth * 0.34))
+    const target = Math.min(
+      Math.max(0, track.scrollLeft + direction * distance),
+      Math.max(0, track.scrollWidth - track.clientWidth),
+    )
+    track.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' })
+    track.focus({ preventScroll: true })
+  }
+
   const beginJourney = () => {
     const track = trackRef.current
     if (!track) return
+    setSelectedStar(null)
     track.focus({ preventScroll: true })
-    setJourneyStarted(true)
-    if (reduceMotion) {
-      track.scrollBy({ left: Math.round(track.clientWidth * 0.08), behavior: 'auto' })
+    const firstMove = Math.max(180, Math.round(track.clientWidth * 0.12))
+    if (track.scrollLeft < firstMove) {
+      track.scrollTo({ left: firstMove, behavior: reduceMotion ? 'auto' : 'smooth' })
     }
+    setJourneyStarted(!reduceMotion)
   }
 
   return (
@@ -790,12 +806,7 @@ function App() {
               type="button"
               aria-label="Previous journey moment"
               title="Previous moment"
-              onClick={() => {
-                const track = trackRef.current
-                if (!track) return
-                track.scrollBy({ left: -Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'instant' : 'smooth' })
-                setJourneyStarted(false)
-              }}
+              onClick={() => moveJourney(-1)}
             >
               <ArrowRight size={14} style={{ transform: 'rotate(180deg)' }} />
             </button>
@@ -815,12 +826,7 @@ function App() {
               type="button"
               aria-label="Next journey moment"
               title="Next moment"
-              onClick={() => {
-                const track = trackRef.current
-                if (!track) return
-                track.scrollBy({ left: Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'instant' : 'smooth' })
-                setJourneyStarted(false)
-              }}
+              onClick={() => moveJourney(1)}
             >
               <ArrowRight size={14} />
             </button>
