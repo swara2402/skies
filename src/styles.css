@@ -3166,3 +3166,13 @@ body {
     padding: 24px 18px;
   }
 }
+
+
+/* The side "Make it yours" editor is intentionally removed from the public experience. */
+.drive-app .admin-trigger,
+.drive-app .admin-panel,
+.drive-app .admin-overlay,
+.drive-app [aria-label="Open private editor"],
+.drive-app [title="Private editor"] {
+  display: none !important;
+}
