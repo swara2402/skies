@@ -2905,3 +2905,103 @@ body {
   .starscape { background-position: 54% center; }
   .drive-app .windshield-scene { background-position: 57% center; }
 }
+
+
+/* Reliable interaction layer + final visual polish. Keep the controls above
+   the horizontally scrolling story track on desktop and touch screens. */
+.drive-app .journey-overlay {
+  z-index: 30;
+  pointer-events: none;
+}
+.drive-app .journey-overlay .scene-controls,
+.drive-app .journey-overlay .scene-star-map,
+.drive-app .journey-overlay .scene-star,
+.drive-app .journey-overlay .scene-controls button {
+  pointer-events: auto;
+}
+.drive-app .scene-controls {
+  position: absolute;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.drive-app .scene-controls button {
+  position: relative;
+  z-index: 33;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid rgba(226, 210, 178, .36);
+  border-radius: 999px;
+  background: rgba(7, 13, 25, .78);
+  color: #e9dfca;
+  box-shadow: 0 8px 30px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(16px) saturate(125%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.drive-app .scene-controls button:hover {
+  transform: translateY(-2px);
+  border-color: rgba(239, 218, 178, .8);
+  background: rgba(24, 33, 49, .92);
+}
+.drive-app .scene-controls button:active { transform: scale(.95); }
+.drive-app .scene-controls button:focus-visible,
+.drive-app .windshield-message-panel button:focus-visible,
+.drive-app .admin-panel button:focus-visible {
+  outline: 2px solid #f0d9ac;
+  outline-offset: 3px;
+}
+.drive-app .drive-content {
+  z-index: 2;
+  isolation: isolate;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.drive-app .windshield-message-panel {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+}
+.drive-app .windshield-message-panel button,
+.drive-app .windshield-message-panel audio,
+.drive-app .windshield-message-panel a {
+  position: relative;
+  z-index: 4;
+  pointer-events: auto;
+}
+.drive-app .drive-button {
+  min-height: 50px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+  transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.drive-app .drive-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 38px rgba(0,0,0,.3), 0 0 28px rgba(217,190,145,.12);
+}
+.drive-app .windshield-message-panel:not(.windshield-message-panel--opening) {
+  border-color: rgba(225, 207, 173, .24);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(7, 13, 26, .88), rgba(12, 19, 33, .76));
+}
+@media (max-width: 760px) {
+  .drive-app .scene-controls {
+    top: auto;
+    right: 12px;
+    bottom: max(82px, env(safe-area-inset-bottom));
+    left: 12px;
+    justify-content: center;
+    gap: 7px;
+  }
+  .drive-app .scene-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 9px 11px;
+  }
+  .drive-app .scene-controls .drive-status {
+    display: none;
+  }
+}
