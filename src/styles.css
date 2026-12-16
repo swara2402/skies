@@ -2497,3 +2497,114 @@ button:disabled { cursor: not-allowed; opacity: .46; }
       repeating-linear-gradient(104deg, transparent 0 17px, rgba(205, 220, 239, .16) 18px, transparent 19px 35px);
   }
 }
+
+
+/* Cinematic background pass: build a full scene behind the fixed hero copy. */
+body {
+  background: #070b16;
+}
+.starscape {
+  background:
+    radial-gradient(ellipse 34% 35% at 50% 29%, rgba(214, 190, 157, .13), transparent 72%),
+    radial-gradient(ellipse 78% 54% at 50% 63%, rgba(39, 67, 103, .38), transparent 74%),
+    linear-gradient(180deg, #070b18 0%, #111b31 38%, #17283d 62%, #090e1a 100%);
+}
+.starscape::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  opacity: .8;
+  background:
+    radial-gradient(ellipse at 50% 52%, transparent 0 20%, rgba(5, 9, 18, .12) 62%, rgba(4, 7, 14, .58) 100%),
+    linear-gradient(180deg, transparent 0 48%, rgba(7, 12, 23, .12) 63%, rgba(5, 9, 17, .72) 100%);
+}
+.starscape::after {
+  position: absolute;
+  content: "";
+  left: -8%;
+  right: -8%;
+  bottom: 14%;
+  height: 36%;
+  opacity: .82;
+  background:
+    radial-gradient(ellipse at 14% 100%, #0a1322 0 18%, transparent 18.5%),
+    radial-gradient(ellipse at 34% 100%, #111d30 0 25%, transparent 25.5%),
+    radial-gradient(ellipse at 72% 100%, #101b2c 0 28%, transparent 28.5%),
+    radial-gradient(ellipse at 91% 100%, #091321 0 21%, transparent 21.5%);
+  filter: blur(1px);
+  pointer-events: none;
+}
+.ambient-glow {
+  top: 37%;
+  width: min(900px, 90vw);
+  height: min(900px, 90vw);
+  background: radial-gradient(ellipse, rgba(166, 177, 201, .12), rgba(67, 92, 129, .07) 34%, transparent 70%);
+}
+.opening-screen {
+  min-height: 100svh;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 18, .12) 0%, rgba(8, 13, 24, .03) 42%, rgba(5, 9, 17, .38) 100%);
+}
+.hero-copy {
+  padding-top: clamp(142px, 18vh, 205px);
+  padding-bottom: 0;
+  text-shadow: 0 3px 34px rgba(3, 7, 15, .72);
+}
+.hero-copy h1 {
+  text-shadow: 0 5px 38px rgba(2, 6, 15, .75), 0 0 90px rgba(206, 215, 235, .12);
+}
+.hero-subtitle {
+  color: #c0c7d4;
+  text-shadow: 0 2px 18px rgba(2, 6, 15, .9);
+}
+.hero-scene {
+  height: min(52vh, 490px);
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(13, 22, 37, .06) 24%, rgba(7, 12, 22, .72) 78%, #080c17 100%);
+}
+.hero-moon {
+  top: 7%;
+  width: clamp(62px, 8vw, 104px);
+  height: clamp(62px, 8vw, 104px);
+  box-shadow: 0 0 34px rgba(232, 220, 190, .25), 0 0 130px 42px rgba(191, 202, 220, .16), 0 0 260px 90px rgba(103, 133, 177, .08);
+}
+.windshield-glow {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(196, 207, 223, .13), transparent 48%),
+    linear-gradient(178deg, transparent 12%, rgba(132, 160, 194, .08) 48%, transparent 82%);
+}
+.road-horizon {
+  bottom: 50%;
+  width: 56%;
+  box-shadow: 0 0 28px rgba(200, 190, 168, .2);
+}
+.road-outer {
+  width: min(78vw, 1000px);
+  background: linear-gradient(180deg, rgba(111, 137, 170, .15), rgba(12, 19, 32, .98));
+}
+.road-inner {
+  width: min(70vw, 900px);
+  background: linear-gradient(180deg, rgba(26, 37, 57, .66), rgba(7, 11, 19, .98));
+}
+.dash-glow {
+  height: 58%;
+  background: radial-gradient(ellipse at 50% 4%, rgba(222, 151, 104, .27), rgba(120, 94, 91, .07) 38%, transparent 72%);
+}
+.dashboard {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190, 119, 80, .25), transparent 32%),
+    linear-gradient(180deg, #201c20, #090b12 62%);
+  box-shadow: 0 -22px 58px rgba(4, 7, 13, .9), inset 0 1px rgba(235, 184, 137, .2);
+}
+@media (max-height: 760px) {
+  .hero-copy { padding-top: 132px; }
+  .hero-scene { height: 43vh; }
+}
+@media (max-width: 640px) {
+  .hero-copy {
+    width: min(92vw, 540px);
+    padding-top: clamp(132px, 18vh, 170px);
+  }
+  .hero-scene { height: 43vh; }
+  .hero-moon { top: 9%; }
+}
