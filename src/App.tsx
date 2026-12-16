@@ -571,6 +571,15 @@ function App() {
       if (new Set(records.map((record) => record.id)).size !== records.length) {
         throw new Error('Backup contains duplicate media identifiers.')
       }
+      const restoredMediaIds = new Set(records.map((record) => record.id))
+      const referencedIds = [
+        ...parsed.data.gallery.map((item) => item.mediaId),
+        ...parsed.data.playlist.map((item) => item.mediaId),
+        ...(parsed.data.voiceNotes ?? []).map((item) => item.mediaId),
+      ].filter((id): id is string => Boolean(id))
+      if (referencedIds.some((id) => !restoredMediaIds.has(id))) {
+        throw new Error('Backup is missing one or more referenced media files.')
+      }
       await replaceMedia(records)
       setData(parsed.data as JourneyData)
       announce('Backup restored on this device.')
