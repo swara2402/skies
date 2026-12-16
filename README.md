@@ -1,32 +1,75 @@
 # Somewhere Under the Same Stars
 
-A private, cinematic night-drive experience built with React, TypeScript and Vite.
-
-## Creative direction
-
-The journey is primarily experienced from the passenger seat, looking through a softly illuminated windshield. At two reflective points, the camera briefly cuts to a third-person exterior view of the car travelling beneath the same night sky, then returns to the interior without interrupting the continuous horizontal journey.
+A cinematic, horizontal night-drive experience built with React, TypeScript, Framer Motion and Vite. It is designed as a quiet, editable journey through memories, reflections, music and an optional closing letter.
 
 ## Features
 
-- One continuous horizontal night drive with keyboard, trackpad and touch navigation.
-- Animated windshield scene, road markings, passing lights, stars and changing scenery.
-- Occasional exterior cinematic cutaways.
-- Editable memories, constellations, gallery, playlist, voice notes and final letter.
-- Opt-in audio only; nothing autoplays.
-- Private local editor, JSON export/import, local text storage and IndexedDB media storage.
-- No analytics or tracking. No response backend is configured by default.
+- Continuous night-drive scene with keyboard, trackpad and touch navigation.
+- Animated stars, road markings, passing lights, mountain/coastal/highway scenery and exterior camera cutaways.
+- Responsive journey panels with reduced-motion support.
+- Local editor for the opening, timeline, constellations, gallery, reflections, possibilities, playlist, voice notes and closing letter.
+- Optional photo/video uploads and local audio playback. Nothing autoplays.
+- Local drafts, JSON export and restore (including uploaded media).
+- Browser-local text storage and IndexedDB media storage.
+- No analytics, tracking, sign-in service or application backend.
 
-## Development
+## Requirements
+
+- Node.js 20 or newer
+- npm (the version bundled with Node.js is sufficient)
+
+## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
+
+Open the local URL printed by Vite.
 
 ## Production build
 
 ```bash
+npm ci
 npm run build
+npm run preview
 ```
 
-Personal media and journey content stay in the visitor's browser unless a separate communication backend is deliberately configured.
+The production files are generated in `dist/`.
+
+## Deploy as a static site
+
+Use any static hosting provider that supports Vite:
+
+- Build command: `npm ci && npm run build`
+- Publish/output directory: `dist`
+- Node.js: 20 or newer
+
+No environment variables or server process are required.
+
+## Using the editor
+
+1. Open the settings icon in the top-right corner.
+2. Edit the opening, drive atmosphere and journey sections.
+3. Add photos/videos or audio if desired; playback is always user-controlled.
+4. Save a draft before major changes.
+5. Export a JSON backup before changing browser/device or clearing site data.
+6. Use Restore JSON to bring a backup into another browser.
+
+## Important privacy and storage notes
+
+- Journey text and drafts are stored in the current browser's local storage.
+- Uploaded media is stored in that browser's IndexedDB.
+- Data does **not** sync between visitors, browsers or devices.
+- The editor is not password-protected. Anyone who can open the site can open the editor, but edits are saved only in that visitor's own browser.
+- A static deployment does not provide accounts, shared editing, cloud backups or message delivery.
+- Exported JSON backups can contain personal text and uploaded media. Keep them private.
+- Clearing browser/site data can erase the local journey. Keep a backup.
+
+## Accessibility
+
+The app supports keyboard navigation, visible focus indicators and the operating system's reduced-motion preference. Audio is never played automatically.
+
+## CI
+
+GitHub Actions runs `npm ci` and `npm run build` for pull requests into `main` and pushes to the configured branches.
