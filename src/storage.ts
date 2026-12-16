@@ -254,14 +254,22 @@ export async function dataUrlToMedia(
 ): Promise<MediaRecord> {
   if (
     !isString(value.id) ||
+    !value.id.trim() ||
     !isString(value.name) ||
     !isString(value.type) ||
-    !isString(value.dataUrl) ||
-    !/^data:(image|video|audio)\/[a-z0-9.+-]+(?:;[^,]*)?,/i.test(value.dataUrl)
+    !isString(value.dataUrl)
   ) {
     throw new Error('Invalid media backup record.')
   }
+  const match = value.dataUrl.match(/^data:(image|video|audio)\/([a-z0-9.+-]+)(?:;[^,]*)?,/i)
+  if (!match || !value.type.toLowerCase().startsWith(`${match[1].toLowerCase()}/`)) {
+    throw new Error('Unsupported media backup format.')
+  }
   const response = await fetch(value.dataUrl)
   if (!response.ok) throw new Error('Could not read media backup record.')
-  return { id: value.id, name: value.name, type: value.type, blob: await response.blob() }
+  const blob = await response.blob()
+  if (!blob.type.toLowerCase().startsWith(`${match[1].toLowerCase()}/`)) {
+    throw new Error('Media type does not match its backup data.')
+  }
+  return { id: value.id, name: value.name, type: blob.type || value.type, blob }
 }
