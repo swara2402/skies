@@ -255,3 +255,151 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .scene-dashboard::before,.scene-sky::before { animation:none !important; }
 }
+
+
+/* Reliable interaction layer + final readability polish. Keep the overlay
+   above the scroll runway while allowing clicks to pass through its empty area. */
+.drive-app .windshield-scene {
+  z-index: 0;
+  pointer-events: none;
+}
+.drive-app .drive-content {
+  z-index: 1;
+}
+.drive-app .journey-overlay {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  pointer-events: none;
+}
+.drive-app .journey-overlay .scene-controls,
+.drive-app .journey-overlay .scene-star-map,
+.drive-app .journey-overlay .scene-star {
+  pointer-events: auto;
+}
+.drive-app .scene-controls {
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid rgba(226, 211, 184, .14);
+  border-radius: 999px;
+  background: rgba(5, 10, 19, .42);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .22);
+  backdrop-filter: blur(18px);
+}
+.drive-app .scene-controls button {
+  min-width: 42px;
+  min-height: 42px;
+  border: 1px solid rgba(226, 211, 184, .28);
+  border-radius: 999px;
+  background: rgba(13, 20, 33, .78);
+  color: #eee2c9;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.drive-app .scene-controls button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(239, 211, 160, .8);
+  background: rgba(43, 48, 61, .92);
+  box-shadow: 0 0 22px rgba(221, 190, 137, .12);
+}
+.drive-app .scene-controls button:active:not(:disabled) { transform: scale(.96); }
+.drive-app .scene-controls button:disabled { opacity: .56; cursor: not-allowed; }
+.drive-app .scene-controls button:focus-visible,
+.drive-app .scene-star:focus-visible {
+  outline: 2px solid #f0d8a8;
+  outline-offset: 4px;
+}
+.drive-app .drive-message-viewport {
+  align-items: center;
+  padding: 110px clamp(24px, 8vw, 120px) 130px;
+}
+.drive-app .windshield-message-panel {
+  width: min(640px, 54vw);
+  max-height: min(62svh, calc(100svh - 230px));
+  padding: 26px 30px 28px;
+  border-left: 1px solid rgba(225, 202, 158, .42);
+  background: linear-gradient(112deg, rgba(5, 10, 20, .72), rgba(5, 10, 20, .38) 72%, rgba(5, 10, 20, .08));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .16);
+  backdrop-filter: blur(9px);
+}
+.drive-app .windshield-message-panel--opening {
+  width: min(850px, 82vw);
+  margin-inline: auto;
+  padding: 34px 42px 38px;
+  border: 1px solid rgba(225, 202, 158, .22);
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(5, 10, 20, .60), rgba(5, 10, 20, .24));
+  text-align: center;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .20), inset 0 1px rgba(255,255,255,.06);
+}
+.drive-app .windshield-message-panel--opening h1 {
+  max-width: 760px;
+  margin-inline: auto;
+  font-size: clamp(3.4rem, 7.2vw, 7rem);
+  line-height: .98;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.drive-app .windshield-message-panel--opening .hero-subtitle {
+  margin: 22px auto 26px;
+  max-width: 490px;
+}
+.drive-app .windshield-message-panel--opening .hero-footnote { margin-inline: auto; }
+.drive-app .drive-button {
+  border-radius: 999px;
+  transition: transform .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.drive-app .drive-button:hover {
+  transform: translateY(-3px);
+  background: rgba(36, 39, 49, .82);
+  box-shadow: 0 12px 34px rgba(0,0,0,.28), 0 0 26px rgba(224,198,151,.13);
+}
+.drive-app .admin-trigger {
+  border: 1px solid rgba(226, 211, 184, .28);
+  background: rgba(7, 12, 22, .62);
+  box-shadow: 0 8px 28px rgba(0,0,0,.2);
+  backdrop-filter: blur(14px);
+}
+.drive-app button,
+.drive-app summary,
+.drive-app a { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 760px) {
+  .drive-app .drive-message-viewport {
+    align-items: flex-start;
+    padding: 128px 18px 112px;
+  }
+  .drive-app .windshield-message-panel {
+    width: min(540px, calc(100vw - 36px));
+    max-height: min(54svh, calc(100svh - 210px));
+    padding: 20px 18px 22px;
+    background: linear-gradient(112deg, rgba(5, 10, 20, .76), rgba(5, 10, 20, .42));
+  }
+  .drive-app .windshield-message-panel--opening {
+    width: min(560px, calc(100vw - 32px));
+    margin-inline: auto;
+    padding: 26px 18px 28px;
+    text-align: center;
+  }
+  .drive-app .windshield-message-panel--opening h1 {
+    font-size: clamp(2.8rem, 11vw, 4.7rem);
+  }
+  .drive-app .scene-controls {
+    right: 12px;
+    bottom: 14px;
+    gap: 5px;
+    padding: 5px;
+  }
+  .drive-app .scene-controls button {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drive-app .scene-controls button,
+  .drive-app .drive-button { transition: none; }
+}
