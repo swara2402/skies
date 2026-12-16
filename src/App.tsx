@@ -719,10 +719,15 @@ function App() {
               ? 'exterior'
               : 'interior'
           }
+          data-weather={journeyProgress > 0.46 && journeyProgress < 0.64 ? 'rain' : 'clear'}
           role="region"
           aria-label="Night-drive scene with interactive journey stops and star notes"
         >
           <div className="scene-sky" />
+          <div className="scene-rain" aria-hidden="true">
+            <i className="scene-rain__streaks" />
+            <i className="scene-rain__wiper" />
+          </div>
           <div className="scene-moon" />
           <div className="scene-city" aria-hidden="true">
             {Array.from({ length: 28 }, (_, index) => (
