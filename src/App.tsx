@@ -1,6 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
@@ -180,6 +179,7 @@ function App() {
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
   const [storageReady, setStorageReady] = useState(true)
   const [motionPaused, setMotionPaused] = useState(Boolean(reduceMotion))
+  const [journeyStarted, setJourneyStarted] = useState(false)
   const [journeyProgress, setJourneyProgress] = useState(0)
   const [selectedStar, setSelectedStar] = useState<StarPoint | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
@@ -297,6 +297,36 @@ function App() {
       window.removeEventListener('resize', updateProgress)
     }
   }, [data.duration])
+
+  // Once the visitor starts, the road carries the story forward at a calm,
+  // continuous pace. Manual scrolling remains available; pause stops the drive.
+  useEffect(() => {
+    const track = trackRef.current
+    if (!journeyStarted || motionPaused || reduceMotion || !track) return
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
+    if (maxScroll <= 0) return
+
+    const durationMs = (data.duration ?? 8) * 60 * 1000
+    const pixelsPerMs = maxScroll / durationMs
+    let previousTime = 0
+    let frame = 0
+
+    const cruise = (time: number) => {
+      if (!previousTime) previousTime = time
+      const elapsed = Math.min(80, time - previousTime)
+      previousTime = time
+      track.scrollLeft = Math.min(maxScroll, track.scrollLeft + elapsed * pixelsPerMs)
+      if (track.scrollLeft >= maxScroll - 1) {
+        setJourneyStarted(false)
+        return
+      }
+      frame = requestAnimationFrame(cruise)
+    }
+
+    frame = requestAnimationFrame(cruise)
+    return () => cancelAnimationFrame(frame)
+  }, [journeyStarted, motionPaused, reduceMotion, data.duration])
 
   const updateData = useCallback((update: (previous: JourneyData) => JourneyData) => {
     setData((previous) => update(previous))
@@ -647,18 +677,10 @@ function App() {
     const track = trackRef.current
     if (!track) return
     track.focus({ preventScroll: true })
-    track.scrollBy({
-      left: Math.round(track.clientWidth * 0.35),
-      behavior: reduceMotion ? 'instant' : 'smooth',
-    })
-  }
-  const parkAtOverlook = () => {
-    const track = trackRef.current
-    if (!track) return
-    track.scrollTo({
-      left: track.scrollWidth - track.clientWidth,
-      behavior: 'instant',
-    })
+    setJourneyStarted(true)
+    if (reduceMotion) {
+      track.scrollBy({ left: Math.round(track.clientWidth * 0.08), behavior: 'auto' })
+    }
   }
 
   return (
@@ -688,7 +710,7 @@ function App() {
         </div>
       </header>
 
-      <main className="drive-stage" style={sceneStyle} data-scenery={data.scenery ?? 'mountain'}>
+      <main className="drive-stage" style={sceneStyle} data-scenery={data.scenery ?? 'mountain'} data-drive-state={journeyProgress >= 0.995 ? 'parked' : journeyStarted ? 'moving' : 'waiting'} data-drive-paused={motionPaused ? 'true' : 'false'}>
         <div
           className={`windshield-scene ${motionPaused || reduceMotion ? 'is-paused' : ''}`}
           data-camera={
@@ -756,6 +778,9 @@ function App() {
             ))}
           </div>
           <div className="scene-controls">
+            <span className="drive-status" aria-live="polite">
+              {journeyProgress >= 0.995 ? 'PARKED BENEATH THE STARS' : journeyStarted ? 'THE NIGHT DRIVE' : 'A QUIET NIGHT'}
+            </span>
             <button
               onClick={() => setMotionPaused((paused) => !paused)}
               aria-pressed={Boolean(motionPaused || reduceMotion)}
@@ -765,24 +790,8 @@ function App() {
               disabled={Boolean(reduceMotion)}
             >
               {motionPaused ? <Play size={14} /> : <Pause size={14} />}
-              <span>{reduceMotion ? 'MOTION REDUCED' : motionPaused ? 'RESUME MOTION' : 'PAUSE MOTION'}</span>
+              <span>{reduceMotion ? 'MOTION REDUCED' : motionPaused ? 'RESUME DRIVE' : 'PAUSE DRIVE'}</span>
             </button>
-            {journeyProgress > 0.07 && (
-              <button
-                onClick={() => trackRef.current?.scrollTo({
-                  left: 0,
-                  behavior: reduceMotion ? 'auto' : 'smooth',
-                })}
-                aria-label="Return to the beginning of the night drive"
-              >
-                <ArrowLeft size={14} /><span>BACK TO START</span>
-              </button>
-            )}
-            {journeyProgress < 0.94 && (
-              <button onClick={parkAtOverlook} aria-label="Skip to the parked overlook">
-                <ArrowRight size={14} /><span>SKIP TO OVERLOOK</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -842,10 +851,10 @@ function App() {
                       <h1>{data.title}</h1>
                       <p className="hero-subtitle">{data.subtitle}</p>
                       <button className="drive-button" onClick={beginJourney}>
-                        <span>Begin when you’re ready</span><ArrowRight size={17} />
+                        <span>Let’s take the long way</span><ArrowRight size={17} />
                       </button>
                       <p className="hero-footnote">No reply is required. You can leave at any time.</p>
-                      <p className="horizontal-hint">Swipe · trackpad · use ← / →</p>
+                      <p className="horizontal-hint">Settle in. The road will carry us forward.</p>
                     </>
                   )}
 
