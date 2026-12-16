@@ -793,7 +793,7 @@ function App() {
               onClick={() => {
                 const track = trackRef.current
                 if (!track) return
-                track.scrollBy({ left: -Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'instant' : 'smooth' })
+                track.scrollBy({ left: -Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'auto' : 'smooth' })
                 setJourneyStarted(false)
               }}
             >
@@ -818,7 +818,7 @@ function App() {
               onClick={() => {
                 const track = trackRef.current
                 if (!track) return
-                track.scrollBy({ left: Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'instant' : 'smooth' })
+                track.scrollBy({ left: Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'auto' : 'smooth' })
                 setJourneyStarted(false)
               }}
             >
@@ -852,14 +852,14 @@ function App() {
               const distance = Math.max(72, Math.round(track.clientWidth * 0.1))
               track.scrollBy({
                 left: event.key === 'ArrowRight' ? distance : -distance,
-                behavior: reduceMotion ? 'instant' : 'smooth',
+                behavior: reduceMotion ? 'auto' : 'smooth',
               })
             } else if (event.key === 'Home') {
               event.preventDefault()
-              track.scrollTo({ left: 0, behavior: reduceMotion ? 'instant' : 'smooth' })
+              track.scrollTo({ left: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
             } else if (event.key === 'End') {
               event.preventDefault()
-              track.scrollTo({ left: track.scrollWidth, behavior: reduceMotion ? 'instant' : 'smooth' })
+              track.scrollTo({ left: track.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' })
             }
           }}
         >
