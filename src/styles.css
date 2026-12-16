@@ -3005,3 +3005,74 @@ body {
     display: none;
   }
 }
+
+
+/* Let the night scenery show through every story panel, just like the opening. */
+.drive-app .windshield-message-panel,
+.drive-app .windshield-message-panel:not(.windshield-message-panel--opening) {
+  border: 1px solid rgba(222, 213, 193, .14);
+  border-left: 1px solid rgba(222, 213, 193, .22);
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    rgba(8, 13, 24, .28),
+    rgba(8, 13, 24, .16) 58%,
+    rgba(8, 13, 24, .10)
+  );
+  box-shadow: 0 12px 38px rgba(2, 5, 11, .10), inset 0 1px rgba(255,255,255,.035);
+  -webkit-backdrop-filter: blur(3px) saturate(112%);
+  backdrop-filter: blur(3px) saturate(112%);
+  transition:
+    background .55s ease,
+    border-color .55s ease,
+    box-shadow .55s ease,
+    opacity .45s ease,
+    transform .55s cubic-bezier(.22,.68,0,1);
+}
+.drive-app .windshield-message-panel:not(.windshield-message-panel--opening):hover {
+  background: linear-gradient(135deg, rgba(8, 13, 24, .34), rgba(8, 13, 24, .20));
+  border-color: rgba(222, 213, 193, .22);
+}
+.drive-app .drive-content {
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+}
+.drive-app .drive-runway {
+  scroll-snap-align: start;
+}
+.drive-app .drive-observation,
+.drive-app .windshield-message-panel > *,
+.drive-app .roadside-panel > * {
+  transition:
+    opacity .45s ease,
+    transform .55s cubic-bezier(.22,.68,0,1);
+}
+.drive-app .scene-controls button,
+.drive-app .continue-button,
+.drive-app .return-button,
+.drive-app .subtle-button,
+.drive-app .constellation-tabs button,
+.drive-app .reply-choice {
+  transition:
+    color .3s ease,
+    background-color .35s ease,
+    border-color .35s ease,
+    box-shadow .4s ease,
+    transform .4s cubic-bezier(.22,.68,0,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drive-app .windshield-message-panel,
+  .drive-app .windshield-message-panel *,
+  .drive-app .drive-observation,
+  .drive-app .drive-content,
+  .drive-app .scene-controls button,
+  .drive-app .continue-button,
+  .drive-app .return-button,
+  .drive-app .subtle-button,
+  .drive-app .constellation-tabs button,
+  .drive-app .reply-choice {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
