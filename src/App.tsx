@@ -787,6 +787,20 @@ function App() {
               {journeyProgress >= 0.995 ? 'PARKED BENEATH THE STARS' : journeyStarted ? 'THE NIGHT DRIVE' : 'A QUIET NIGHT'}
             </span>
             <button
+              type="button"
+              aria-label="Previous journey moment"
+              title="Previous moment"
+              onClick={() => {
+                const track = trackRef.current
+                if (!track) return
+                track.scrollBy({ left: -Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'instant' : 'smooth' })
+                setJourneyStarted(false)
+              }}
+            >
+              <ArrowRight size={14} style={{ transform: 'rotate(180deg)' }} />
+            </button>
+            <button
+              type="button"
               onClick={() => setMotionPaused((paused) => !paused)}
               aria-pressed={Boolean(motionPaused || reduceMotion)}
               aria-label={reduceMotion
@@ -796,6 +810,19 @@ function App() {
             >
               {motionPaused ? <Play size={14} /> : <Pause size={14} />}
               <span>{reduceMotion ? 'MOTION REDUCED' : motionPaused ? 'RESUME DRIVE' : 'PAUSE DRIVE'}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Next journey moment"
+              title="Next moment"
+              onClick={() => {
+                const track = trackRef.current
+                if (!track) return
+                track.scrollBy({ left: Math.max(160, Math.round(track.clientWidth * 0.32)), behavior: reduceMotion ? 'instant' : 'smooth' })
+                setJourneyStarted(false)
+              }}
+            >
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>
