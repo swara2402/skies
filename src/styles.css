@@ -3176,3 +3176,19 @@ body {
 .drive-app [title="Private editor"] {
   display: none !important;
 }
+
+
+/* Hard removal: the private editor is not part of the public site. Keep this
+   global so an older/alternate wrapper cannot accidentally expose its trigger. */
+.admin-trigger,
+.admin-panel,
+.admin-scrim,
+[aria-label="Open private editor"],
+[title="Private editor"],
+button[class*="admin-trigger"],
+a[class*="admin-trigger"],
+[role="button"][class*="admin-trigger"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
