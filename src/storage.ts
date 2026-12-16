@@ -262,7 +262,8 @@ export async function dataUrlToMedia(
     throw new Error('Invalid media backup record.')
   }
   const match = value.dataUrl.match(/^data:(image|video|audio)\/([a-z0-9.+-]+)(?:;[^,]*)?,/i)
-  if (!match || !value.type.toLowerCase().startsWith(`${match[1].toLowerCase()}/`)) {
+  const expectedType = match ? `${match[1].toLowerCase()}/${match[2].toLowerCase()}` : ''
+  if (!match || value.type.toLowerCase() !== expectedType) {
     throw new Error('Unsupported media backup format.')
   }
   const response = await fetch(value.dataUrl)
