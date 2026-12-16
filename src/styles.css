@@ -2045,3 +2045,167 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 @media (prefers-reduced-motion: reduce) {
   .scene-controls button { transition: none; }
 }
+
+
+/* Cinematic opening redesign: center the welcome moment and give the night
+   drive a richer, layered landscape without changing the journey behavior. */
+.windshield-scene {
+  background:
+    radial-gradient(ellipse 58% 42% at 50% 35%, rgba(77, 103, 154, .28), transparent 72%),
+    radial-gradient(ellipse 32% 30% at 78% 24%, rgba(115, 102, 143, .14), transparent 78%),
+    linear-gradient(180deg, #070c19 0%, #101b31 40%, #18243a 68%, #090e19 100%);
+}
+.scene-sky {
+  background:
+    radial-gradient(ellipse 46% 40% at 52% 45%, rgba(181, 194, 222, .12), transparent 82%),
+    radial-gradient(ellipse 35% 28% at 22% 22%, rgba(73, 111, 157, .16), transparent 78%),
+    radial-gradient(ellipse at 80% 8%, rgba(67, 72, 119, .22), transparent 46%);
+}
+.scene-sky::before {
+  position: absolute;
+  inset: 5% -10% 22%;
+  content: "";
+  opacity: .72;
+  filter: blur(30px);
+  background:
+    radial-gradient(ellipse 48% 24% at 28% 28%, rgba(83, 143, 153, .19), transparent 72%),
+    radial-gradient(ellipse 42% 25% at 70% 34%, rgba(111, 105, 163, .2), transparent 72%),
+    linear-gradient(168deg, transparent 28%, rgba(91, 135, 158, .11) 43%, transparent 60%);
+  transform: rotate(-7deg);
+}
+.scene-moon {
+  top: 12%;
+  left: 73%;
+  width: clamp(66px, 8vw, 108px);
+  background: radial-gradient(circle at 34% 30%, #fff9e9 0%, #e2dfd9 44%, #9ba8c0 100%);
+  box-shadow: 0 0 42px rgba(222, 225, 237, .28), 0 0 150px rgba(156, 180, 224, .2);
+}
+.scene-city {
+  bottom: 38%;
+  height: 22%;
+  opacity: .92;
+}
+.scene-city i {
+  width: clamp(7px, 1.25vw, 17px);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(255, 205, 137, .42) 5px 6px, transparent 6px 11px),
+    linear-gradient(90deg, #10192b, #29364b 48%, #101827);
+  box-shadow: 0 0 18px rgba(229, 176, 111, .12);
+}
+.scene-horizon {
+  bottom: 38%;
+  width: 76%;
+  box-shadow: 0 0 24px rgba(202, 189, 166, .12);
+}
+.scene-road {
+  bottom: 8%;
+  width: min(92vw, 1420px);
+  height: 49%;
+  background:
+    linear-gradient(180deg, rgba(74, 83, 104, .32), rgba(15, 21, 33, .98)),
+    linear-gradient(90deg, rgba(183, 193, 211, .12), transparent 18% 82%, rgba(183, 193, 211, .12));
+  box-shadow: 0 -18px 70px rgba(105, 132, 174, .12);
+}
+.scene-dashboard {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190, 125, 91, .23), transparent 34%),
+    linear-gradient(180deg, #1b1a24, #080a11 62%);
+}
+
+/* The first screen is a deliberate title moment, not a small corner card. */
+.drive-message-viewport {
+  justify-content: center;
+  align-items: center;
+  padding: 92px 24px 128px;
+}
+.windshield-message-panel--opening {
+  width: min(700px, calc(100vw - 48px));
+  max-height: none;
+  overflow: visible;
+  padding: clamp(30px, 4.2vw, 58px);
+  border: 1px solid rgba(224, 211, 185, .24);
+  border-left: 2px solid rgba(225, 198, 151, .72);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(74, 91, 126, .25), transparent 65%),
+    linear-gradient(145deg, rgba(8, 14, 26, .82), rgba(10, 16, 29, .68));
+  box-shadow: 0 28px 100px rgba(1, 4, 12, .42), 0 0 80px rgba(112, 132, 174, .09),
+    inset 0 1px rgba(255, 255, 255, .07);
+  backdrop-filter: blur(14px) saturate(125%);
+  text-align: center;
+}
+.windshield-message-panel--opening .hero-eyebrow {
+  justify-content: center;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+  letter-spacing: .28em;
+}
+.windshield-message-panel--opening h1 {
+  max-width: 900px;
+  margin: 0 auto 20px;
+  font-size: clamp(2.8rem, 6.2vw, 5.6rem);
+  line-height: .99;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, .28);
+}
+.windshield-message-panel--opening .hero-subtitle {
+  max-width: 590px;
+  margin: 0 auto 28px;
+  color: #c4ccda;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.windshield-message-panel--opening .drive-button {
+  min-height: 54px;
+  margin: 0 auto;
+  padding: 14px 22px;
+  gap: 24px;
+  border-color: rgba(225, 202, 158, .65);
+  background: linear-gradient(120deg, rgba(197, 166, 117, .16), rgba(197, 166, 117, .05));
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .16);
+  font-size: 15px;
+}
+.windshield-message-panel--opening .hero-footnote {
+  max-width: none;
+  margin: 18px auto 0;
+  color: rgba(195, 202, 216, .66);
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+.windshield-message-panel--opening .horizontal-hint {
+  justify-content: center;
+  margin-top: 24px;
+  color: rgba(205, 194, 171, .72);
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+.windshield-message-panel--opening .horizontal-hint::before,
+.windshield-message-panel--opening .horizontal-hint::after {
+  width: 28px;
+  opacity: .65;
+}
+@media (max-width: 760px) {
+  .drive-message-viewport {
+    align-items: center;
+    padding: 150px 18px 90px;
+  }
+  .windshield-message-panel--opening {
+    width: min(560px, 100%);
+    max-height: min(62svh, 680px);
+    overflow-y: auto;
+    padding: 30px 22px;
+  }
+  .windshield-message-panel--opening h1 {
+    font-size: clamp(2.55rem, 10vw, 4.2rem);
+  }
+  .windshield-message-panel--opening .hero-subtitle {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+}
+@media (max-width: 420px) {
+  .drive-message-viewport { padding: 142px 12px 76px; }
+  .windshield-message-panel--opening { padding: 25px 17px; }
+  .windshield-message-panel--opening h1 { font-size: clamp(2.25rem, 11vw, 3.2rem); }
+  .windshield-message-panel--opening .hero-eyebrow { letter-spacing: .16em; }
+}
