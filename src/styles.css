@@ -3105,3 +3105,64 @@ body {
     max-width: min(680px, 72vw);
   }
 }
+
+
+/* FINAL FIX: the transparent star-map layer must never sit on top of the
+   story cards. Only the individual star buttons should receive pointer input. */
+.drive-app .journey-overlay .scene-star-map {
+  pointer-events: none !important;
+}
+.drive-app .journey-overlay .scene-star {
+  pointer-events: auto !important;
+}
+
+/* Give every journey stop more room without scaling up its typography. */
+.drive-app .windshield-message-panel,
+.drive-app .windshield-message-panel:not(.windshield-message-panel--opening) {
+  width: min(800px, 78vw);
+  max-width: min(800px, 78vw);
+  max-height: min(68svh, calc(100svh - 180px));
+  padding: clamp(32px, 4.2vw, 56px);
+  overflow-y: auto;
+}
+.drive-app .windshield-message-panel--opening {
+  width: min(860px, 82vw);
+  max-width: min(860px, 82vw);
+  max-height: min(72svh, calc(100svh - 150px));
+}
+.drive-app .windshield-message-panel .constellation-visual,
+.drive-app .windshield-message-panel .letter-paper,
+.drive-app .windshield-message-panel .destination,
+.drive-app .windshield-message-panel .gallery-wrap {
+  width: 100%;
+  max-width: none;
+}
+.drive-app .windshield-message-panel .letter-layout {
+  width: 100%;
+  max-width: 760px;
+}
+.drive-app .windshield-message-panel .memory-tile {
+  min-height: 260px;
+}
+@media (max-width: 760px) {
+  .drive-app .windshield-message-panel,
+  .drive-app .windshield-message-panel:not(.windshield-message-panel--opening),
+  .drive-app .windshield-message-panel--opening {
+    width: 94vw;
+    max-width: 94vw;
+    max-height: min(70svh, calc(100svh - 170px));
+    padding: 28px 22px;
+  }
+  .drive-app .windshield-message-panel .memory-tile {
+    min-height: 220px;
+  }
+}
+@media (max-width: 420px) {
+  .drive-app .windshield-message-panel,
+  .drive-app .windshield-message-panel:not(.windshield-message-panel--opening),
+  .drive-app .windshield-message-panel--opening {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    padding: 24px 18px;
+  }
+}
