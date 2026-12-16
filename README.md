@@ -5,7 +5,7 @@ A cinematic, horizontal night-drive experience built with React, TypeScript, Fra
 ## Features
 
 - Continuous night-drive scene with keyboard, trackpad and touch navigation.
-- Animated stars, road markings, passing lights, mountain/coastal/highway scenery and exterior camera cutaways.
+- Animated stars, road markings, passing lights, mountain/coastal/highway scenery, exterior camera cutaways and a timed rain/wiper passage.
 - Responsive journey panels with reduced-motion support.
 - Local editor for the opening, timeline, constellations, gallery, reflections, possibilities, playlist, voice notes and closing letter.
 - Optional photo/video uploads and local audio playback. Nothing autoplays.
@@ -55,6 +55,10 @@ No environment variables or server process are required.
 4. Save a draft before major changes.
 5. Export a JSON backup before changing browser/device or clearing site data.
 6. Use Restore JSON to bring a backup into another browser.
+
+## Before sharing a personalised version
+
+The editor is intentionally local-first. Personalise the journey in your own browser, then keep a JSON backup. **Those edits and uploaded photos do not automatically appear for someone opening the public GitHub Pages link.** To show your personalised version to another person, the content and media must be included in the deployed site or connected to a shared backend. Do not assume that a local editor save has published your changes.
 
 ## Important privacy and storage notes
 
