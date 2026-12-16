@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
@@ -766,6 +767,17 @@ function App() {
               {motionPaused ? <Play size={14} /> : <Pause size={14} />}
               <span>{reduceMotion ? 'MOTION REDUCED' : motionPaused ? 'RESUME MOTION' : 'PAUSE MOTION'}</span>
             </button>
+            {journeyProgress > 0.07 && (
+              <button
+                onClick={() => trackRef.current?.scrollTo({
+                  left: 0,
+                  behavior: reduceMotion ? 'auto' : 'smooth',
+                })}
+                aria-label="Return to the beginning of the night drive"
+              >
+                <ArrowLeft size={14} /><span>BACK TO START</span>
+              </button>
+            )}
             {journeyProgress < 0.94 && (
               <button onClick={parkAtOverlook} aria-label="Skip to the parked overlook">
                 <ArrowRight size={14} /><span>SKIP TO OVERLOOK</span>
