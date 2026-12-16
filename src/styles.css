@@ -2608,3 +2608,185 @@ body {
   .hero-scene { height: 43vh; }
   .hero-moon { top: 9%; }
 }
+
+
+/* Immersive Skies art direction — fixed copy over a full-viewport night landscape. */
+.app-shell {
+  background: transparent;
+}
+.starscape {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 42% 30% at 50% 29%, rgba(207, 197, 181, .15), transparent 76%),
+    radial-gradient(ellipse 72% 42% at 18% 54%, rgba(50, 92, 130, .28), transparent 75%),
+    radial-gradient(ellipse 70% 38% at 83% 48%, rgba(69, 72, 122, .25), transparent 75%),
+    linear-gradient(180deg, #070b19 0%, #101a30 27%, #26394e 58%, #101b2c 76%, #080d18 100%);
+}
+.starscape::before {
+  inset: 0;
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 34% 10% at 50% 49%, rgba(224, 205, 170, .15), transparent 75%),
+    radial-gradient(ellipse 72% 19% at 52% 58%, rgba(132, 158, 185, .14), transparent 78%),
+    linear-gradient(180deg, transparent 0 44%, rgba(8, 14, 25, .04) 56%, rgba(5, 10, 19, .64) 100%);
+}
+.starscape::after {
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  height: 43%;
+  opacity: 1;
+  filter: none;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(7, 12, 22, .08) 35%, #080d18 100%),
+    radial-gradient(ellipse at 4% 100%, #0a1423 0 28%, transparent 28.5%),
+    radial-gradient(ellipse at 23% 100%, #15243a 0 33%, transparent 33.5%),
+    radial-gradient(ellipse at 45% 100%, #0d192a 0 29%, transparent 29.5%),
+    radial-gradient(ellipse at 68% 100%, #19283c 0 35%, transparent 35.5%),
+    radial-gradient(ellipse at 92% 100%, #0a1423 0 31%, transparent 31.5%);
+}
+.ambient-glow {
+  top: 43%;
+  left: 50%;
+  width: min(1000px, 110vw);
+  height: min(760px, 85vh);
+  background:
+    radial-gradient(ellipse, rgba(180, 190, 207, .12), rgba(100, 132, 166, .08) 38%, transparent 72%);
+}
+.opening-screen {
+  min-height: 100svh;
+  align-items: center;
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, rgba(5, 9, 18, .22), transparent 30% 70%, rgba(5, 9, 18, .22)),
+    linear-gradient(180deg, rgba(5, 9, 18, .14), transparent 40%, rgba(5, 9, 18, .12));
+}
+.hero-copy {
+  width: min(1040px, 90vw);
+  margin: 0 auto;
+  padding: 0 0 clamp(150px, 20vh, 230px);
+  transform: translateY(-1vh);
+  text-align: center;
+}
+.hero-eyebrow {
+  margin-bottom: 25px;
+  color: #d0bd9a;
+  text-shadow: 0 2px 18px rgba(0,0,0,.75);
+}
+.hero-copy h1 {
+  max-width: 1000px;
+  font-size: clamp(3.7rem, 9vw, 8.2rem);
+  line-height: .94;
+  letter-spacing: -.06em;
+  text-shadow: 0 5px 42px rgba(0,0,0,.72), 0 0 100px rgba(8,13,24,.58);
+}
+.hero-subtitle {
+  max-width: 480px;
+  margin: 27px auto 30px;
+  color: #d1d5df;
+  font-size: 14px;
+  line-height: 1.85;
+  text-shadow: 0 2px 20px rgba(0,0,0,.9);
+}
+.drive-button {
+  min-width: 220px;
+  padding: 15px 22px;
+  background: rgba(10, 16, 28, .48);
+  border-color: rgba(226, 207, 171, .72);
+  box-shadow: 0 10px 40px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(12px);
+}
+.hero-footnote {
+  color: #b1b6c3;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+}
+.hero-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(225, 219, 201, .09), transparent 24%),
+    linear-gradient(180deg, transparent 0 52%, rgba(8, 14, 25, .08) 68%, rgba(6, 10, 18, .82) 100%);
+}
+.hero-moon {
+  top: 23%;
+  left: 50%;
+  width: clamp(72px, 9vw, 116px);
+  height: clamp(72px, 9vw, 116px);
+  opacity: .96;
+  background: radial-gradient(circle at 35% 30%, #fff8e8 0%, #e1ddcf 42%, #a9b5c5 100%);
+  box-shadow: 0 0 36px rgba(245, 231, 202, .34), 0 0 125px 44px rgba(192, 207, 222, .18), 0 0 250px 90px rgba(106, 143, 183, .12);
+}
+.windshield-glow {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(183, 202, 219, .1), transparent 48%),
+    linear-gradient(180deg, transparent 25%, rgba(114, 144, 178, .08) 61%, transparent 82%);
+}
+.road-horizon {
+  bottom: 40%;
+  width: 56%;
+  background: linear-gradient(90deg, transparent, rgba(226, 206, 166, .52), transparent);
+  box-shadow: 0 0 35px rgba(202, 195, 173, .17);
+}
+.road-outer {
+  bottom: -9%;
+  width: min(82vw, 1120px);
+  height: 52%;
+  background: linear-gradient(180deg, rgba(110, 133, 159, .24), rgba(11, 18, 30, .98));
+}
+.road-inner {
+  bottom: -9%;
+  width: min(76vw, 1040px);
+  height: 51%;
+  background: linear-gradient(180deg, rgba(28, 41, 60, .56), rgba(6, 10, 18, .99));
+}
+.road-centerline {
+  height: 38%;
+  opacity: .76;
+  background: linear-gradient(180deg, transparent, rgba(235, 215, 176, .8));
+}
+.dash-glow {
+  bottom: -1%;
+  height: 38%;
+  background: radial-gradient(ellipse at 50% 4%, rgba(221, 146, 102, .22), rgba(116, 94, 89, .06) 42%, transparent 72%);
+}
+.dashboard {
+  bottom: -67%;
+  height: 83%;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(197, 127, 89, .23), transparent 30%),
+    linear-gradient(180deg, #1b1a20, #070a12 58%);
+}
+.hero-caption {
+  bottom: 34px;
+  color: #b7bfcc;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+}
+.scroll-cue {
+  bottom: 28px;
+  background: rgba(8, 13, 23, .55);
+  backdrop-filter: blur(8px);
+}
+@media (max-width: 640px) {
+  .opening-screen { align-items: center; }
+  .hero-copy {
+    width: min(92vw, 540px);
+    padding: 0 0 23vh;
+    transform: translateY(-1vh);
+  }
+  .hero-copy h1 { font-size: clamp(3.35rem, 13vw, 5.2rem); }
+  .hero-subtitle { max-width: 330px; font-size: 12px; }
+  .hero-scene { height: 100%; }
+  .hero-moon { top: 25%; }
+  .road-outer, .road-inner { width: 112vw; }
+  .hero-caption { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-star, .shooting-star, .scroll-cue { animation: none !important; }
+}
