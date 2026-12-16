@@ -1881,8 +1881,8 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 @media (max-width: 760px) {
   .scene-star-map { top: 13%; right: 48%; bottom: 82%; left: 8%; }
   .drive-message-viewport { padding: 168px 18px 0; }
-  .windshield-message-panel { width: min(420px, 100%); max-height: min(24vh, calc(47svh - 168px - 16px)); padding: 16px; }
-  .windshield-message-panel--opening { max-height: min(25vh, calc(48svh - 168px - 16px)); }
+  .windshield-message-panel { width: min(420px, 100%); max-height: min(42svh, calc(100svh - 184px)); padding: 16px; }
+  .windshield-message-panel--opening { max-height: min(43svh, calc(100svh - 184px)); }
   .windshield-message-panel .letter-body p { font-size: 15px; }
   .windshield-message-panel .destination h2 { font-size: clamp(2rem, 8vw, 2.8rem); }
 }

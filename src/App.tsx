@@ -352,7 +352,14 @@ function App() {
   const addGalleryFiles = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? [])
     for (const file of files) {
-      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) continue
+      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+        announce(`“${file.name}” is not a supported image or video.`)
+        continue
+      }
+      if (file.size > 40 * 1024 * 1024) {
+        announce(`“${file.name}” is larger than the 40 MB per-file limit.`)
+        continue
+      }
       const id = makeId()
       try {
         await saveMedia({ id, name: file.name, type: file.type, blob: file })
@@ -381,6 +388,16 @@ function App() {
   const addAudioFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    if (!file.type.startsWith('audio/')) {
+      announce('Choose a supported audio file.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 40 * 1024 * 1024) {
+      announce('Audio files must be 40 MB or smaller.')
+      event.target.value = ''
+      return
+    }
     const id = makeId()
     try {
       await saveMedia({ id, name: file.name, type: file.type, blob: file })
@@ -408,6 +425,16 @@ function App() {
   const addVoiceNote = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    if (!file.type.startsWith('audio/')) {
+      announce('Choose a supported audio file for the voice note.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 40 * 1024 * 1024) {
+      announce('Voice notes must be 40 MB or smaller.')
+      event.target.value = ''
+      return
+    }
     const id = makeId()
     try {
       await saveMedia({ id, name: file.name, type: file.type, blob: file })
@@ -518,6 +545,11 @@ function App() {
   const importBackup = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    if (file.size > 100 * 1024 * 1024) {
+      announce('Backup files must be 100 MB or smaller.')
+      event.target.value = ''
+      return
+    }
     try {
       const parsed = JSON.parse(await file.text()) as {
         format?: string
@@ -532,7 +564,22 @@ function App() {
       ) {
         throw new Error('This is not a compatible backup.')
       }
+      if (parsed.media !== undefined && !Array.isArray(parsed.media)) {
+        throw new Error('Backup media list is invalid.')
+      }
       const records = await Promise.all((parsed.media ?? []).map(dataUrlToMedia))
+      if (new Set(records.map((record) => record.id)).size !== records.length) {
+        throw new Error('Backup contains duplicate media identifiers.')
+      }
+      const restoredMediaIds = new Set(records.map((record) => record.id))
+      const referencedIds = [
+        ...parsed.data.gallery.map((item) => item.mediaId),
+        ...parsed.data.playlist.map((item) => item.mediaId),
+        ...(parsed.data.voiceNotes ?? []).map((item) => item.mediaId),
+      ].filter((id): id is string => Boolean(id))
+      if (referencedIds.some((id) => !restoredMediaIds.has(id))) {
+        throw new Error('Backup is missing one or more referenced media files.')
+      }
       await replaceMedia(records)
       setData(parsed.data as JourneyData)
       announce('Backup restored on this device.')
@@ -649,8 +696,8 @@ function App() {
               ? 'exterior'
               : 'interior'
           }
-          role="img"
-          aria-label="A cinematic night drive, alternating between the passenger seat and exterior road views"
+          role="region"
+          aria-label="Night-drive scene with interactive journey stops and star notes"
         >
           <div className="scene-sky" />
           <div className="scene-moon" />
@@ -988,7 +1035,7 @@ function App() {
                 <div>
                   <p className="eyebrow"><Settings2 size={13} /> PRIVATE EDITOR</p>
                   <h2 id="admin-title">Make this yours.</h2>
-                  <p>Nothing here is shared or sent anywhere.</p>
+                  <p>Your edits stay in this browser. The editor is not password-protected.</p>
                 </div>
                 <button
                   className="icon-button"

@@ -105,7 +105,7 @@ export function isJourneyData(value: unknown): value is JourneyData {
         isString(item.id) &&
         isString(item.title) &&
         isString(item.artist) &&
-        (item.url === undefined || isString(item.url)) &&
+        (item.url === undefined || (isString(item.url) && isSafeHttpUrl(item.url))) &&
         (item.mediaId === undefined || isString(item.mediaId)) &&
         (item.fileName === undefined || isString(item.fileName)) &&
         (item.type === 'audio' || item.type === 'link'),
@@ -139,6 +139,15 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function isString(value: unknown): value is string {
   return typeof value === 'string'
+}
+
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+  } catch {
+    return false
+  }
 }
 
 function isReflection(value: unknown): boolean {
@@ -243,6 +252,25 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 export async function dataUrlToMedia(
   value: { id: string; name: string; type: string; dataUrl: string },
 ): Promise<MediaRecord> {
+  if (
+    !isString(value.id) ||
+    !value.id.trim() ||
+    !isString(value.name) ||
+    !isString(value.type) ||
+    !isString(value.dataUrl)
+  ) {
+    throw new Error('Invalid media backup record.')
+  }
+  const match = value.dataUrl.match(/^data:(image|video|audio)\/([a-z0-9.+-]+)(?:;[^,]*)?,/i)
+  const expectedType = match ? `${match[1].toLowerCase()}/${match[2].toLowerCase()}` : ''
+  if (!match || value.type.toLowerCase() !== expectedType) {
+    throw new Error('Unsupported media backup format.')
+  }
   const response = await fetch(value.dataUrl)
-  return { id: value.id, name: value.name, type: value.type, blob: await response.blob() }
+  if (!response.ok) throw new Error('Could not read media backup record.')
+  const blob = await response.blob()
+  if (!blob.type.toLowerCase().startsWith(`${match[1].toLowerCase()}/`)) {
+    throw new Error('Media type does not match its backup data.')
+  }
+  return { id: value.id, name: value.name, type: blob.type || value.type, blob }
 }
