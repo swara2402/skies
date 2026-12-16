@@ -2433,3 +2433,67 @@ button:disabled { cursor: not-allowed; opacity: .46; }
   .scene-dashboard { animation: none !important; }
   .road-dashes, .passing-light, .sky-star { animation: none !important; }
 }
+
+
+/* A brief rain passage midway through the drive: droplets travel down the
+   glass and a quiet wiper sweep passes once in a while. It fades before arrival. */
+.scene-rain {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.8s ease;
+}
+.windshield-scene[data-weather="rain"] .scene-rain { opacity: .72; }
+.scene-rain__streaks {
+  position: absolute;
+  inset: -35% -12%;
+  display: block;
+  opacity: .58;
+  background:
+    repeating-linear-gradient(104deg, transparent 0 23px, rgba(205, 220, 239, .19) 24px, transparent 25px 47px),
+    repeating-linear-gradient(101deg, transparent 0 61px, rgba(222, 231, 244, .12) 62px, transparent 63px 103px);
+  filter: blur(.35px);
+  animation: rain-on-glass .72s linear infinite;
+}
+.scene-rain__wiper {
+  position: absolute;
+  left: 50%;
+  bottom: -17%;
+  display: block;
+  width: min(78vw, 1080px);
+  height: min(78vw, 1080px);
+  border: 2px solid transparent;
+  border-top-color: rgba(8, 13, 23, .38);
+  border-radius: 50%;
+  transform: translateX(-50%) rotate(-12deg);
+  transform-origin: 50% 50%;
+  opacity: 0;
+  filter: drop-shadow(0 -1px 2px rgba(220, 229, 240, .12));
+}
+.windshield-scene[data-weather="rain"] .scene-rain__wiper {
+  animation: wiper-pass 5.8s ease-in-out infinite;
+}
+@keyframes rain-on-glass {
+  from { transform: translate3d(0, -2%, 0); }
+  to { transform: translate3d(-2%, 2%, 0); }
+}
+@keyframes wiper-pass {
+  0%, 12%, 100% { opacity: 0; transform: translateX(-50%) rotate(-12deg); }
+  14% { opacity: .52; }
+  28% { opacity: .24; transform: translateX(-50%) rotate(13deg); }
+  30%, 88% { opacity: 0; transform: translateX(-50%) rotate(13deg); }
+}
+.windshield-scene[data-camera="exterior"] .scene-rain { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .scene-rain__streaks, .scene-rain__wiper { animation: none !important; }
+  .scene-rain { transition: none; }
+}
+@media (max-width: 640px) {
+  .scene-rain__streaks {
+    background:
+      repeating-linear-gradient(104deg, transparent 0 17px, rgba(205, 220, 239, .16) 18px, transparent 19px 35px);
+  }
+}
