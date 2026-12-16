@@ -2790,3 +2790,77 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sky-star, .shooting-star, .scroll-cue { animation: none !important; }
 }
+
+
+/* Interaction + photographic night-road refresh */
+.drive-app .windshield-scene {
+  background:
+    linear-gradient(180deg, rgba(4,8,18,.18) 0%, rgba(5,10,21,.20) 42%, rgba(4,8,16,.78) 100%),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&q=88") center 44% / cover no-repeat,
+    #07101e;
+}
+.drive-app .scene-sky {
+  background:
+    linear-gradient(180deg, rgba(5,10,22,.18), rgba(8,15,29,.16) 48%, rgba(5,9,17,.42)),
+    radial-gradient(ellipse 52% 28% at 50% 22%, rgba(146,166,199,.13), transparent 76%);
+}
+.drive-app .journey-overlay { pointer-events:none; }
+.drive-app .journey-overlay .scene-star-map,
+.drive-app .journey-overlay .scene-controls,
+.drive-app .journey-overlay .scene-star,
+.drive-app .journey-overlay .scene-controls button { pointer-events:auto; }
+.drive-app .windshield-scene::before,
+.drive-app .windshield-scene::after,
+.drive-app .scene-road::before,
+.drive-app .scene-sky::before,
+.drive-app .scene-sky::after { pointer-events:none; }
+.drive-app .drive-content,
+.drive-app .drive-message-viewport,
+.drive-app .windshield-message-panel { pointer-events:auto; }
+.drive-app .windshield-message-panel button,
+.drive-app .windshield-message-panel a,
+.drive-app .windshield-message-panel audio,
+.drive-app .admin-panel button,
+.drive-app .admin-panel input,
+.drive-app .admin-panel textarea,
+.drive-app .admin-panel summary { pointer-events:auto; }
+.drive-app .scene-controls { z-index:12; }
+.drive-app .scene-controls button {
+  min-width:40px;
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  cursor:pointer;
+  transition:transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+.drive-app .scene-controls button:hover { transform:translateY(-2px); }
+.drive-app .scene-controls button:active { transform:scale(.96); }
+.drive-app .scene-controls button:focus-visible,
+.drive-app .windshield-message-panel button:focus-visible {
+  outline:2px solid #f3dfb8;
+  outline-offset:3px;
+}
+.drive-app .scene-star-map { z-index:11; }
+.drive-app .scene-star { cursor:pointer; }
+.drive-app .drive-button,
+.drive-app .subtle-button,
+.drive-app .continue-button,
+.drive-app .return-button,
+.drive-app .acknowledge-button,
+.drive-app .reply-choice,
+.drive-app .constellation-tabs button,
+.drive-app .map-controls button { cursor:pointer; }
+.drive-app .drive-button:hover,
+.drive-app .subtle-button:hover,
+.drive-app .continue-button:hover,
+.drive-app .return-button:hover,
+.drive-app .acknowledge-button:hover { transform:translateY(-2px); }
+@media (max-width:760px) {
+  .drive-app .windshield-scene {
+    background-position:center center;
+  }
+  .drive-app .scene-controls { z-index:12; gap:6px; }
+  .drive-app .scene-controls button { min-width:42px; min-height:42px; }
+}
