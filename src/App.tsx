@@ -714,15 +714,6 @@ function App() {
             <span className="privacy-chip-full">JUST FOR THIS DEVICE</span>
             <span className="privacy-chip-compact" aria-hidden="true">ON DEVICE</span>
           </span>
-          <button
-            className="icon-button admin-trigger"
-            ref={adminTrigger}
-            onClick={() => setAdminOpen(true)}
-            aria-label="Open private editor"
-            title="Private editor"
-          >
-            <Settings2 size={17} />
-          </button>
         </div>
       </header>
 
@@ -1053,7 +1044,7 @@ function App() {
       />
 
       <AnimatePresence>
-        {adminOpen && (
+        {false && adminOpen && (
           <motion.div
             className="admin-scrim"
             initial={{ opacity: 0 }}
