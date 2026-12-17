@@ -9,6 +9,8 @@ type Props = {
   initialView?: 'sky' | 'telescope' | 'constellation'
   onReturn?: () => void
   returnLabel?: string
+  initialTargetId?: string
+  onEnterSkyView?: () => void
 }
 
 const positions = [
@@ -20,9 +22,9 @@ const panelButton = 'min-h-10 rounded-full border px-4 text-xs tracking-[.12em] 
 const quietButton = `${panelButton} border-white/20 text-[#c4ccdc] hover:border-[#d9bc8e]/60 hover:text-white`
 const activeButton = `${panelButton} border-[#d9bc8e]/80 bg-[#d9bc8e]/15 text-[#f2d7ac]`
 
-export function Observatory({ content, onChange, initialView = 'sky', onReturn, returnLabel = 'Back' }: Props) {
+export function Observatory({ content, onChange, initialView = 'sky', onReturn, returnLabel = 'Back', initialTargetId, onEnterSkyView }: Props) {
   const [view, setView] = useState<'sky' | 'telescope' | 'constellation'>(initialView)
-  const [targetId, setTargetId] = useState(SKY_TARGETS[0].id)
+  const [targetId, setTargetId] = useState(initialTargetId ?? SKY_TARGETS[0].id)
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [showDetail, setShowDetail] = useState(false)
   const nodes = useMemo(() => getMemoryNodes(content.memories, content.stars), [content.memories, content.stars])
@@ -72,6 +74,7 @@ export function Observatory({ content, onChange, initialView = 'sky', onReturn, 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-[#d9bc8e]/30 px-3 py-1 text-xs text-[#e8d2ad]">{discovered.length}/{SKY_TARGETS.length} discoveries</span>
+          {onEnterSkyView && <button type="button" className={activeButton} onClick={onEnterSkyView}>LOOK UP FROM THE CAR ↑</button>}
           {onReturn && <button type="button" className={quietButton} onClick={onReturn}>← {returnLabel}</button>}
         </div>
       </div>

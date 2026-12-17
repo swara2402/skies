@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { defaults, type Memory } from './defaults'
 import { load, save, useMedia } from './storage'
 import { Observatory } from './astronomy/Observatory'
+import { SKY_TARGETS } from './astronomy/catalog'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -80,6 +81,11 @@ export default function App() {
   const [started, setStarted] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [observatoryReturnPanel, setObservatoryReturnPanel] = useState<Panel | null>(null)
+  const [immersiveSky, setImmersiveSky] = useState(false)
+  const [returnToSkyView, setReturnToSkyView] = useState(false)
+  const [selectedSkyTarget, setSelectedSkyTarget] = useState('pleiades')
+  const [skyLook, setSkyLook] = useState({ yaw: 0, pitch: 0 })
+  const skyPointer = useRef<{ id: number; x: number; y: number } | null>(null)
   const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
   const [showOpeningNote, setShowOpeningNote] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
@@ -104,7 +110,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
 
   const minimal = reduced || staticDrive
-  const paused = panel !== null
+  const paused = panel !== null || immersiveSky
   const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
   const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
   const track = playlist[trackIndex] ?? playlist[0]
@@ -183,21 +189,53 @@ export default function App() {
     }
   }, [content.memories])
 
+  const enterImmersiveSky = useCallback(() => {
+    setPanel(null)
+    setImmersiveSky(true)
+    setSkyLook({ yaw: 0, pitch: 0 })
+  }, [])
+
+  const openSkyTarget = useCallback((targetId: string) => {
+    setSelectedSkyTarget(targetId)
+    setReturnToSkyView(true)
+    setImmersiveSky(false)
+    setPanel('star')
+  }, [])
+
+  const returnToImmersiveSky = useCallback(() => {
+    setPanel(null)
+    setImmersiveSky(true)
+    setReturnToSkyView(false)
+  }, [])
+
+  const returnToObservatory = useCallback(() => {
+    setImmersiveSky(false)
+    setPanel('star')
+  }, [])
+
   const openObservatory = useCallback(() => {
     if (panel && panel !== 'star') setObservatoryReturnPanel(panel)
     setPanel('star')
   }, [panel])
 
   const returnFromObservatory = useCallback(() => {
+    if (returnToSkyView) {
+      returnToImmersiveSky()
+      return
+    }
     if (observatoryReturnPanel) {
       setPanel(observatoryReturnPanel)
       setObservatoryReturnPanel(null)
     } else {
       setPanel(null)
     }
-  }, [observatoryReturnPanel])
+  }, [observatoryReturnPanel, returnToSkyView, returnToImmersiveSky])
 
   const closePanel = useCallback(() => {
+    if (panel === 'star' && returnToSkyView) {
+      returnToImmersiveSky()
+      return
+    }
     if (panel === 'star' && observatoryReturnPanel) {
       setPanel(observatoryReturnPanel)
       setObservatoryReturnPanel(null)
@@ -210,7 +248,7 @@ export default function App() {
     setPanel(null)
     setConfirmRestart(false)
     main.current?.focus()
-  }, [exploringMilestone, panel, observatoryReturnPanel])
+  }, [exploringMilestone, panel, observatoryReturnPanel, returnToSkyView, returnToImmersiveSky])
 
   const handlePauseToggle = useCallback(() => {
     if (!started) return
@@ -258,10 +296,12 @@ export default function App() {
         onHUDUpdate={setHud}
         onPauseToggle={handlePauseToggle}
         onOpenMilestone={openMilestone}
+        skyView={immersiveSky}
+        skyLook={skyLook}
       />
 
       {/* Top HUD */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
+      {!immersiveSky && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
         <div className="pointer-events-auto flex items-center gap-3">
           <div className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/45 bg-[#080c16]/80 text-gold">
             <Icon name="star" size={22} />
@@ -289,7 +329,7 @@ export default function App() {
             </button>
           )}
         </div>
-      </header>
+      </header>}
 
       {/* Opening Cinematic Title Overlay */}
       {!started && (
@@ -340,7 +380,7 @@ export default function App() {
       )}
 
       {/* Live Turn-by-Turn Route Directions (when between milestones) */}
-      {started && !panel && !hud.hint && (
+      {started && !immersiveSky && !panel && !hud.hint && (
         <div className="pointer-events-none absolute inset-x-4 top-[13%] z-20 flex justify-center sm:top-[12%]">
           <div className="flex items-center gap-4 rounded-2xl border border-gold/60 bg-[#070d1a]/94 px-6 py-3.5 shadow-[0_8px_32px_#00000095] backdrop-blur-xs">
             <span className="grid size-14 shrink-0 place-items-center rounded-xl border border-gold/65 bg-gold/20 text-3xl font-bold text-gold">
@@ -359,7 +399,7 @@ export default function App() {
       )}
 
       {/* Prominent Milestone & Parking Directions Banner */}
-      {started && !panel && hud.hint && (
+      {started && !immersiveSky && !panel && hud.hint && (
         <div className="pointer-events-none absolute inset-x-4 top-[13%] z-20 flex justify-center sm:top-[12%]">
           {hud.hint.canExplore ? (
             <button
@@ -394,7 +434,7 @@ export default function App() {
       )}
 
       {/* Mobile Touch Controls */}
-      {started && !panel && (
+      {started && !panel && !immersiveSky && (
         <MobileControls
           touchInput={driveRef.current?.getTouchInput() ?? {
             throttle: false,
@@ -409,7 +449,7 @@ export default function App() {
       )}
 
       {/* Bottom Driving Telemetry Bar */}
-      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
+      {!immersiveSky && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
         {!started && (
           <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
             <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
@@ -470,7 +510,23 @@ export default function App() {
             </div>
           </div>
         </div>
-      </footer>
+      </footer>}
+
+      {immersiveSky && (
+        <section className="absolute inset-0 z-30 touch-none bg-[linear-gradient(180deg,#05091420_0%,#05091408_48%,#050914d9_100%)]" aria-label="Immersive night sky exploration"
+          onPointerDown={event => { skyPointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY }; event.currentTarget.setPointerCapture(event.pointerId) }}
+          onPointerMove={event => { const p = skyPointer.current; if (!p || p.id !== event.pointerId) return; const dx = event.clientX - p.x; const dy = event.clientY - p.y; skyPointer.current = { ...p, x: event.clientX, y: event.clientY }; setSkyLook(v => ({ yaw: Math.max(-1.35, Math.min(1.35, v.yaw - dx * 0.004)), pitch: Math.max(-0.42, Math.min(0.42, v.pitch + dy * 0.003)) })) }}
+          onPointerUp={() => { skyPointer.current = null }} onPointerCancel={() => { skyPointer.current = null }}>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-5 pt-7 text-center"><div className="rounded-full border border-white/15 bg-[#070b18]/55 px-5 py-2 backdrop-blur-md"><p className="text-[10px] tracking-[.3em] text-[#e4c895]">{exploringMilestone?.title?.toUpperCase() ?? 'UNDER THE NIGHT SKY'}</p><p className="mt-1 text-xs text-[#e4e9f4]">Drag gently to look around · the car is safely parked</p></div></div>
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 mx-auto max-w-3xl px-4 pb-6 pt-16" onPointerDown={event => event.stopPropagation()} onPointerMove={event => event.stopPropagation()}>
+            <div className="rounded-2xl border border-white/15 bg-[#070b18]/78 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] tracking-[.24em] text-[#d9bc8e]">VISIBLE STORY OBJECTS</p><p className="mt-1 text-xs text-[#aebbd0]">Choose an object to study it through the telescope.</p></div><button className={glass} onClick={returnToObservatory}>Observatory</button></div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{SKY_TARGETS.filter(target => target.id !== 'starlight').map(target => <button key={target.id} type="button" onClick={() => openSkyTarget(target.id)} className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-white/12 bg-white/[.045] px-3 py-2 text-left hover:border-[#d9bc8e]/65"><span><span className="block text-sm text-[#f1eadf]">{target.name}</span><span className="mt-0.5 block text-[10px] text-[#aebbd0]">{target.kind}</span></span><span className="text-[#e4c895]">↗</span></button>)}</div>
+              <p className="mt-3 text-center text-[10px] tracking-[.14em] text-[#8f9db5]">A STORY SKY · CELESTIAL PLACEMENTS ARE ILLUSTRATIVE</p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* HTMLAudioElements for Owner's Radio & Ambient Tracks (never autoplayed) */}
       <audio
@@ -692,8 +748,11 @@ export default function App() {
                   setContent(next)
                   save(next)
                 }}
-                onReturn={observatoryReturnPanel ? returnFromObservatory : undefined}
-                returnLabel="Back to this stop"
+                onReturn={returnToSkyView ? returnFromObservatory : observatoryReturnPanel ? returnFromObservatory : undefined}
+                returnLabel={returnToSkyView ? 'Back to the sky' : 'Back to this stop'}
+                initialView={returnToSkyView ? 'telescope' : 'sky'}
+                initialTargetId={selectedSkyTarget}
+                onEnterSkyView={enterImmersiveSky}
               />
             </div>
           )}
