@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { defaults, type Memory } from './defaults'
-import { load, useMedia } from './storage'
+import { load, save, useMedia } from './storage'
+import { Observatory } from './astronomy/Observatory'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -40,7 +41,6 @@ const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify
 const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
 
 type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory'
-const starPoints = [[15, 26], [72, 22], [88, 34], [24, 48], [82, 49], [12, 59], [65, 37], [37, 26]]
 
 const panelLabels: Partial<Record<Panel, string>> = {
   radio: 'CAR STEREO',
@@ -88,8 +88,6 @@ export default function App() {
   const [hud, setHud] = useState<DrivingHUDState>(initialHUD)
 
   const [memory, setMemory] = useState<Memory | null>(null)
-  const [star, setStar] = useState<number | null>(null)
-  const [hoverStar, setHoverStar] = useState<number | null>(null)
 
   const [trackIndex, setTrackIndex] = useState(0)
   const [ambientIndex, setAmbientIndex] = useState(0)
@@ -171,7 +169,6 @@ export default function App() {
     } else if (m.contentType === 'accountability') {
       setPanel('accountability')
     } else if (m.contentType === 'constellations') {
-      setStar(null)
       setPanel('star')
     } else if (m.contentType === 'reflection') {
       setPanel('reflection')
@@ -191,8 +188,6 @@ export default function App() {
       setExploringMilestone(null)
     }
     setPanel(null)
-    setStar(null)
-    setHoverStar(null)
     setConfirmRestart(false)
     main.current?.focus()
   }, [exploringMilestone])
@@ -222,14 +217,13 @@ export default function App() {
     )
   }
 
-  const activeStar = star ?? hoverStar
   const hasSavedDrive = savedProgress.started && savedProgress.mainDist > 12
 
   return (
     <main
       ref={main}
       tabIndex={-1}
-      aria-label="Somewhere Under the Same Stars"
+      aria-label="Skies — A Little Universe of Us"
       className="relative isolate h-dvh min-h-[280px] w-full overflow-hidden bg-[#070b18] text-ivory outline-none"
     >
       <DrivingExperience
@@ -253,9 +247,9 @@ export default function App() {
             <Icon name="star" size={22} />
           </div>
           <div>
-            <p className="text-sm font-bold tracking-[.21em]">THE LONG WAY</p>
+            <p className="text-sm font-bold tracking-[.28em]">SKIES</p>
             <p className="hidden text-sm text-mist min-[390px]:block">
-              {started ? hud.regionName : 'A midnight drive'}
+              {started ? hud.regionName : 'A little universe of us'}
             </p>
           </div>
         </div>
@@ -287,11 +281,11 @@ export default function App() {
               <span className="h-px w-9 bg-linear-to-r from-gold/65 to-transparent" />
             </div>
             <p className="mb-3 text-sm font-semibold tracking-[.32em] text-gold [@media(max-height:540px)]:mb-1">
-              A DRIVE FOR TWO
+              A NIGHT DRIVE · A SKY TO EXPLORE
             </p>
             <h1 className="font-display text-[clamp(2.8rem,7.8vw,8.2rem)] leading-[.84] font-medium tracking-[-.041em] [text-shadow:0_5px_34px_#04060d] [@media(max-height:640px)]:text-[clamp(2.2rem,9vh,5.4rem)]">
-              Somewhere Under<br />{' '}
-              <em className="font-medium text-[#edd6b3]">the Same Stars</em>
+              A Little Universe<br />{' '}
+              <em className="font-medium text-[#edd6b3]">of Us</em>
             </h1>
             <p className="mx-auto mt-5 max-w-lg text-[15px] font-medium text-ivory [text-shadow:0_2px_12px_#000,0_2px_6px_#000] sm:mt-7 sm:text-base [@media(max-height:540px)]:mt-2">
               {content.opening || defaults.opening}
@@ -498,11 +492,8 @@ export default function App() {
               side_memory: memory?.title || 'The Harbor Detour',
               reflection: exploringMilestone?.title || 'What I Understand Now',
               future: exploringMilestone?.title || 'Roads We Could Take',
-              letter: 'Somewhere Under the Same Stars',
-              star:
-                star === null
-                  ? 'Explore constellations'
-                  : content.stars[star]?.title || 'A constellation',
+              letter: 'Under the Same Sky',
+              star: content.constellationName || 'Our constellation',
             }[panel]
           }
           label={
@@ -512,7 +503,7 @@ export default function App() {
           }
           onClose={closePanel}
           fallback={main.current}
-          wide={panel === 'editor'}
+          wide={panel === 'editor' || panel === 'letter' || panel === 'star'}
         >
           {panel === 'pause' && (
             <div className="grid gap-3">
@@ -620,6 +611,11 @@ export default function App() {
                   {item.title || 'Untitled memory'}{item.date && <span className="text-mist"> · {item.date}</span>}
                 </button>
               )) : <p className="text-sm text-mist">Add your photographs and memories in the private studio.</p>}
+              <div className="mt-3 rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
+                <p className="text-[10px] font-bold tracking-[.2em] text-gold">FIRST LIGHT · A SMALL SCIENCE NOTE</p>
+                <p className="mt-2 text-sm leading-relaxed text-ivory">Light does not arrive instantly. When we look at a distant star, we see the light that left it earlier. A light-year measures the distance that light travels in one year — not an amount of time.</p>
+                <button className={glass + ' mt-4'} onClick={() => setPanel('star')}>Look up at the sky <Icon name="arrow" size={14} /></button>
+              </div>
             </div>
           )}
 
@@ -663,75 +659,29 @@ export default function App() {
           )}
 
           {panel === 'star' && (
-            star === null ? (
-              <div className="grid gap-4">
-                {content.stars.length > 0 && (
-                  <div className="relative h-56 w-full overflow-hidden rounded-xl border border-gold/25 bg-[#050914]">
-                    <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                      {activeStar !== null &&
-                        starPoints.slice(0, Math.min(8, content.stars.length)).map(([x, y], index) =>
-                          index === activeStar || Math.abs(activeStar - index) > 2 ? null : (
-                            <line
-                              key={index}
-                              x1={starPoints[activeStar][0]}
-                              y1={starPoints[activeStar][1]}
-                              x2={x}
-                              y2={y}
-                              stroke="#c5d5f0"
-                              vectorEffect="non-scaling-stroke"
-                              opacity=".58"
-                            />
-                          ),
-                        )}
-                    </svg>
-                    {content.stars.slice(0, 8).map((item, index) => (
-                      <button
-                        key={item.id}
-                        style={{ left: `${starPoints[index][0]}%`, top: `${starPoints[index][1]}%` }}
-                        className="absolute grid size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-gold hover:text-white"
-                        aria-label={item.title || 'Read star message'}
-                        onMouseEnter={() => setHoverStar(index)}
-                        onMouseLeave={() => setHoverStar(null)}
-                        onClick={() => setStar(index)}
-                      >
-                        <span className="rounded-full bg-[#111b36]/85 p-1.5 shadow-[0_0_14px_#d9b8849c]">
-                          <Icon name="star" size={14} />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="grid gap-2">
-                  {content.stars.length ? (
-                    content.stars.map((item, index) => (
-                      <button key={item.id} className={glass} onClick={() => setStar(index)}>
-                        <Icon name="star" size={15} />
-                        {item.title || 'Unnamed constellation'}
-                      </button>
-                    ))
-                  ) : (
-                    <p>No constellations have been added.</p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <>
-                <Writing text={content.stars[star]?.message} />
-                <button className={`${glass} mt-6`} onClick={() => setStar(null)}>
-                  Other constellations
-                </button>
-              </>
-            )
+            <Observatory
+              content={content}
+              onChange={next => {
+                setContent(next)
+                save(next)
+              }}
+            />
           )}
 
           {panel === 'reflection' && <Writing text={content.reflections} />}
           {panel === 'accountability' && <Writing text={content.accountability} />}
           {panel === 'future' && <Writing text={content.future} />}
           {panel === 'letter' && (
-            <>
-              <Writing text={content.letter} />
-              <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
-            </>
+            <div className="grid gap-8">
+              <div>
+                <Writing text={content.letter} />
+                <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
+              </div>
+              <div className="border-t border-[#d9bc8e]/20 pt-6">
+                <p className="mb-3 text-[10px] font-bold tracking-[.25em] text-[#d9bc8e]">THE SKY WE MADE</p>
+                <Observatory content={content} initialView="constellation" onChange={next => { setContent(next); save(next) }} />
+              </div>
+            </div>
           )}
 
           {panel === 'radio' && (

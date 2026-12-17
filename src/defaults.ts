@@ -1,12 +1,15 @@
 export type Memory = { id: string; title: string; date: string; message: string; detail: string; media: string }
 export type Star = { id: string; title: string; message: string }
 export type Track = { id: string; title: string; artist: string; kind: 'Song' | 'Voice note' | 'Recording' | 'Ambient'; media: string }
+export type ConstellationLink = { from: string; to: string }
 export type Content = {
+  constellationName: string; constellationLinks: ConstellationLink[]; discoveredObjects: string[]
   opening: string; city: string; reflections: string; accountability: string; future: string; letter: string; signature: string
   memories: Memory[]; stars: Star[]; tracks: Track[]; background: string; overlook: string; rain: boolean
 }
 
 export const defaults: Content = {
+  constellationName: 'A Little Universe of Us', constellationLinks: [], discoveredObjects: [],
   opening: 'Hey. I thought we could take the long way tonight.',
   city: 'Do you remember how the smallest things became stories? A conversation that ran late, a joke that made no sense to anyone else, a familiar street, a song we did not want to turn off. I still keep those ordinary moments close. They mattered because they were ours.',
   reflections: 'Some moments stay with us because they were beautiful. Others stay because they leave us thinking. I have replayed conversations, remembered little details, and wished I had understood more in the moment. I cannot go back, but I can be honest about what I learned.',
