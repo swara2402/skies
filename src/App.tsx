@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { defaults, type Memory } from './defaults'
-import { load, useMedia } from './storage'
+import { load, save, useMedia } from './storage'
+import { Observatory } from './astronomy/Observatory'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -40,7 +41,6 @@ const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify
 const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
 
 type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory'
-const starPoints = [[15, 26], [72, 22], [88, 34], [24, 48], [82, 49], [12, 59], [65, 37], [37, 26]]
 
 const panelLabels: Partial<Record<Panel, string>> = {
   radio: 'CAR STEREO',
@@ -88,8 +88,6 @@ export default function App() {
   const [hud, setHud] = useState<DrivingHUDState>(initialHUD)
 
   const [memory, setMemory] = useState<Memory | null>(null)
-  const [star, setStar] = useState<number | null>(null)
-  const [hoverStar, setHoverStar] = useState<number | null>(null)
 
   const [trackIndex, setTrackIndex] = useState(0)
   const [ambientIndex, setAmbientIndex] = useState(0)
@@ -171,7 +169,6 @@ export default function App() {
     } else if (m.contentType === 'accountability') {
       setPanel('accountability')
     } else if (m.contentType === 'constellations') {
-      setStar(null)
       setPanel('star')
     } else if (m.contentType === 'reflection') {
       setPanel('reflection')
@@ -191,8 +188,6 @@ export default function App() {
       setExploringMilestone(null)
     }
     setPanel(null)
-    setStar(null)
-    setHoverStar(null)
     setConfirmRestart(false)
     main.current?.focus()
   }, [exploringMilestone])
@@ -222,7 +217,6 @@ export default function App() {
     )
   }
 
-  const activeStar = star ?? hoverStar
   const hasSavedDrive = savedProgress.started && savedProgress.mainDist > 12
 
   return (
@@ -499,10 +493,7 @@ export default function App() {
               reflection: exploringMilestone?.title || 'What I Understand Now',
               future: exploringMilestone?.title || 'Roads We Could Take',
               letter: 'Somewhere Under the Same Stars',
-              star:
-                star === null
-                  ? 'Explore constellations'
-                  : content.stars[star]?.title || 'A constellation',
+              star: content.constellationName || 'Our constellation',
             }[panel]
           }
           label={
@@ -663,65 +654,13 @@ export default function App() {
           )}
 
           {panel === 'star' && (
-            star === null ? (
-              <div className="grid gap-4">
-                {content.stars.length > 0 && (
-                  <div className="relative h-56 w-full overflow-hidden rounded-xl border border-gold/25 bg-[#050914]">
-                    <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                      {activeStar !== null &&
-                        starPoints.slice(0, Math.min(8, content.stars.length)).map(([x, y], index) =>
-                          index === activeStar || Math.abs(activeStar - index) > 2 ? null : (
-                            <line
-                              key={index}
-                              x1={starPoints[activeStar][0]}
-                              y1={starPoints[activeStar][1]}
-                              x2={x}
-                              y2={y}
-                              stroke="#c5d5f0"
-                              vectorEffect="non-scaling-stroke"
-                              opacity=".58"
-                            />
-                          ),
-                        )}
-                    </svg>
-                    {content.stars.slice(0, 8).map((item, index) => (
-                      <button
-                        key={item.id}
-                        style={{ left: `${starPoints[index][0]}%`, top: `${starPoints[index][1]}%` }}
-                        className="absolute grid size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-gold hover:text-white"
-                        aria-label={item.title || 'Read star message'}
-                        onMouseEnter={() => setHoverStar(index)}
-                        onMouseLeave={() => setHoverStar(null)}
-                        onClick={() => setStar(index)}
-                      >
-                        <span className="rounded-full bg-[#111b36]/85 p-1.5 shadow-[0_0_14px_#d9b8849c]">
-                          <Icon name="star" size={14} />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="grid gap-2">
-                  {content.stars.length ? (
-                    content.stars.map((item, index) => (
-                      <button key={item.id} className={glass} onClick={() => setStar(index)}>
-                        <Icon name="star" size={15} />
-                        {item.title || 'Unnamed constellation'}
-                      </button>
-                    ))
-                  ) : (
-                    <p>No constellations have been added.</p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <>
-                <Writing text={content.stars[star]?.message} />
-                <button className={`${glass} mt-6`} onClick={() => setStar(null)}>
-                  Other constellations
-                </button>
-              </>
-            )
+            <Observatory
+              content={content}
+              onChange={next => {
+                setContent(next)
+                save(next)
+              }}
+            />
           )}
 
           {panel === 'reflection' && <Writing text={content.reflections} />}
