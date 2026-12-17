@@ -611,6 +611,11 @@ export default function App() {
                   {item.title || 'Untitled memory'}{item.date && <span className="text-mist"> · {item.date}</span>}
                 </button>
               )) : <p className="text-sm text-mist">Add your photographs and memories in the private studio.</p>}
+              <div className="mt-3 rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
+                <p className="text-[10px] font-bold tracking-[.2em] text-gold">FIRST LIGHT · A SMALL SCIENCE NOTE</p>
+                <p className="mt-2 text-sm leading-relaxed text-ivory">Light does not arrive instantly. When we look at a distant star, we see the light that left it earlier. A light-year measures the distance that light travels in one year — not an amount of time.</p>
+                <button className={glass + ' mt-4'} onClick={() => setPanel('star')}>Look up at the sky <Icon name="arrow" size={14} /></button>
+              </div>
             </div>
           )}
 
