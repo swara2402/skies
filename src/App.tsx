@@ -79,6 +79,7 @@ export default function App() {
   const [savedProgress] = useState(loadProgress)
   const [started, setStarted] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [observatoryReturnPanel, setObservatoryReturnPanel] = useState<Panel | null>(null)
   const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
   const [showOpeningNote, setShowOpeningNote] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
@@ -182,7 +183,26 @@ export default function App() {
     }
   }, [content.memories])
 
+  const openObservatory = useCallback(() => {
+    if (panel && panel !== 'star') setObservatoryReturnPanel(panel)
+    setPanel('star')
+  }, [panel])
+
+  const returnFromObservatory = useCallback(() => {
+    if (observatoryReturnPanel) {
+      setPanel(observatoryReturnPanel)
+      setObservatoryReturnPanel(null)
+    } else {
+      setPanel(null)
+    }
+  }, [observatoryReturnPanel])
+
   const closePanel = useCallback(() => {
+    if (panel === 'star' && observatoryReturnPanel) {
+      setPanel(observatoryReturnPanel)
+      setObservatoryReturnPanel(null)
+      return
+    }
     if (exploringMilestone) {
       driveRef.current?.endMilestone(exploringMilestone.id)
       setExploringMilestone(null)
@@ -190,7 +210,7 @@ export default function App() {
     setPanel(null)
     setConfirmRestart(false)
     main.current?.focus()
-  }, [exploringMilestone])
+  }, [exploringMilestone, panel, observatoryReturnPanel])
 
   const handlePauseToggle = useCallback(() => {
     if (!started) return
@@ -614,7 +634,7 @@ export default function App() {
               <div className="mt-3 rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
                 <p className="text-[10px] font-bold tracking-[.2em] text-gold">FIRST LIGHT · A SMALL SCIENCE NOTE</p>
                 <p className="mt-2 text-sm leading-relaxed text-ivory">Light does not arrive instantly. When we look at a distant star, we see the light that left it earlier. A light-year measures the distance that light travels in one year — not an amount of time.</p>
-                <button className={glass + ' mt-4'} onClick={() => setPanel('star')}>Look up at the sky <Icon name="arrow" size={14} /></button>
+                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up at the sky <Icon name="arrow" size={14} /></button>
               </div>
             </div>
           )}
@@ -659,18 +679,52 @@ export default function App() {
           )}
 
           {panel === 'star' && (
-            <Observatory
-              content={content}
-              onChange={next => {
-                setContent(next)
-                save(next)
-              }}
-            />
+            <div className="grid gap-4">
+              {exploringMilestone && (
+                <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
+                  <p className="text-[10px] font-bold tracking-[.22em] text-gold">PARKED AT {exploringMilestone.title.toUpperCase()}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-ivory">The road is paused. Take a moment to explore the sky from this stop. Your observations and constellation are saved as you make them.</p>
+                </div>
+              )}
+              <Observatory
+                content={content}
+                onChange={next => {
+                  setContent(next)
+                  save(next)
+                }}
+                onReturn={observatoryReturnPanel ? returnFromObservatory : undefined}
+                returnLabel="Back to this stop"
+              />
+            </div>
           )}
 
-          {panel === 'reflection' && <Writing text={content.reflections} />}
-          {panel === 'accountability' && <Writing text={content.accountability} />}
-          {panel === 'future' && <Writing text={content.future} />}
+          {panel === 'reflection' && (
+            <div className="grid gap-4">
+              <Writing text={content.reflections} />
+              <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
+                <p className="text-sm leading-relaxed text-ivory">The rain can wait. Take a moment with the stars before you continue.</p>
+                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up from Memory Lane <Icon name="arrow" size={14} /></button>
+              </div>
+            </div>
+          )}
+          {panel === 'accountability' && (
+            <div className="grid gap-4">
+              <Writing text={content.accountability} />
+              <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
+                <p className="text-sm leading-relaxed text-ivory">A quiet pause beneath the trees. Explore the sky, then return to the same roadside bay.</p>
+                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up from the forest road <Icon name="arrow" size={14} /></button>
+              </div>
+            </div>
+          )}
+          {panel === 'future' && (
+            <div className="grid gap-4">
+              <Writing text={content.future} />
+              <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
+                <p className="text-sm leading-relaxed text-ivory">Above the tree line, the sky opens. Choose an object and keep the discovery.</p>
+                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up from the mountain road <Icon name="arrow" size={14} /></button>
+              </div>
+            </div>
+          )}
           {panel === 'letter' && (
             <div className="grid gap-8">
               <div>

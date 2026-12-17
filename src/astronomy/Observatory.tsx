@@ -7,6 +7,8 @@ type Props = {
   content: Content
   onChange: (next: Content) => void
   initialView?: 'sky' | 'telescope' | 'constellation'
+  onReturn?: () => void
+  returnLabel?: string
 }
 
 const positions = [
@@ -18,7 +20,7 @@ const panelButton = 'min-h-10 rounded-full border px-4 text-xs tracking-[.12em] 
 const quietButton = `${panelButton} border-white/20 text-[#c4ccdc] hover:border-[#d9bc8e]/60 hover:text-white`
 const activeButton = `${panelButton} border-[#d9bc8e]/80 bg-[#d9bc8e]/15 text-[#f2d7ac]`
 
-export function Observatory({ content, onChange, initialView = 'sky' }: Props) {
+export function Observatory({ content, onChange, initialView = 'sky', onReturn, returnLabel = 'Back' }: Props) {
   const [view, setView] = useState<'sky' | 'telescope' | 'constellation'>(initialView)
   const [targetId, setTargetId] = useState(SKY_TARGETS[0].id)
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
@@ -68,7 +70,10 @@ export function Observatory({ content, onChange, initialView = 'sky' }: Props) {
           <p className="text-[10px] font-bold tracking-[.28em] text-[#d9bc8e]">THE NIGHT OBSERVATORY</p>
           <p className="mt-1 text-sm text-[#aeb9ce]">Explore the sky. Discover what is out there. Keep what matters.</p>
         </div>
-        <span className="rounded-full border border-[#d9bc8e]/30 px-3 py-1 text-xs text-[#e8d2ad]">{discovered.length}/{SKY_TARGETS.length} discoveries</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-[#d9bc8e]/30 px-3 py-1 text-xs text-[#e8d2ad]">{discovered.length}/{SKY_TARGETS.length} discoveries</span>
+          {onReturn && <button type="button" className={quietButton} onClick={onReturn}>← {returnLabel}</button>}
+        </div>
       </div>
 
       <nav aria-label="Observatory views" className="flex flex-wrap gap-2">
