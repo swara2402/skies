@@ -55,11 +55,19 @@ export function MobileControls({ touchInput, visible }: Props) {
       <div className="pointer-events-auto flex gap-2.5">
         <button
           type="button"
-          aria-label="Brake or reverse"
+          aria-label="Brake"
           className={`${btnBase} h-14 w-16 text-xs font-bold tracking-wider`}
           {...bind('brake')}
         >
           BRAKE
+        </button>
+        <button
+          type="button"
+          aria-label="Reverse"
+          className={`${btnBase} h-12 w-12 text-[10px] font-bold tracking-wider`}
+          {...bind('reverseToggle')}
+        >
+          REV
         </button>
         <button
           type="button"
