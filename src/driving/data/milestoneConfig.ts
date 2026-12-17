@@ -10,6 +10,8 @@ export type MilestoneState =
 
 export type MilestoneContentType =
   | 'memories'
+  | 'city'
+  | 'accountability'
   | 'constellations'
   | 'reflection'
   | 'future'
@@ -40,6 +42,21 @@ export interface MilestoneDef {
 
 export const MILESTONES: MilestoneDef[] = [
   {
+    id: 'city_memories',
+    order: 1,
+    title: 'Do You Remember?',
+    subtitle: 'Location 02 · The City',
+    description: 'Pull into a quiet city-side bay and revisit the ordinary moments that became memories.',
+    roadId: 'main',
+    roadDistance: 365,
+    baySide: 'right',
+    bayOffset: 5.8,
+    approachRadius: 95,
+    parkRadius: 10.5,
+    contentType: 'city',
+    optional: false,
+  },
+  {
     id: 'bridge_memories',
     order: 1,
     title: 'Things I Remember',
@@ -51,7 +68,7 @@ export const MILESTONES: MilestoneDef[] = [
     bayOffset: 5.8,
     approachRadius: 95,
     parkRadius: 10.5,
-    contentType: 'memories',
+    contentType: 'constellations',
     optional: false,
   },
   {
@@ -66,7 +83,7 @@ export const MILESTONES: MilestoneDef[] = [
     bayOffset: 5.8,
     approachRadius: 95,
     parkRadius: 10.5,
-    contentType: 'constellations',
+    contentType: 'reflection',
     optional: false,
   },
   {
@@ -81,7 +98,7 @@ export const MILESTONES: MilestoneDef[] = [
     bayOffset: 5.8,
     approachRadius: 95,
     parkRadius: 10.5,
-    contentType: 'reflection',
+    contentType: 'accountability',
     optional: false,
   },
   {
