@@ -318,7 +318,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       const atFinalParked =
         cur.exploringId === 'final_overlook' ||
         (telemetry.inBay?.milestone.isFinal && telemetry.isStationary)
-      const targetGlow = !cur.started ? 0.18 : atFinalParked ? 0.15 : 1.0
+      const targetGlow = !cur.started ? 0.18 : atFinalParked || cur.skyView ? 0.10 : 1.0
 
       // Weather & Sky updates
       weather.update(

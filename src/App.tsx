@@ -190,10 +190,11 @@ export default function App() {
   }, [content.memories])
 
   const enterImmersiveSky = useCallback(() => {
+    if (panel && panel !== 'star') setObservatoryReturnPanel(panel)
     setPanel(null)
     setImmersiveSky(true)
     setSkyLook({ yaw: 0, pitch: 0 })
-  }, [])
+  }, [panel])
 
   const openSkyTarget = useCallback((targetId: string) => {
     setSelectedSkyTarget(targetId)
@@ -792,7 +793,7 @@ export default function App() {
               </div>
               <div className="border-t border-[#d9bc8e]/20 pt-6">
                 <p className="mb-3 text-[10px] font-bold tracking-[.25em] text-[#d9bc8e]">THE SKY WE MADE</p>
-                <Observatory content={content} initialView="constellation" onChange={next => { setContent(next); save(next) }} />
+                <Observatory content={content} initialView="constellation" onChange={next => { setContent(next); save(next) }} onEnterSkyView={enterImmersiveSky} />
               </div>
             </div>
           )}
