@@ -223,7 +223,7 @@ export default function App() {
     <main
       ref={main}
       tabIndex={-1}
-      aria-label="Somewhere Under the Same Stars"
+      aria-label="Skies — A Little Universe of Us"
       className="relative isolate h-dvh min-h-[280px] w-full overflow-hidden bg-[#070b18] text-ivory outline-none"
     >
       <DrivingExperience
@@ -247,9 +247,9 @@ export default function App() {
             <Icon name="star" size={22} />
           </div>
           <div>
-            <p className="text-sm font-bold tracking-[.21em]">THE LONG WAY</p>
+            <p className="text-sm font-bold tracking-[.28em]">SKIES</p>
             <p className="hidden text-sm text-mist min-[390px]:block">
-              {started ? hud.regionName : 'A midnight drive'}
+              {started ? hud.regionName : 'A little universe of us'}
             </p>
           </div>
         </div>
@@ -281,11 +281,11 @@ export default function App() {
               <span className="h-px w-9 bg-linear-to-r from-gold/65 to-transparent" />
             </div>
             <p className="mb-3 text-sm font-semibold tracking-[.32em] text-gold [@media(max-height:540px)]:mb-1">
-              A DRIVE FOR TWO
+              A NIGHT DRIVE · A SKY TO EXPLORE
             </p>
             <h1 className="font-display text-[clamp(2.8rem,7.8vw,8.2rem)] leading-[.84] font-medium tracking-[-.041em] [text-shadow:0_5px_34px_#04060d] [@media(max-height:640px)]:text-[clamp(2.2rem,9vh,5.4rem)]">
-              Somewhere Under<br />{' '}
-              <em className="font-medium text-[#edd6b3]">the Same Stars</em>
+              A Little Universe<br />{' '}
+              <em className="font-medium text-[#edd6b3]">of Us</em>
             </h1>
             <p className="mx-auto mt-5 max-w-lg text-[15px] font-medium text-ivory [text-shadow:0_2px_12px_#000,0_2px_6px_#000] sm:mt-7 sm:text-base [@media(max-height:540px)]:mt-2">
               {content.opening || defaults.opening}
@@ -492,7 +492,7 @@ export default function App() {
               side_memory: memory?.title || 'The Harbor Detour',
               reflection: exploringMilestone?.title || 'What I Understand Now',
               future: exploringMilestone?.title || 'Roads We Could Take',
-              letter: 'Somewhere Under the Same Stars',
+              letter: 'Under the Same Sky',
               star: content.constellationName || 'Our constellation',
             }[panel]
           }
