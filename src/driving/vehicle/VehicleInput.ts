@@ -1,0 +1,118 @@
+export interface InputState {
+  throttle: boolean
+  brake: boolean
+  steerLeft: boolean
+  steerRight: boolean
+  handbrake: boolean
+  reverseToggle: boolean
+}
+
+export class VehicleInput {
+  private keys = new Set<string>()
+  readonly touch: InputState = {
+    throttle: false,
+    brake: false,
+    steerLeft: false,
+    steerRight: false,
+    handbrake: false,
+    reverseToggle: false,
+  }
+  private onPauseCallback: (() => void) | null = null
+  private onHeadlightCallback: (() => void) | null = null
+  private onInteractCallback: (() => void) | null = null
+  private enabled = true
+
+  constructor() {
+    window.addEventListener('keydown', this.handleKeyDown, { passive: false })
+    window.addEventListener('keyup', this.handleKeyUp)
+    window.addEventListener('blur', this.handleBlur)
+  }
+
+  setEnabled(enabled: boolean) {
+    this.enabled = enabled
+    if (!enabled) {
+      this.keys.clear()
+      this.resetTouch()
+    }
+  }
+
+  setCallbacks(cbs: {
+    onPause?: () => void
+    onHeadlight?: () => void
+    onInteract?: () => void
+  }) {
+    this.onPauseCallback = cbs.onPause ?? null
+    this.onHeadlightCallback = cbs.onHeadlight ?? null
+    this.onInteractCallback = cbs.onInteract ?? null
+  }
+
+  resetTouch() {
+    this.touch.throttle = false
+    this.touch.brake = false
+    this.touch.steerLeft = false
+    this.touch.steerRight = false
+    this.touch.handbrake = false
+    this.touch.reverseToggle = false
+  }
+
+  getState(): InputState {
+    if (!this.enabled) {
+      return {
+        throttle: false,
+        brake: false,
+        steerLeft: false,
+        steerRight: false,
+        handbrake: false,
+        reverseToggle: false,
+      }
+    }
+    return {
+      throttle: this.keys.has('w') || this.keys.has('arrowup') || this.touch.throttle,
+      brake: this.keys.has('s') || this.keys.has('arrowdown') || this.touch.brake,
+      steerLeft: this.keys.has('a') || this.keys.has('arrowleft') || this.touch.steerLeft,
+      steerRight: this.keys.has('d') || this.keys.has('arrowright') || this.touch.steerRight,
+      handbrake: this.keys.has(' ') || this.touch.handbrake,
+      reverseToggle: this.keys.has('r') || this.touch.reverseToggle,
+    }
+  }
+
+  private handleKeyDown = (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null
+    if (target && target.closest('input, textarea, select')) return
+
+    const key = e.key.toLowerCase()
+    if (key === 'escape') {
+      e.preventDefault()
+      this.onPauseCallback?.()
+      return
+    }
+    if (key === 'l') {
+      this.onHeadlightCallback?.()
+      return
+    }
+    if (key === 'enter' || key === 'e') {
+      this.onInteractCallback?.()
+    }
+
+    if (!this.enabled) return
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+      e.preventDefault()
+    }
+    this.keys.add(key)
+  }
+
+  private handleKeyUp = (e: KeyboardEvent) => {
+    this.keys.delete(e.key.toLowerCase())
+  }
+
+  private handleBlur = () => {
+    this.keys.clear()
+    this.resetTouch()
+  }
+
+  dispose() {
+    window.removeEventListener('keydown', this.handleKeyDown)
+    window.removeEventListener('keyup', this.handleKeyUp)
+    window.removeEventListener('blur', this.handleBlur)
+  }
+}

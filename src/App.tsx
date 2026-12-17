@@ -1,1826 +1,941 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { defaults, type Memory } from './defaults'
+import { load, useMedia } from './storage'
+import { Editor } from './Editor'
 import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Download,
-  Eye,
-  FileAudio2,
-  ImagePlus,
-  LockKeyhole,
-  Moon,
-  Music2,
-  Pause,
-  Play,
-  Plus,
-  Save,
-  Settings2,
-  Sparkles,
-  Trash2,
-  Upload,
-  X,
-} from 'lucide-react'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-  type KeyboardEvent,
-  type CSSProperties,
-  type ReactNode,
-} from 'react'
-import { initialJourney } from './defaults'
-import {
-  blobToDataUrl,
-  dataUrlToMedia,
-  getAllMedia,
-  getMedia,
-  isJourneyData,
-  readDrafts,
-  readJourney,
-  removeMedia,
-  replaceMedia,
-  saveMedia,
-  writeDrafts,
-  writeJourney,
-} from './storage'
-import type {
-  Constellation,
-  Draft,
-  GalleryItem,
-  JourneyData,
-  PlaylistItem,
-  Reflection,
-  StarPoint,
-  TimelineEntry,
-  VoiceNote,
-} from './types'
+  DrivingExperience,
+  type DrivingHUDState,
+  type DrivingHandle,
+} from './driving/DrivingExperience'
+import { MobileControls } from './driving/ui/MobileControls'
+import type { MilestoneDef } from './driving/data/milestoneConfig'
+import { clearProgress, loadProgress, saveProgress } from './driving/storage/progressStorage'
 
-const transition = { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const }
-
-type DriveMessage =
-  | { id: string; kind: 'opening' | 'constellation' | 'arrival' }
-  | { id: string; kind: 'timeline'; entry?: TimelineEntry }
-  | { id: string; kind: 'gallery'; item?: GalleryItem }
-  | { id: string; kind: 'reflection'; item?: Reflection }
-  | { id: string; kind: 'possibility'; item?: Reflection }
-  | { id: string; kind: 'playlist'; item?: PlaylistItem; index?: number }
-  | { id: string; kind: 'voice'; note: VoiceNote }
-  | { id: string; kind: 'star'; star: StarPoint }
-
-function makeId() {
-  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+const icons: Record<string, ReactNode> = {
+  star: <><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/><path d="M21 3v4m-2-2h4M4 18v4m-2-2h4"/></>,
+  sound: <><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.8 7.8 0 0 1 0 11"/></>,
+  muted: <><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 10 4 4m0-4-4 4"/></>,
+  route: <><circle cx="5" cy="17" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 17h10a2.5 2.5 0 0 0 0-5H7a2.5 2.5 0 0 1 0-5h10"/></>,
+  arrow: <path d="M3 12h17m-6-6 6 6-6 6"/>,
+  play: <path d="m8 5 12 7-12 7Z"/>,
+  pause: <><path d="M9 5v14M15 5v14"/></>,
+  close: <path d="m6 6 12 12M18 6 6 18"/>,
+  next: <><path d="m5 6 10 6-10 6zM18 6v12"/></>,
+  prev: <><path d="m19 6-10 6 10 6zM6 6v12"/></>,
+  pin: <><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></>,
+  lock: <><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></>,
+  memory: <><path d="M7 21V5l10-2v15l-10 3Z"/><path d="m10 10 4-.8m-4 4 4-.8"/></>,
+  light: <><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></>,
 }
 
-function referencedMedia(data: JourneyData, drafts: Draft[] = []) {
-  const ids = new Set<string>()
-  for (const version of [data, ...drafts.map((draft) => draft.data)]) {
-    version.gallery.forEach((item) => item.mediaId && ids.add(item.mediaId))
-    version.playlist.forEach((item) => item.mediaId && ids.add(item.mediaId))
-    version.voiceNotes?.forEach((item) => item.mediaId && ids.add(item.mediaId))
-  }
-  return ids
-}
-
-async function removeUnreferencedMedia(data: JourneyData, drafts: Draft[]) {
-  const used = referencedMedia(data, drafts)
-  const records = await getAllMedia().catch(() => [])
-  await Promise.all(
-    records.filter((record) => !used.has(record.id)).map((record) => removeMedia(record.id)),
-  )
-}
-
-function Starscape() {
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 92 }, (_, index) => {
-        const seed = index * 137.508
-        return {
-          left: `${(Math.sin(seed) * 0.5 + 0.5) * 100}%`,
-          top: `${(Math.cos(seed * 1.71) * 0.5 + 0.5) * 88}%`,
-          size: index % 13 === 0 ? 2 : 1,
-          delay: `${(index % 17) * -0.31}s`,
-        }
-      }),
-    [],
-  )
-
+function Icon({ name, size = 18 }: { name: string; size?: number }) {
   return (
-    <div className="starscape" aria-hidden="true">
-      {stars.map((star, index) => (
-        <i
-          className={`sky-star ${index % 13 === 0 ? 'sky-star--bright' : ''}`}
-          key={index}
-          style={{
-            left: star.left,
-            top: star.top,
-            width: star.size,
-            height: star.size,
-            animationDelay: star.delay,
-          }}
-        />
-      ))}
-      <i className="shooting-star shooting-star--one" />
-      <i className="shooting-star shooting-star--two" />
-    </div>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+      {icons[name]}
+    </svg>
   )
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-  multiline = false,
-  rows = 3,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  multiline?: boolean
-  rows?: number
-}) {
-  return (
-    <label className="editor-field">
-      <span>{label}</span>
-      {multiline ? (
-        <textarea
-          rows={rows}
-          value={value}
-          placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      ) : (
-        <input
-          value={value}
-          placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-    </label>
-  )
+const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#b6becf]/25 bg-[#080d17]/85 px-4 text-sm text-ivory transition-colors hover:border-gold/65 hover:bg-[#141925]'
+const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
+
+type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'reflection' | 'future' | 'letter' | 'star' | 'side_memory'
+const starPoints = [[15, 26], [72, 22], [88, 34], [24, 48], [82, 49], [12, 59], [65, 37], [37, 26]]
+
+const panelLabels: Partial<Record<Panel, string>> = {
+  radio: 'CAR STEREO',
+  pause: 'DRIVE PAUSED',
+  editor: 'THIS BROWSER ONLY',
+  letter: 'A LETTER FOR YOU',
+  star: 'LITTLE THINGS ABOUT YOU',
+  side_memory: 'THE HARBOR DETOUR',
 }
 
-function App() {
-  const reduceMotion = useReducedMotion()
-  const [data, setData] = useState<JourneyData>(() => readJourney(initialJourney))
-  const [adminOpen, setAdminOpen] = useState(false)
-  const [drafts, setDrafts] = useState<Draft[]>(readDrafts)
-  const [selectedConstellation, setSelectedConstellation] = useState(
-    () => readJourney(initialJourney).constellations[0]?.id ?? '',
-  )
-  const [selectedReply, setSelectedReply] = useState('')
-  const [localAcknowledgement, setLocalAcknowledgement] = useState('')
-  const [notice, setNotice] = useState('')
-  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
-  const [storageReady, setStorageReady] = useState(true)
-  const [motionPaused, setMotionPaused] = useState(Boolean(reduceMotion))
-  const [journeyStarted, setJourneyStarted] = useState(false)
-  const [journeyProgress, setJourneyProgress] = useState(0)
-  const [selectedStar, setSelectedStar] = useState<StarPoint | null>(null)
-  const importInput = useRef<HTMLInputElement>(null)
-  const galleryInput = useRef<HTMLInputElement>(null)
-  const audioInput = useRef<HTMLInputElement>(null)
-  const voiceInput = useRef<HTMLInputElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
-  const adminClose = useRef<HTMLButtonElement>(null)
-  const adminTrigger = useRef<HTMLButtonElement>(null)
-  const adminWasOpen = useRef(false)
+const initialHUD: DrivingHUDState = {
+  speedKmh: 0,
+  gear: 'P',
+  headlightsOn: true,
+  engineOn: false,
+  regionName: 'The car is waiting',
+  regionSub: 'Quiet residential street',
+  mainDist: 0,
+  totalDist: 1885,
+  activeRoadId: 'main',
+  sideRoadName: null,
+  direction: {
+    arrow: '↑',
+    instruction: 'Follow the road ahead',
+    nextDestination: 'Things I Remember',
+    distanceToNext: 685,
+  },
+  hint: null,
+  milestoneStatuses: [],
+}
 
-  const activeConstellation =
-    data.constellations.find((item) => item.id === selectedConstellation) ??
-    data.constellations[0]
+export default function App() {
+  const [content, setContent] = useState(load)
+  const [savedProgress] = useState(loadProgress)
+  const [started, setStarted] = useState(false)
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
+  const [showOpeningNote, setShowOpeningNote] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState(false)
 
-  const storyMessages: DriveMessage[] = [
-    { id: 'opening', kind: 'opening' },
-    ...(data.timeline.length
-      ? data.timeline.map((entry) => ({ id: `timeline-${entry.id}`, kind: 'timeline' as const, entry }))
-      : [{ id: 'timeline-empty', kind: 'timeline' as const }]),
-    { id: 'constellation', kind: 'constellation' },
-    ...(data.gallery.length
-      ? data.gallery.map((item) => ({ id: `gallery-${item.id}`, kind: 'gallery' as const, item }))
-      : [{ id: 'gallery-empty', kind: 'gallery' as const }]),
-    ...(data.reflections.length
-      ? data.reflections.map((item) => ({ id: `reflection-${item.id}`, kind: 'reflection' as const, item }))
-      : [{ id: 'reflection-empty', kind: 'reflection' as const }]),
-    ...(data.possibilities.length
-      ? data.possibilities.map((item) => ({ id: `possibility-${item.id}`, kind: 'possibility' as const, item }))
-      : [{ id: 'possibility-empty', kind: 'possibility' as const }]),
-    ...(data.playlist.length
-      ? data.playlist.map((item, index) => ({ id: `playlist-${item.id}`, kind: 'playlist' as const, item, index }))
-      : [{ id: 'playlist-empty', kind: 'playlist' as const }]),
-    ...(data.voiceNotes ?? []).map((note) => ({ id: `voice-${note.id}`, kind: 'voice' as const, note })),
-    { id: 'arrival', kind: 'arrival' },
-  ]
-  const messageIndex = journeyProgress < 0.07
-    ? 0
-    : journeyProgress >= 0.94
-      ? storyMessages.length - 1
-      : 1 + Math.floor(((journeyProgress - 0.07) / 0.87) * (storyMessages.length - 2))
-  const activeMessage: DriveMessage = selectedStar
-    ? { id: `star-${selectedStar.id}`, kind: 'star', star: selectedStar }
-    : storyMessages[messageIndex]
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [staticDrive, setStaticDrive] = useState(savedProgress.staticDrive)
+  const [hud, setHud] = useState<DrivingHUDState>(initialHUD)
 
-  const announce = useCallback((message: string) => {
-    setNotice(message)
+  const [memory, setMemory] = useState<Memory | null>(null)
+  const [star, setStar] = useState<number | null>(null)
+  const [hoverStar, setHoverStar] = useState<number | null>(null)
+
+  const [trackIndex, setTrackIndex] = useState(0)
+  const [ambientIndex, setAmbientIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [ambience, setAmbience] = useState(false)
+  const [volume, setVolume] = useState(savedProgress.volume)
+  const [muted, setMuted] = useState(savedProgress.muted)
+  const [audioError, setAudioError] = useState('')
+
+  const driveRef = useRef<DrivingHandle>(null)
+  const player = useRef<HTMLAudioElement>(null)
+  const atmosphere = useRef<HTMLAudioElement>(null)
+  const main = useRef<HTMLElement>(null)
+
+  const minimal = reduced || staticDrive
+  const paused = panel !== null
+  const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
+  const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
+  const track = playlist[trackIndex] ?? playlist[0]
+  const ambient = ambientTracks[ambientIndex] ?? ambientTracks[0]
+  const trackUrl = useMedia(track?.media ?? '')
+  const ambientUrl = useMedia(ambient?.media ?? '')
+
+  useEffect(() => {
+    const mq = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(mq.matches)
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
   }, [])
 
   useEffect(() => {
-    const saved = writeJourney(data)
-    setStorageReady(saved)
-  }, [data])
-
-  useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(''), 3400)
-    return () => window.clearTimeout(timer)
-  }, [notice])
-
-  useEffect(() => {
-    if (adminOpen) {
-      adminWasOpen.current = true
-      adminClose.current?.focus()
-    } else if (adminWasOpen.current) {
-      adminWasOpen.current = false
-      adminTrigger.current?.focus()
-    }
-  }, [adminOpen])
-
-  useEffect(() => {
-    const ids = [
-      ...data.gallery.flatMap((item) => (item.mediaId ? [item.mediaId] : [])),
-      ...data.playlist.flatMap((item) => (item.mediaId ? [item.mediaId] : [])),
-      ...(data.voiceNotes ?? []).map((item) => item.mediaId),
-    ]
-    let active = true
-    const urls: string[] = []
-    Promise.all(
-      [...new Set(ids)].map(async (id) => {
-        const record = await getMedia(id).catch(() => undefined)
-        if (!record) return [id, ''] as const
-        const url = URL.createObjectURL(record.blob)
-        urls.push(url)
-        return [id, url] as const
-      }),
-    ).then((entries) => {
-      if (active) setMediaUrls(Object.fromEntries(entries.filter(([, url]) => url)))
-      else urls.forEach(URL.revokeObjectURL)
-    })
-    return () => {
-      active = false
-      urls.forEach(URL.revokeObjectURL)
-    }
-  }, [data.gallery, data.playlist, data.voiceNotes])
-
-  useEffect(() => {
-    let frame = 0
-    const updateProgress = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const track = trackRef.current
-        if (!track) return
-        const range = Math.max(1, track.scrollWidth - track.clientWidth)
-        setJourneyProgress(Math.min(1, Math.max(0, track.scrollLeft / range)))
-      })
-    }
-    updateProgress()
-    const track = trackRef.current
-    track?.addEventListener('scroll', updateProgress, { passive: true })
-    window.addEventListener('resize', updateProgress)
-    return () => {
-      cancelAnimationFrame(frame)
-      track?.removeEventListener('scroll', updateProgress)
-      window.removeEventListener('resize', updateProgress)
-    }
-  }, [data.duration])
-
-  // Once the visitor starts, the road carries the story forward at a calm,
-  // continuous pace. Manual scrolling remains available; pause stops the drive.
-  useEffect(() => {
-    const track = trackRef.current
-    if (!journeyStarted || motionPaused || reduceMotion || !track) return
-
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
-    if (maxScroll <= 0) return
-
-    const durationMs = (data.duration ?? 8) * 60 * 1000
-    const pixelsPerMs = maxScroll / durationMs
-    let previousTime = 0
-    let frame = 0
-
-    const cruise = (time: number) => {
-      if (!previousTime) previousTime = time
-      const elapsed = Math.min(80, time - previousTime)
-      previousTime = time
-      track.scrollLeft = Math.min(maxScroll, track.scrollLeft + elapsed * pixelsPerMs)
-      if (track.scrollLeft >= maxScroll - 1) {
-        setJourneyStarted(false)
-        return
+    for (const element of [player.current, atmosphere.current]) {
+      if (element) {
+        element.volume = volume
+        element.muted = muted
       }
-      frame = requestAnimationFrame(cruise)
     }
+  }, [volume, muted, trackUrl, ambientUrl])
 
-    frame = requestAnimationFrame(cruise)
-    return () => cancelAnimationFrame(frame)
-  }, [journeyStarted, motionPaused, reduceMotion, data.duration])
+  useEffect(() => {
+    player.current?.pause()
+    setPlaying(false)
+    setAudioError('')
+  }, [track?.id])
 
-  const updateData = useCallback((update: (previous: JourneyData) => JourneyData) => {
-    setData((previous) => update(previous))
+  useEffect(() => {
+    atmosphere.current?.pause()
+    setAmbience(false)
+  }, [ambient?.id])
+
+  useEffect(() => {
+    if (!showOpeningNote) return
+    const t = window.setTimeout(() => setShowOpeningNote(false), 6800)
+    return () => window.clearTimeout(t)
+  }, [showOpeningNote])
+
+  const startDrive = useCallback((fresh = false) => {
+    if (fresh) {
+      clearProgress()
+      driveRef.current?.restartJourney()
+    } else {
+      driveRef.current?.startEngine()
+    }
+    setStarted(true)
+    setPanel(null)
+    setExploringMilestone(null)
+    setConfirmRestart(false)
+    setShowOpeningNote(true)
+    main.current?.focus()
   }, [])
 
-  const updateTimeline = (id: string, key: keyof TimelineEntry, value: string) =>
-    updateData((previous) => ({
-      ...previous,
-      timeline: previous.timeline.map((item) =>
-        item.id === id ? { ...item, [key]: value } : item,
+  const openMilestone = useCallback((m: MilestoneDef) => {
+    driveRef.current?.beginMilestone(m.id)
+    setExploringMilestone(m)
+    if (m.contentType === 'memories') {
+      setPanel('memories')
+    } else if (m.contentType === 'constellations') {
+      setStar(null)
+      setPanel('star')
+    } else if (m.contentType === 'reflection') {
+      setPanel('reflection')
+    } else if (m.contentType === 'future') {
+      setPanel('future')
+    } else if (m.contentType === 'letter') {
+      setPanel('letter')
+    } else if (m.contentType === 'side_memory') {
+      setMemory(content.memories[1] ?? content.memories[0] ?? null)
+      setPanel('side_memory')
+    }
+  }, [content.memories])
+
+  const closePanel = useCallback(() => {
+    if (exploringMilestone) {
+      driveRef.current?.endMilestone(exploringMilestone.id)
+      setExploringMilestone(null)
+    }
+    setPanel(null)
+    setStar(null)
+    setHoverStar(null)
+    setConfirmRestart(false)
+    main.current?.focus()
+  }, [exploringMilestone])
+
+  const handlePauseToggle = useCallback(() => {
+    if (!started) return
+    if (panel) {
+      closePanel()
+    } else {
+      setPanel('pause')
+    }
+  }, [started, panel, closePanel])
+
+  function playAudio(element: HTMLAudioElement | null, url: string, ambientMode = false) {
+    if (!element || !url) return
+    if (!element.paused) {
+      element.pause()
+      return
+    }
+    setAudioError('')
+    element.play().catch(() =>
+      setAudioError(
+        ambientMode
+          ? 'This ambient file could not be played.'
+          : 'This recording could not be played. Try another file.',
       ),
-    }))
-
-  const updateReflection = (
-    collection: 'reflections' | 'possibilities',
-    id: string,
-    key: keyof Reflection,
-    value: string,
-  ) =>
-    updateData((previous) => ({
-      ...previous,
-      [collection]: previous[collection].map((item) =>
-        item.id === id ? { ...item, [key]: value } : item,
-      ),
-    }))
-
-  const updateConstellation = (
-    id: string,
-    update: (constellation: Constellation) => Constellation,
-  ) =>
-    updateData((previous) => ({
-      ...previous,
-      constellations: previous.constellations.map((item) =>
-        item.id === id ? update(item) : item,
-      ),
-    }))
-
-  const updateGallery = (id: string, key: keyof GalleryItem, value: string) =>
-    updateData((previous) => ({
-      ...previous,
-      gallery: previous.gallery.map((item) =>
-        item.id === id ? { ...item, [key]: value } : item,
-      ),
-    }))
-
-  const updatePlaylist = (id: string, key: keyof PlaylistItem, value: string) =>
-    updateData((previous) => ({
-      ...previous,
-      playlist: previous.playlist.map((item) =>
-        item.id === id ? { ...item, [key]: value } : item,
-      ),
-    }))
-
-  const addGalleryFiles = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? [])
-    for (const file of files) {
-      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-        announce(`“${file.name}” is not a supported image or video.`)
-        continue
-      }
-      if (file.size > 40 * 1024 * 1024) {
-        announce(`“${file.name}” is larger than the 40 MB per-file limit.`)
-        continue
-      }
-      const id = makeId()
-      try {
-        await saveMedia({ id, name: file.name, type: file.type, blob: file })
-        updateData((previous) => ({
-          ...previous,
-          gallery: [
-            ...previous.gallery,
-            {
-              id: makeId(),
-              title: file.name.replace(/\.[^.]+$/, ''),
-              caption: '',
-              date: '',
-              mediaId: id,
-              mediaType: file.type,
-              fileName: file.name,
-            },
-          ],
-        }))
-      } catch {
-        announce(`Could not save “${file.name}” on this device.`)
-      }
-    }
-    event.target.value = ''
-  }
-
-  const addAudioFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    if (!file.type.startsWith('audio/')) {
-      announce('Choose a supported audio file.')
-      event.target.value = ''
-      return
-    }
-    if (file.size > 40 * 1024 * 1024) {
-      announce('Audio files must be 40 MB or smaller.')
-      event.target.value = ''
-      return
-    }
-    const id = makeId()
-    try {
-      await saveMedia({ id, name: file.name, type: file.type, blob: file })
-      updateData((previous) => ({
-        ...previous,
-        playlist: [
-          ...previous.playlist,
-          {
-            id: makeId(),
-            title: file.name.replace(/\.[^.]+$/, ''),
-            artist: 'Local audio file',
-            mediaId: id,
-            fileName: file.name,
-            type: 'audio',
-          },
-        ],
-      }))
-      announce('Audio added. It will only play when you press play.')
-    } catch {
-      announce('Could not save this audio file on the device.')
-    }
-    event.target.value = ''
-  }
-
-  const addVoiceNote = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    if (!file.type.startsWith('audio/')) {
-      announce('Choose a supported audio file for the voice note.')
-      event.target.value = ''
-      return
-    }
-    if (file.size > 40 * 1024 * 1024) {
-      announce('Voice notes must be 40 MB or smaller.')
-      event.target.value = ''
-      return
-    }
-    const id = makeId()
-    try {
-      await saveMedia({ id, name: file.name, type: file.type, blob: file })
-      updateData((previous) => ({
-        ...previous,
-        voiceNotes: [
-          ...(previous.voiceNotes ?? []),
-          {
-            id: makeId(),
-            title: file.name.replace(/\.[^.]+$/, ''),
-            mediaId: id,
-            mediaType: file.type,
-            fileName: file.name,
-          },
-        ],
-      }))
-      announce('Voice note added. It will only play when selected.')
-    } catch {
-      announce('Could not save this voice note on the device.')
-    }
-    event.target.value = ''
-  }
-
-  const addPlaylistLink = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const formData = new FormData(form)
-    const rawUrl = String(formData.get('url') ?? '').trim()
-    const title = String(formData.get('title') ?? '').trim()
-    const artist = String(formData.get('artist') ?? '').trim()
-    try {
-      const url = new URL(rawUrl)
-      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported protocol')
-      updateData((previous) => ({
-        ...previous,
-        playlist: [
-          ...previous.playlist,
-          { id: makeId(), title: title || url.hostname, artist, url: url.href, type: 'link' },
-        ],
-      }))
-      form.reset()
-      announce('Link added to the playlist.')
-    } catch {
-      announce('Add a complete web link beginning with https://')
-    }
-  }
-
-  const saveDraft = () => {
-    const draft: Draft = {
-      id: makeId(),
-      savedAt: new Date().toISOString(),
-      data: JSON.parse(JSON.stringify(data)) as JourneyData,
-    }
-    const nextDrafts = [draft, ...drafts].slice(0, 12)
-    if (!writeDrafts(nextDrafts)) {
-      announce('This draft could not be saved. Check available browser storage.')
-      return
-    }
-    setDrafts(nextDrafts)
-    announce('Draft saved on this device.')
-  }
-
-  const restoreDraft = (draft: Draft) => {
-    setData(JSON.parse(JSON.stringify(draft.data)) as JourneyData)
-    announce('Draft restored. Your current version is still in the latest backup.')
-  }
-
-  const deleteDraft = (id: string) => {
-    const nextDrafts = drafts.filter((draft) => draft.id !== id)
-    writeDrafts(nextDrafts)
-    setDrafts(nextDrafts)
-    void removeUnreferencedMedia(data, nextDrafts)
-  }
-
-  const exportBackup = async () => {
-    try {
-      const records = await getAllMedia()
-      const media = await Promise.all(
-        records.map(async (record) => ({
-          id: record.id,
-          name: record.name,
-          type: record.type,
-          dataUrl: await blobToDataUrl(record.blob),
-        })),
-      )
-      const payload = {
-        format: 'somewhere-under-the-same-stars',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        data,
-        media,
-      }
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/json',
-      })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `same-stars-backup-${new Date().toISOString().slice(0, 10)}.json`
-      link.click()
-      URL.revokeObjectURL(url)
-      announce('Private backup downloaded to this device.')
-    } catch {
-      announce('Backup could not be created. Try removing a very large media file.')
-    }
-  }
-
-  const importBackup = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    if (file.size > 100 * 1024 * 1024) {
-      announce('Backup files must be 100 MB or smaller.')
-      event.target.value = ''
-      return
-    }
-    try {
-      const parsed = JSON.parse(await file.text()) as {
-        format?: string
-        version?: number
-        data?: unknown
-        media?: Array<{ id: string; name: string; type: string; dataUrl: string }>
-      }
-      if (
-        parsed.format !== 'somewhere-under-the-same-stars' ||
-        parsed.version !== 1 ||
-        !isJourneyData(parsed.data)
-      ) {
-        throw new Error('This is not a compatible backup.')
-      }
-      if (parsed.media !== undefined && !Array.isArray(parsed.media)) {
-        throw new Error('Backup media list is invalid.')
-      }
-      const records = await Promise.all((parsed.media ?? []).map(dataUrlToMedia))
-      if (new Set(records.map((record) => record.id)).size !== records.length) {
-        throw new Error('Backup contains duplicate media identifiers.')
-      }
-      const restoredMediaIds = new Set(records.map((record) => record.id))
-      const referencedIds = [
-        ...parsed.data.gallery.map((item) => item.mediaId),
-        ...parsed.data.playlist.map((item) => item.mediaId),
-        ...(parsed.data.voiceNotes ?? []).map((item) => item.mediaId),
-      ].filter((id): id is string => Boolean(id))
-      if (referencedIds.some((id) => !restoredMediaIds.has(id))) {
-        throw new Error('Backup is missing one or more referenced media files.')
-      }
-      await replaceMedia(records)
-      setData(parsed.data as JourneyData)
-      announce('Backup restored on this device.')
-    } catch {
-      announce('That backup could not be read. Choose a valid JSON backup file.')
-    }
-    event.target.value = ''
-  }
-
-  const removeGalleryItem = async (item: GalleryItem) => {
-    const nextData = {
-      ...data,
-      gallery: data.gallery.filter((entry) => entry.id !== item.id),
-    }
-    updateData((previous) => ({
-      ...previous,
-      gallery: previous.gallery.filter((entry) => entry.id !== item.id),
-    }))
-    await removeUnreferencedMedia(nextData, drafts)
-    announce('Memory removed from this device.')
-  }
-
-  const removePlaylistItem = async (item: PlaylistItem) => {
-    const nextData = {
-      ...data,
-      playlist: data.playlist.filter((entry) => entry.id !== item.id),
-    }
-    updateData((previous) => ({
-      ...previous,
-      playlist: previous.playlist.filter((entry) => entry.id !== item.id),
-    }))
-    await removeUnreferencedMedia(nextData, drafts)
-  }
-
-  const removeVoiceNote = async (item: VoiceNote) => {
-    const nextData = {
-      ...data,
-      voiceNotes: (data.voiceNotes ?? []).filter((entry) => entry.id !== item.id),
-    }
-    updateData((previous) => ({
-      ...previous,
-      voiceNotes: (previous.voiceNotes ?? []).filter((entry) => entry.id !== item.id),
-    }))
-    await removeUnreferencedMedia(nextData, drafts)
-    announce('Voice note removed from this device.')
-  }
-
-  const exportInfo =
-    'This experience stores text in this browser and uploaded media in this device’s IndexedDB. It has no backend, analytics, or automatic audio.'
-
-  const sceneStyle = {
-    '--city-opacity': Math.max(0, 1 - journeyProgress * 4.5),
-    '--city-shift': `${-journeyProgress * 72}px`,
-    '--ridge-opacity': Math.min(1, Math.max(0, (journeyProgress - 0.24) * 2.8)),
-    '--ridge-shift': `${journeyProgress * 28}px`,
-    '--tree-shift': `${-journeyProgress * 84}px`,
-    '--coast-opacity': data.scenery === 'coastal'
-      ? Math.min(1, Math.max(0, (journeyProgress - 0.35) * 3))
-      : 0,
-    '--coast-shift': `${journeyProgress * 24}px`,
-    '--journey-progress': journeyProgress,
-  } as CSSProperties
-  const moveJourney = (direction: -1 | 1) => {
-    const track = trackRef.current
-    if (!track) return
-    setSelectedStar(null)
-    setJourneyStarted(false)
-    const distance = Math.max(220, Math.round(track.clientWidth * 0.34))
-    const target = Math.min(
-      Math.max(0, track.scrollLeft + direction * distance),
-      Math.max(0, track.scrollWidth - track.clientWidth),
     )
-    track.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' })
-    track.focus({ preventScroll: true })
   }
 
-  const beginJourney = () => {
-    const track = trackRef.current
-    if (!track) return
-    setSelectedStar(null)
-    track.focus({ preventScroll: true })
-    const firstMove = Math.max(180, Math.round(track.clientWidth * 0.12))
-    if (track.scrollLeft < firstMove) {
-      track.scrollTo({ left: firstMove, behavior: reduceMotion ? 'auto' : 'smooth' })
-    }
-    setJourneyStarted(!reduceMotion)
-  }
+  const activeStar = star ?? hoverStar
+  const hasSavedDrive = savedProgress.started && savedProgress.mainDist > 12
 
   return (
-    <div className="app-shell drive-app">
-      <Starscape />
-      <div className="ambient-glow" aria-hidden="true" />
-      <header className="site-header">
-        <div className="wordmark">
-          <span className="wordmark__symbol"><Moon size={16} strokeWidth={1.35} /></span>
-          <span>SOMEWHERE <em>UNDER</em> THE SAME STARS</span>
+    <main
+      ref={main}
+      tabIndex={-1}
+      aria-label="Somewhere Under the Same Stars"
+      className="relative isolate h-dvh min-h-[280px] w-full overflow-hidden bg-[#070b18] text-ivory outline-none"
+    >
+      <DrivingExperience
+        ref={driveRef}
+        content={content}
+        started={started}
+        paused={paused}
+        exploringId={exploringMilestone?.id ?? null}
+        reducedMotion={minimal}
+        muted={muted}
+        volume={volume}
+        onHUDUpdate={setHud}
+        onPauseToggle={handlePauseToggle}
+        onOpenMilestone={openMilestone}
+      />
+
+      {/* Top HUD */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
+        <div className="pointer-events-auto flex items-center gap-3">
+          <div className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/45 bg-[#080c16]/80 text-gold">
+            <Icon name="star" size={22} />
+          </div>
+          <div>
+            <p className="text-sm font-bold tracking-[.21em]">THE LONG WAY</p>
+            <p className="hidden text-sm text-mist min-[390px]:block">
+              {started ? hud.regionName : 'A midnight drive'}
+            </p>
+          </div>
         </div>
-        <div className="header-actions">
-          <span className="privacy-chip" title="Private to this device">
-            <LockKeyhole size={12} aria-hidden="true" />
-            <span className="privacy-chip-full">JUST FOR THIS DEVICE</span>
-            <span className="privacy-chip-compact" aria-hidden="true">ON DEVICE</span>
-          </span>
+        <div className="pointer-events-auto flex shrink-0 gap-2 sm:gap-3">
+          <button className={`${glass} px-0 sm:px-4`} aria-label="Car radio" onClick={() => setPanel('radio')}>
+            <Icon name={muted ? 'muted' : 'sound'} />
+            <span className="hidden sm:inline">Radio</span>
+          </button>
+          <button className={`${glass} px-0 sm:px-4`} aria-label="Route and milestones" onClick={() => setPanel('route')}>
+            <Icon name="route" />
+            <span className="hidden sm:inline">Route</span>
+          </button>
+          {started && (
+            <button className={`${glass} px-0 sm:px-4`} aria-label="Pause drive" onClick={() => setPanel('pause')}>
+              <Icon name="pause" />
+              <span className="hidden sm:inline">Pause</span>
+            </button>
+          )}
         </div>
       </header>
 
-      <main className="drive-stage" style={sceneStyle} data-scenery={data.scenery ?? 'mountain'} data-drive-state={journeyProgress >= 0.995 ? 'parked' : journeyStarted ? 'moving' : 'waiting'} data-drive-paused={motionPaused ? 'true' : 'false'}>
-        <div
-          className={`windshield-scene ${motionPaused || reduceMotion ? 'is-paused' : ''}`}
-          data-camera={
-            (journeyProgress > 0.29 && journeyProgress < 0.37) ||
-            (journeyProgress > 0.67 && journeyProgress < 0.75)
-              ? 'exterior'
-              : 'interior'
-          }
-          data-weather={journeyProgress > 0.46 && journeyProgress < 0.64 ? 'rain' : 'clear'}
-          role="region"
-          aria-label="Night-drive scene with interactive journey stops and star notes"
-        >
-          <div className="scene-sky" />
-          <div className="scene-rain" aria-hidden="true">
-            <i className="scene-rain__streaks" />
-            <i className="scene-rain__wiper" />
-          </div>
-          <div className="scene-moon" />
-          <div className="scene-city" aria-hidden="true">
-            {Array.from({ length: 28 }, (_, index) => (
-              <i key={index} style={{ left: `${(index * 37 + 3) % 100}%`, height: `${10 + (index * 17) % 28}px` }} />
-            ))}
-          </div>
-          <div className="scene-coast" aria-hidden="true" />
-          <div className="scene-ridges" aria-hidden="true"><i /><i /><i /></div>
-          <div className="scene-trees" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
-          <div className="scene-horizon" />
-          <div className="scene-road">
-            <i className="road-edge road-edge--left" />
-            <i className="road-edge road-edge--right" />
-            <i className="road-dashes" />
-            <i className="road-trail road-trail--left" />
-            <i className="road-trail road-trail--right" />
-          </div>
-          <div className="scene-dashboard"><i /><span /></div>
-          <div className="scene-passing-lights" aria-hidden="true">
-            <i className="passing-light passing-light--left" />
-            <i className="passing-light passing-light--right" />
-            <i className="passing-light passing-light--far-left" />
-            <i className="passing-light passing-light--far-right" />
-          </div>
-          <div className="scene-edge scene-edge--left" aria-hidden="true" />
-          <div className="scene-edge scene-edge--right" aria-hidden="true" />
-          <div className="exterior-cutaway" aria-hidden="true">
-            <div className="exterior-cutaway__moon" />
-            <div className="exterior-cutaway__hills" />
-            <div className="exterior-cutaway__road" />
-            <div className="exterior-cutaway__car">
-              <i className="exterior-cutaway__window" />
-              <i className="exterior-cutaway__wheel exterior-cutaway__wheel--left" />
-              <i className="exterior-cutaway__wheel exterior-cutaway__wheel--right" />
-              <i className="exterior-cutaway__headlight" />
-              <i className="exterior-cutaway__taillight" />
+      {/* Opening Cinematic Title Overlay */}
+      {!started && (
+        <section className="pointer-events-none absolute inset-x-0 top-[13%] bottom-[18%] z-10 flex items-center justify-center px-4 text-center sm:top-[11%] sm:bottom-[17%]">
+          <div className="motion-safe:animate-[arrive_1.25s_.28s_both]">
+            <div className="mx-auto mb-3 flex items-center justify-center gap-3 text-gold sm:mb-5 [@media(max-height:540px)]:mb-1">
+              <span className="h-px w-9 bg-linear-to-l from-gold/65 to-transparent" />
+              <Icon name="star" size={23} />
+              <span className="h-px w-9 bg-linear-to-r from-gold/65 to-transparent" />
             </div>
-            <span className="exterior-cutaway__caption">SOMEWHERE BETWEEN HERE AND THE STARS</span>
+            <p className="mb-3 text-sm font-semibold tracking-[.32em] text-gold [@media(max-height:540px)]:mb-1">
+              A DRIVE FOR TWO
+            </p>
+            <h1 className="font-display text-[clamp(2.8rem,7.8vw,8.2rem)] leading-[.84] font-medium tracking-[-.041em] [text-shadow:0_5px_34px_#04060d] [@media(max-height:640px)]:text-[clamp(2.2rem,9vh,5.4rem)]">
+              Somewhere Under<br />{' '}
+              <em className="font-medium text-[#edd6b3]">the Same Stars</em>
+            </h1>
+            <p className="mx-auto mt-5 max-w-lg text-[15px] font-medium text-ivory [text-shadow:0_2px_12px_#000,0_2px_6px_#000] sm:mt-7 sm:text-base [@media(max-height:540px)]:mt-2">
+              {content.opening || defaults.opening}
+            </p>
+            <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 [@media(max-height:540px)]:mt-3">
+              {hasSavedDrive ? (
+                <>
+                  <button className={solid} onClick={() => startDrive(false)}>
+                    Resume the drive <Icon name="arrow" />
+                  </button>
+                  <button className={glass} onClick={() => startDrive(true)}>
+                    Start from beginning
+                  </button>
+                </>
+              ) : (
+                <button className={solid} onClick={() => startDrive(true)}>
+                  Start the engine <Icon name="arrow" />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
+      )}
 
-        <div className="journey-overlay">
-          <div className="scene-star-map" role="group" aria-label="Choose a star to reveal its note">
-            {activeConstellation?.stars.map((star) => (
-              <button
-                key={star.id}
-                className={`scene-star ${selectedStar?.id === star.id ? 'is-selected' : ''}`}
-                style={{ left: `${star.x}%`, top: `${star.y}%` }}
-                aria-label={star.label ? `Star: ${star.label}` : 'An unnamed star'}
-                aria-pressed={selectedStar?.id === star.id}
-                onClick={() => setSelectedStar(star)}
-              />
-            ))}
-          </div>
-          <div className="scene-controls">
-            <span className="drive-status" aria-live="polite">
-              {journeyProgress >= 0.995 ? 'PARKED BENEATH THE STARS' : journeyStarted ? 'THE NIGHT DRIVE' : 'A QUIET NIGHT'}
+      {/* Subtle Opening Message Caption (bottom, never overlapping directions) */}
+      {started && showOpeningNote && !panel && (
+        <div className="pointer-events-none absolute inset-x-4 bottom-16 z-10 mx-auto max-w-xl text-center motion-safe:animate-[arrive_0.9s_both]">
+          <p className="inline-block rounded-full border border-gold/30 bg-[#070b18]/85 px-5 py-2 text-sm text-ivory shadow-lg backdrop-blur-xs">
+            “{content.opening || defaults.opening}”
+          </p>
+        </div>
+      )}
+
+      {/* Live Turn-by-Turn Route Directions (when between milestones) */}
+      {started && !panel && !hud.hint && (
+        <div className="pointer-events-none absolute inset-x-4 top-[13%] z-20 flex justify-center sm:top-[12%]">
+          <div className="flex items-center gap-4 rounded-2xl border border-gold/60 bg-[#070d1a]/94 px-6 py-3.5 shadow-[0_8px_32px_#00000095] backdrop-blur-xs">
+            <span className="grid size-14 shrink-0 place-items-center rounded-xl border border-gold/65 bg-gold/20 text-3xl font-bold text-gold">
+              {hud.direction.arrow}
             </span>
-            <button
-              type="button"
-              aria-label="Previous journey moment"
-              title="Previous moment"
-              onClick={() => moveJourney(-1)}
-            >
-              <ArrowRight size={14} style={{ transform: 'rotate(180deg)' }} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setMotionPaused((paused) => !paused)}
-              aria-pressed={Boolean(motionPaused || reduceMotion)}
-              aria-label={reduceMotion
-                ? 'Ambient motion is disabled by the reduced-motion preference'
-                : motionPaused ? 'Resume ambient motion' : 'Pause ambient motion'}
-              disabled={Boolean(reduceMotion)}
-            >
-              {motionPaused ? <Play size={14} /> : <Pause size={14} />}
-              <span>{reduceMotion ? 'MOTION REDUCED' : motionPaused ? 'RESUME DRIVE' : 'PAUSE DRIVE'}</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Next journey moment"
-              title="Next moment"
-              onClick={() => moveJourney(1)}
-            >
-              <ArrowRight size={14} />
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="drive-content"
-          ref={trackRef}
-          role="region"
-          aria-label="Continuous night drive. Swipe, use a horizontal trackpad gesture, or use the arrow keys for short moves."
-          aria-keyshortcuts="ArrowLeft ArrowRight Home End"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.target instanceof HTMLElement && event.target.matches('input, textarea, select, audio, button, a')) {
-              return
-            }
-            if (
-              event.target instanceof HTMLElement &&
-              event.target.closest('.windshield-message-panel') &&
-              ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)
-            ) {
-              return
-            }
-            const track = trackRef.current
-            if (!track) return
-            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-              event.preventDefault()
-              const distance = Math.max(72, Math.round(track.clientWidth * 0.1))
-              track.scrollBy({
-                left: event.key === 'ArrowRight' ? distance : -distance,
-                behavior: reduceMotion ? 'instant' : 'smooth',
-              })
-            } else if (event.key === 'Home') {
-              event.preventDefault()
-              track.scrollTo({ left: 0, behavior: reduceMotion ? 'instant' : 'smooth' })
-            } else if (event.key === 'End') {
-              event.preventDefault()
-              track.scrollTo({ left: track.scrollWidth, behavior: reduceMotion ? 'instant' : 'smooth' })
-            }
-          }}
-        >
-          <div className="drive-runway" style={{ width: `${(data.duration ?? 8) * 65}vw` }}>
-            <div className="drive-message-viewport">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.article
-                  key={activeMessage.id}
-                  className={`windshield-message-panel ${activeMessage.kind === 'opening' ? 'windshield-message-panel--opening' : ''}`}
-                  tabIndex={0}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: reduceMotion ? 0 : 0.24, ease: 'easeOut' }}
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  {activeMessage.kind === 'opening' && (
-                    <>
-                      <p className="eyebrow hero-eyebrow"><span /> A QUIET PLACE TO BEGIN</p>
-                      <h1>{data.title}</h1>
-                      <p className="hero-subtitle">{data.subtitle}</p>
-                      <button className="drive-button" onClick={beginJourney}>
-                        <span>Let’s take the long way</span><ArrowRight size={17} />
-                      </button>
-                      <p className="hero-footnote">No reply is required. You can leave at any time.</p>
-                      <p className="horizontal-hint">Settle in. The road will carry us forward.</p>
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'timeline' && (
-                    <>
-                      <p className="eyebrow">MOMENTS ALONG THE WAY</p>
-                      {activeMessage.entry ? (
-                        <>
-                          <p className="timeline-date">{activeMessage.entry.date || 'A moment, if it feels true'}</p>
-                          <h2>{activeMessage.entry.title}</h2>
-                          <p>{activeMessage.entry.body || 'A space for a real memory, in your own words.'}</p>
-                        </>
-                      ) : (
-                        <>
-                          <h2>The road behind us</h2>
-                          <p>Nothing has to be filled in. Add only a memory you know is true in the private editor.</p>
-                        </>
-                      )}
-                      <p className="small-note"><LockKeyhole size={13} /> A prompt, not an assumption about your story.</p>
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'constellation' && (
-                    <>
-                      <p className="eyebrow">A LITTLE ROOM IN THE SKY</p>
-                      <h2>{activeConstellation?.name ?? 'The night sky'}</h2>
-                      <p className="quiet-copy">{activeConstellation?.note ?? 'Leave this stretch of sky open.'}</p>
-                      {data.constellations.length > 1 && (
-                        <div className="constellation-tabs" role="group" aria-label="Choose a constellation">
-                          {data.constellations.map((constellation) => (
-                            <button
-                              key={constellation.id}
-                              className={constellation.id === activeConstellation?.id ? 'is-selected' : ''}
-                              aria-pressed={constellation.id === activeConstellation?.id}
-                              onClick={() => {
-                                setSelectedConstellation(constellation.id)
-                                setSelectedStar(null)
-                              }}
-                            >
-                              {constellation.name}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      <p className="small-note">Choose a light above to see its note here.</p>
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'gallery' && (
-                    <>
-                      <p className="eyebrow">A MEMORY, IF YOU WANT IT</p>
-                      <GalleryStop
-                        gallery={activeMessage.item ? [activeMessage.item] : []}
-                        mediaUrls={mediaUrls}
-                        onUpload={() => galleryInput.current?.click()}
-                      />
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'reflection' && (
-                    <>
-                      <p className="eyebrow">A QUIET CONVERSATION</p>
-                      <ReflectionStop reflection={activeMessage.item} />
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'possibility' && (
-                    <>
-                      <p className="eyebrow">A POSSIBILITY, HELD GENTLY</p>
-                      <PossibilitiesStop possibility={activeMessage.item} />
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'playlist' && (
-                    <>
-                      <p className="eyebrow">WHEN THE ROAD GETS QUIETER</p>
-                      <PlaylistStop
-                        title={data.playlistTitle}
-                        intro={data.playlistIntro}
-                        playlist={activeMessage.item ? [activeMessage.item] : []}
-                        trackIndex={activeMessage.index}
-                        mediaUrls={mediaUrls}
-                      />
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'voice' && (
-                    <>
-                      <p className="eyebrow">A VOICE NOTE, ONLY IF YOU CHOOSE</p>
-                      <h2>{activeMessage.note.title}</h2>
-                      {mediaUrls[activeMessage.note.mediaId] ? (
-                        <audio
-                          controls
-                          preload="none"
-                          src={mediaUrls[activeMessage.note.mediaId]}
-                          aria-label={`Play ${activeMessage.note.title}`}
-                        />
-                      ) : <p>Audio is not available on this device.</p>}
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'arrival' && (
-                    <>
-                      <p className="eyebrow">PARKED HERE, FOR A WHILE</p>
-                      <p className="panel-scroll-hint"><ChevronDown size={14} /> Scroll inside this note for the letter and private choices.</p>
-                      <LetterStop title={data.letterTitle} letter={data.letter} />
-                      <DestinationStop
-                        prompt={data.destinationPrompt}
-                        selectedReply={selectedReply}
-                        setSelectedReply={setSelectedReply}
-                        acknowledgement={localAcknowledgement}
-                        setAcknowledgement={setLocalAcknowledgement}
-                      />
-                    </>
-                  )}
-
-                  {activeMessage.kind === 'star' && (
-                    <>
-                      <button className="message-dismiss" onClick={() => setSelectedStar(null)} aria-label="Close star note">
-                        <X size={15} />
-                      </button>
-                      <p className="eyebrow">A LIGHT IN THE WINDSHIELD</p>
-                      <h2>{activeMessage.star.label || 'A small light in the sky'}</h2>
-                      {activeConstellation?.note && <p>{activeConstellation.note}</p>}
-                    </>
-                  )}
-                </motion.article>
-              </AnimatePresence>
+            <div className="min-w-0 text-left">
+              <p className="text-lg font-bold leading-snug text-ivory sm:text-xl">
+                {hud.direction.instruction}
+              </p>
+              <p className="text-sm font-medium text-mist sm:text-base">
+                Next: <span className="font-semibold text-gold">{hud.direction.nextDestination}</span> · {hud.direction.distanceToNext} m
+              </p>
             </div>
           </div>
         </div>
-      </main>
+      )}
 
-      <input
-        className="visually-hidden"
-        ref={galleryInput}
-        type="file"
-        accept="image/*,video/*"
-        multiple
-        onChange={addGalleryFiles}
-        aria-label="Add images or videos to the memory gallery"
-      />
-      <input
-        className="visually-hidden"
-        ref={voiceInput}
-        type="file"
-        accept="audio/*"
-        onChange={addVoiceNote}
-        aria-label="Add an optional voice note"
-      />
-      <input
-        className="visually-hidden"
-        ref={audioInput}
-        type="file"
-        accept="audio/*"
-        onChange={addAudioFile}
-        aria-label="Add an audio file to the playlist"
-      />
-
-      <AnimatePresence>
-        {false && adminOpen && (
-          <motion.div
-            className="admin-scrim"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setAdminOpen(false)
-            }}
-          >
-            <motion.aside
-              className="admin-panel"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="admin-title"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={transition}
-              onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-                if (event.key === 'Escape') setAdminOpen(false)
-                if (event.key === 'Tab') {
-                  const focusable = event.currentTarget.querySelectorAll<HTMLElement>(
-                    'button:not([disabled]), input:not([disabled]):not(.visually-hidden), textarea:not([disabled]), summary, a[href]',
-                  )
-                  const first = focusable[0]
-                  const last = focusable[focusable.length - 1]
-                  if (event.shiftKey && document.activeElement === first) {
-                    event.preventDefault()
-                    last?.focus()
-                  } else if (!event.shiftKey && document.activeElement === last) {
-                    event.preventDefault()
-                    first?.focus()
-                  }
-                }
-              }}
+      {/* Prominent Milestone & Parking Directions Banner */}
+      {started && !panel && hud.hint && (
+        <div className="pointer-events-none absolute inset-x-4 top-[13%] z-20 flex justify-center sm:top-[12%]">
+          {hud.hint.canExplore ? (
+            <button
+              type="button"
+              onClick={() => openMilestone(hud.hint!.milestone)}
+              className="pointer-events-auto flex max-w-xl cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-gold bg-[#0b1323]/95 px-7 py-4 text-center shadow-[0_8px_36px_#e8c58d45] transition-transform hover:scale-[1.02]"
             >
-              <div className="admin-header">
-                <div>
-                  <p className="eyebrow"><Settings2 size={13} /> PRIVATE EDITOR</p>
-                  <h2 id="admin-title">Make this yours.</h2>
-                  <p>Your edits stay in this browser. The editor is not password-protected.</p>
-                </div>
-                <button
-                  className="icon-button"
-                  ref={adminClose}
-                  onClick={() => setAdminOpen(false)}
-                  aria-label="Close private editor"
-                >
-                  <X size={19} />
-                </button>
-              </div>
-              <div className="admin-actions">
-                <button className="admin-action-button" onClick={saveDraft}>
-                  <Save size={15} /> Save draft
-                </button>
-                <button
-                  className="admin-action-button"
-                  onClick={() => {
-                    setAdminOpen(false)
-                    announce('Previewing the journey. Your changes remain saved locally.')
-                  }}
-                >
-                  <Eye size={15} /> Preview
-                </button>
-              </div>
-              <p className="storage-status">
-                <span className={storageReady ? 'status-dot' : 'status-dot status-dot--error'} />
-                {storageReady ? 'Changes save on this device' : 'Storage is full or unavailable'}
+              <span className="inline-flex items-center gap-2 text-sm font-extrabold tracking-[.22em] text-gold">
+                <Icon name="pin" size={16} /> {hud.hint.directionLabel}
+              </span>
+              <span className="font-display text-3xl leading-tight font-semibold text-ivory sm:text-4xl">
+                {hud.hint.prompt}
+              </span>
+              <span className="text-sm font-medium text-gold/95 sm:text-base">
+                {hud.hint.detail}
+              </span>
+            </button>
+          ) : (
+            <div className="flex max-w-xl flex-col items-center gap-1.5 rounded-2xl border border-gold/60 bg-[#080d18]/92 px-7 py-4 text-center shadow-[0_6px_28px_#00000090] backdrop-blur-xs">
+              <span className="inline-flex items-center gap-2 rounded-full bg-gold/20 px-4 py-1 text-sm font-extrabold tracking-[.2em] text-gold">
+                {hud.hint.directionLabel}
+              </span>
+              <p className="font-display text-2xl leading-tight font-semibold text-ivory sm:text-3xl">
+                {hud.hint.prompt}
               </p>
+              <p className="text-sm font-medium text-mist sm:text-base">
+                {hud.hint.detail}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
-              <div className="admin-sections">
-                <AdminGroup title="Opening" step={0}>
-                  <Field
-                    label="Main heading"
-                    value={data.title}
-                    onChange={(value) => updateData((previous) => ({ ...previous, title: value }))}
-                  />
-                  <Field
-                    label="Supporting line"
-                    value={data.subtitle}
-                    multiline
-                    onChange={(value) => updateData((previous) => ({ ...previous, subtitle: value }))}
-                  />
-                </AdminGroup>
+      {/* Mobile Touch Controls */}
+      {started && !panel && (
+        <MobileControls
+          touchInput={driveRef.current?.getTouchInput() ?? {
+            throttle: false,
+            brake: false,
+            steerLeft: false,
+            steerRight: false,
+            handbrake: false,
+            reverseToggle: false,
+          }}
+          visible={!panel}
+        />
+      )}
 
-                <AdminGroup title="Drive atmosphere" icon={<Moon size={13} />}>
-                  <label className="editor-field">
-                    <span>Scenery</span>
-                    <select
-                      value={data.scenery ?? 'mountain'}
-                      onChange={(event) =>
-                        updateData((previous) => ({
-                          ...previous,
-                          scenery: event.target.value as JourneyData['scenery'],
-                        }))
-                      }
+      {/* Bottom Driving Telemetry Bar */}
+      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
+        {!started && (
+          <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
+            <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
+            <span className="sm:hidden">Use touch pedals &amp; steering to drive along the route</span>
+          </div>
+        )}
+        <div className="pointer-events-auto flex items-center justify-between gap-3 border-t border-[#c0c8d9]/20 bg-[#070b18]/55 pt-2 backdrop-blur-xs sm:pt-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <span
+              className={`size-2 shrink-0 rounded-full ${
+                !started || !hud.engineOn
+                  ? 'bg-[#8d96a6]'
+                  : hud.hint?.canExplore
+                    ? 'animate-[indicator_1.15s_infinite] bg-gold shadow-[0_0_9px_#edb968]'
+                    : 'bg-gold shadow-[0_0_9px_#edb968]'
+              }`}
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-bold tracking-[.12em] text-gold sm:text-sm">
+                {!started
+                  ? 'ENGINE IDLE'
+                  : !hud.engineOn
+                    ? 'ENGINE OFF'
+                    : hud.hint?.canExplore
+                      ? 'PARKED'
+                      : hud.speedKmh > 1
+                        ? 'ON THE ROAD'
+                        : 'STOPPED'}
+              </p>
+              <p className="truncate text-xs text-mist sm:text-sm">{hud.regionSub}</p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {started && (
+              <button
+                type="button"
+                aria-label={hud.headlightsOn ? 'Turn headlights off' : 'Turn headlights on'}
+                aria-pressed={hud.headlightsOn}
+                onClick={() => driveRef.current?.toggleHeadlights()}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-colors ${
+                  hud.headlightsOn
+                    ? 'border-gold/55 bg-gold/15 text-gold'
+                    : 'border-white/20 bg-[#080d17]/80 text-mist'
+                }`}
+              >
+                <Icon name="light" size={14} />
+                <span className="hidden sm:inline">Lights</span>
+              </button>
+            )}
+            <div className="flex items-center gap-2 font-mono text-xs text-mist sm:text-sm">
+              <Icon name={started ? 'pin' : 'star'} size={15} />
+              <span>
+                {started
+                  ? `${hud.gear} · ${hud.speedKmh} km/h`
+                  : 'MIDNIGHT'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* HTMLAudioElements for Owner's Radio & Ambient Tracks (never autoplayed) */}
+      <audio
+        ref={player}
+        src={trackUrl || undefined}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => {
+          if (trackUrl) setAudioError('The recording is unavailable or unsupported on this device.')
+        }}
+      />
+      <audio
+        ref={atmosphere}
+        src={ambientUrl || undefined}
+        preload="none"
+        loop
+        onPlay={() => setAmbience(true)}
+        onPause={() => setAmbience(false)}
+        onError={() => {
+          if (ambientUrl) setAudioError('The ambient recording is unavailable or unsupported on this device.')
+        }}
+      />
+
+      {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
+      {panel && (
+        <Dialog
+          title={
+            {
+              route: 'The route & milestones',
+              pause: 'Drive paused',
+              editor: 'Private studio',
+              radio: 'Midnight radio',
+              memories: exploringMilestone?.title || 'Things I Remember',
+              memory: memory?.title || 'A roadside memory',
+              side_memory: memory?.title || 'The Harbor Detour',
+              reflection: exploringMilestone?.title || 'What I Understand Now',
+              future: exploringMilestone?.title || 'Roads We Could Take',
+              letter: 'Somewhere Under the Same Stars',
+              star:
+                star === null
+                  ? 'Explore constellations'
+                  : content.stars[star]?.title || 'A constellation',
+            }[panel]
+          }
+          label={
+            panel === 'memory'
+              ? memory?.date || 'A PASSING MEMORY'
+              : exploringMilestone?.subtitle || panelLabels[panel] || 'THE LONG WAY'
+          }
+          onClose={closePanel}
+          fallback={main.current}
+          wide={panel === 'editor'}
+        >
+          {panel === 'pause' && (
+            <div className="grid gap-3">
+              <button className={solid} onClick={closePanel}>
+                Resume driving
+              </button>
+              <button className={glass} onClick={() => setPanel('radio')}>
+                Audio &amp; car radio
+              </button>
+              <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-4 text-sm">
+                <input
+                  className="size-5 accent-gold"
+                  type="checkbox"
+                  checked={minimal}
+                  disabled={reduced}
+                  onChange={e => {
+                    setStaticDrive(e.target.checked)
+                    saveProgress({ ...loadProgress(), staticDrive: e.target.checked })
+                  }}
+                />
+                {reduced ? 'Reduced motion is active via system settings' : 'Reduced motion (reduce camera sway & rain particles)'}
+              </label>
+              <button className={glass} onClick={() => { setStarted(false); setPanel(null) }}>
+                Return to opening
+              </button>
+              {!confirmRestart ? (
+                <button className={glass} onClick={() => setConfirmRestart(true)}>
+                  Restart journey
+                </button>
+              ) : (
+                <div className="grid gap-2 rounded-xl border border-gold/40 bg-[#101829] p-3 text-sm">
+                  <p className="text-ivory">Reset your driving position and milestone progress?</p>
+                  <div className="flex gap-2">
+                    <button className={solid} onClick={() => startDrive(true)}>
+                      Confirm restart
+                    </button>
+                    <button className={glass} onClick={() => setConfirmRestart(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+              <button
+                className="mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 border-t border-white/15 pt-3 text-sm text-mist hover:text-ivory"
+                onClick={() => setPanel('editor')}
+              >
+                <Icon name="lock" size={15} /> Owner studio
+              </button>
+            </div>
+          )}
+
+          {panel === 'route' && (
+            <div className="grid gap-3">
+              <p className="text-sm leading-relaxed text-mist">
+                Drive with <strong className="text-ivory">W A S D</strong> or <strong className="text-ivory">Arrow keys</strong>. Pull into illuminated roadside bays and brake to a stop to open each milestone. Optional side roads fork off the main route and reconnect ahead.
+              </p>
+              <div className="grid gap-2">
+                {hud.milestoneStatuses.map(({ def, state }) => {
+                  const unlocked = state !== 'LOCKED'
+                  return (
+                    <div
+                      key={def.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#080f1c] px-4 py-3"
                     >
-                      <option value="mountain">Mountain road</option>
-                      <option value="coastal">Coastal road</option>
-                      <option value="open-highway">Open highway</option>
-                    </select>
-                  </label>
-                  <label className="editor-field">
-                    <span>Journey length · {data.duration ?? 8} minutes</span>
-                    <input
-                      type="range"
-                      min="6"
-                      max="12"
-                      step="1"
-                      value={data.duration ?? 8}
-                      onChange={(event) =>
-                        updateData((previous) => ({
-                          ...previous,
-                          duration: Number(event.target.value),
-                        }))
-                      }
-                    />
-                    <small className="field-hint">Controls how much horizontal road there is between moments.</small>
-                  </label>
-                </AdminGroup>
-
-                <AdminGroup title="The road behind us" step={1}>
-                  {data.timeline.map((item, index) => (
-                    <div className="admin-entry" key={item.id}>
-                      <p className="entry-number">MOMENT {String(index + 1).padStart(2, '0')}</p>
-                      <Field
-                        label="Heading"
-                        value={item.title}
-                        onChange={(value) => updateTimeline(item.id, 'title', value)}
-                      />
-                      <Field
-                        label="Date or prompt"
-                        value={item.date}
-                        onChange={(value) => updateTimeline(item.id, 'date', value)}
-                      />
-                      <Field
-                        label="Your words"
-                        value={item.body}
-                        placeholder="Only add a memory you know is true."
-                        multiline
-                        onChange={(value) => updateTimeline(item.id, 'body', value)}
-                      />
-                      <RemoveButton
-                        label="Remove moment"
-                        onClick={() =>
-                          updateData((previous) => ({
-                            ...previous,
-                            timeline: previous.timeline.filter((entry) => entry.id !== item.id),
-                          }))
-                        }
-                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ivory">
+                          {def.title}{' '}
+                          {def.optional && <span className="text-xs font-normal text-gold">(Optional)</span>}
+                        </p>
+                        <p className="text-xs text-mist">{def.subtitle}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[11px] tracking-wider text-gold">
+                          {state}
+                        </span>
+                        {unlocked && (
+                          <button
+                            className="cursor-pointer rounded-full border border-gold/45 px-3 py-1 text-xs text-gold hover:bg-gold/15"
+                            onClick={() => openMilestone(def)}
+                          >
+                            Revisit
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  ))}
-                  <AddButton
-                    onClick={() =>
-                      updateData((previous) => ({
-                        ...previous,
-                        timeline: [
-                          ...previous.timeline,
-                          {
-                            id: makeId(),
-                            title: 'A moment to name',
-                            date: 'A time, if you remember it',
-                            body: '',
-                          },
-                        ],
-                      }))
-                    }
-                  >
-                    Add a timeline moment
-                  </AddButton>
-                </AdminGroup>
+                  )
+                })}
+              </div>
+              <button
+                className="mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 border-t border-white/15 pt-3 text-sm text-mist hover:text-ivory"
+                onClick={() => setPanel('editor')}
+              >
+                <Icon name="lock" size={15} /> Owner studio
+              </button>
+            </div>
+          )}
 
-                <AdminGroup title="The constellation" step={2}>
-                  {data.constellations.map((constellation, index) => (
-                    <div className="admin-entry" key={constellation.id}>
-                      <p className="entry-number">CATEGORY {String(index + 1).padStart(2, '0')}</p>
-                      <Field
-                        label="Category"
-                        value={constellation.name}
-                        onChange={(value) =>
-                          updateConstellation(constellation.id, (item) => ({ ...item, name: value }))
-                        }
-                      />
-                      <Field
-                        label="Meaning"
-                        value={constellation.note}
-                        multiline
-                        onChange={(value) =>
-                          updateConstellation(constellation.id, (item) => ({ ...item, note: value }))
-                        }
-                      />
-                      {constellation.stars.map((star, starIndex) => (
-                        <Field
-                          key={star.id}
-                          label={`Star ${starIndex + 1}`}
-                          value={star.label}
-                          placeholder="A real detail, in a few words"
-                          onChange={(value) =>
-                            updateConstellation(constellation.id, (item) => ({
-                              ...item,
-                              stars: item.stars.map((entry) =>
-                                entry.id === star.id ? { ...entry, label: value } : entry,
-                              ),
-                            }))
-                          }
-                        />
-                      ))}
-                      <RemoveButton
-                        label="Remove category"
-                        onClick={() => {
-                          const next = data.constellations.filter((item) => item.id !== constellation.id)
-                          updateData((previous) => ({ ...previous, constellations: next }))
-                          if (selectedConstellation === constellation.id) {
-                            setSelectedConstellation(next[0]?.id ?? '')
-                          }
-                        }}
-                      />
-                    </div>
-                  ))}
-                  <AddButton
+          {panel === 'editor' && <Editor content={content} onSave={setContent} />}
+
+          {panel === 'memories' && (
+            <div className="grid gap-2">
+              {content.memories.length ? (
+                content.memories.map(item => (
+                  <button
+                    key={item.id}
+                    className={glass}
                     onClick={() => {
-                      const constellation: Constellation = {
-                        id: makeId(),
-                        name: 'A new constellation',
-                        note: 'Name what belongs here, in your own words.',
-                        stars: [{ id: makeId(), x: 50, y: 46, label: '' }],
-                      }
-                      updateData((previous) => ({
-                        ...previous,
-                        constellations: [...previous.constellations, constellation],
-                      }))
-                      setSelectedConstellation(constellation.id)
+                      setMemory(item)
+                      setPanel('memory')
                     }}
                   >
-                    Add a category
-                  </AddButton>
-                </AdminGroup>
-
-                <AdminGroup title="Small things to keep" step={3}>
-                  <p className="admin-help">
-                    Add image or video files from this device. They stay in local browser storage.
-                  </p>
-                  <button className="upload-button" onClick={() => galleryInput.current?.click()}>
-                    <ImagePlus size={16} /> Add photos or videos
+                    {item.title || 'Untitled memory'}
+                    {item.date && <span className="text-mist"> · {item.date}</span>}
                   </button>
-                  {data.gallery.map((item) => (
-                    <div className="admin-entry" key={item.id}>
-                      <p className="entry-number">{item.fileName ?? 'MEMORY'}</p>
-                      <Field
-                        label="Title"
-                        value={item.title}
-                        onChange={(value) => updateGallery(item.id, 'title', value)}
-                      />
-                      <Field
-                        label="Caption"
-                        value={item.caption}
-                        placeholder="A detail, if you want to add one."
-                        multiline
-                        onChange={(value) => updateGallery(item.id, 'caption', value)}
-                      />
-                      <Field
-                        label="Date or moment"
-                        value={item.date ?? ''}
-                        placeholder="Optional"
-                        onChange={(value) => updateGallery(item.id, 'date', value)}
-                      />
-                      <RemoveButton label="Remove media" onClick={() => void removeGalleryItem(item)} />
-                    </div>
-                  ))}
-                  {data.gallery.length === 0 && <p className="empty-admin">No media added yet.</p>}
-                  <div className="voice-editor">
-                    <p className="entry-number">OPTIONAL VOICE NOTES</p>
-                    <p className="admin-help">Record or choose audio to add as an optional listening moment. It never plays automatically.</p>
-                    <button className="upload-button" onClick={() => voiceInput.current?.click()}>
-                      <FileAudio2 size={16} /> Add a voice note
-                    </button>
-                    {(data.voiceNotes ?? []).map((note) => (
-                      <div className="admin-entry" key={note.id}>
-                        <Field
-                          label="Voice note title"
-                          value={note.title}
-                          onChange={(value) =>
-                            updateData((previous) => ({
-                              ...previous,
-                              voiceNotes: (previous.voiceNotes ?? []).map((entry) =>
-                                entry.id === note.id ? { ...entry, title: value } : entry,
-                              ),
-                            }))
-                          }
-                        />
-                        {mediaUrls[note.mediaId] && (
-                          <audio controls preload="none" src={mediaUrls[note.mediaId]} aria-label={`Preview ${note.title}`} />
-                        )}
-                        <RemoveButton label="Remove voice note" onClick={() => void removeVoiceNote(note)} />
-                      </div>
-                    ))}
-                    {(data.voiceNotes ?? []).length === 0 && <p className="empty-admin">No voice notes added.</p>}
-                  </div>
-                </AdminGroup>
-
-                <AdminGroup title="A moment to be honest" step={4}>
-                  {data.reflections.map((item) => (
-                    <div className="admin-entry" key={item.id}>
-                      <Field
-                        label="Section"
-                        value={item.title}
-                        onChange={(value) => updateReflection('reflections', item.id, 'title', value)}
-                      />
-                      <Field
-                        label="Your reflection"
-                        value={item.body}
-                        placeholder="Write only what you can stand behind."
-                        multiline
-                        onChange={(value) => updateReflection('reflections', item.id, 'body', value)}
-                      />
-                    </div>
-                  ))}
-                  <AddButton
-                    onClick={() =>
-                      updateData((previous) => ({
-                        ...previous,
-                        reflections: [
-                          ...previous.reflections,
-                          { id: makeId(), title: 'A thought to sit with', body: '' },
-                        ],
-                      }))
-                    }
-                  >
-                    Add a reflection
-                  </AddButton>
-                </AdminGroup>
-
-                <AdminGroup title="If the road continues" step={5}>
-                  {data.possibilities.map((item) => (
-                    <div className="admin-entry" key={item.id}>
-                      <Field
-                        label="Possibility"
-                        value={item.title}
-                        onChange={(value) => updateReflection('possibilities', item.id, 'title', value)}
-                      />
-                      <Field
-                        label="Details"
-                        value={item.body}
-                        multiline
-                        onChange={(value) => updateReflection('possibilities', item.id, 'body', value)}
-                      />
-                    </div>
-                  ))}
-                  <AddButton
-                    onClick={() =>
-                      updateData((previous) => ({
-                        ...previous,
-                        possibilities: [
-                          ...previous.possibilities,
-                          { id: makeId(), title: 'A possibility', body: '' },
-                        ],
-                      }))
-                    }
-                  >
-                    Add a possibility
-                  </AddButton>
-                </AdminGroup>
-
-                <AdminGroup title="Nighttime playlist" step={6}>
-                  <Field
-                    label="Playlist title"
-                    value={data.playlistTitle}
-                    onChange={(value) =>
-                      updateData((previous) => ({ ...previous, playlistTitle: value }))
-                    }
-                  />
-                  <Field
-                    label="Introduction"
-                    value={data.playlistIntro}
-                    multiline
-                    onChange={(value) =>
-                      updateData((previous) => ({ ...previous, playlistIntro: value }))
-                    }
-                  />
-                  <button className="upload-button" onClick={() => audioInput.current?.click()}>
-                    <FileAudio2 size={16} /> Add local audio
-                  </button>
-                  <form className="link-form" onSubmit={addPlaylistLink}>
-                    <p className="entry-number">OR ADD AN AUDIO LINK</p>
-                    <label className="editor-field">
-                      <span>Link</span><input name="url" type="url" placeholder="https://…" required />
-                    </label>
-                    <label className="editor-field">
-                      <span>Track name</span><input name="title" placeholder="Optional" />
-                    </label>
-                    <label className="editor-field">
-                      <span>Artist</span><input name="artist" placeholder="Optional" />
-                    </label>
-                    <button className="text-button" type="submit"><Plus size={14} /> Add link</button>
-                  </form>
-                  {data.playlist.map((item) => (
-                    <div className="admin-entry" key={item.id}>
-                      <p className="entry-number">{item.fileName ?? item.url ?? 'PLAYLIST ITEM'}</p>
-                      <Field
-                        label="Track name"
-                        value={item.title}
-                        onChange={(value) => updatePlaylist(item.id, 'title', value)}
-                      />
-                      <Field
-                        label="Artist"
-                        value={item.artist}
-                        onChange={(value) => updatePlaylist(item.id, 'artist', value)}
-                      />
-                      <RemoveButton label="Remove track" onClick={() => void removePlaylistItem(item)} />
-                    </div>
-                  ))}
-                </AdminGroup>
-
-                <AdminGroup title="An open envelope" step={7}>
-                  <Field
-                    label="Letter heading"
-                    value={data.letterTitle}
-                    onChange={(value) => updateData((previous) => ({ ...previous, letterTitle: value }))}
-                  />
-                  <Field
-                    label="Letter"
-                    value={data.letter}
-                    multiline
-                    rows={7}
-                    onChange={(value) => updateData((previous) => ({ ...previous, letter: value }))}
-                  />
-                </AdminGroup>
-
-                <AdminGroup title="The final destination" step={8}>
-                  <Field
-                    label="Closing words"
-                    value={data.destinationPrompt}
-                    multiline
-                    rows={5}
-                    onChange={(value) =>
-                      updateData((previous) => ({ ...previous, destinationPrompt: value }))
-                    }
-                  />
-                </AdminGroup>
-
-                <AdminGroup title="Drafts & backup" icon={<Save size={13} />}>
-                  <p className="admin-help">
-                    Keep an extra copy before switching browsers or devices. JSON backups include uploaded media.
-                  </p>
-                  <div className="backup-actions">
-                    <button className="admin-action-button" onClick={() => void exportBackup()}>
-                      <Download size={15} /> Export JSON
-                    </button>
-                    <button className="admin-action-button" onClick={() => importInput.current?.click()}>
-                      <Upload size={15} /> Restore JSON
-                    </button>
-                  </div>
-                  <input
-                    ref={importInput}
-                    className="visually-hidden"
-                    type="file"
-                    accept="application/json,.json"
-                    onChange={importBackup}
-                    aria-label="Choose a JSON backup to restore"
-                  />
-                  <div className="draft-list">
-                    {drafts.length === 0 ? (
-                      <p className="empty-admin">Saved drafts will appear here.</p>
-                    ) : (
-                      drafts.map((draft) => (
-                        <div className="draft-row" key={draft.id}>
-                          <span>{new Date(draft.savedAt).toLocaleString()}</span>
-                          <button onClick={() => restoreDraft(draft)}>Restore</button>
-                          <button
-                            className="draft-delete"
-                            onClick={() => deleteDraft(draft.id)}
-                            aria-label="Delete saved draft"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </AdminGroup>
-              </div>
-
-              <div className="admin-footer">
-                <p><LockKeyhole size={13} /> {exportInfo}</p>
-                <p>Deployment note: there is no sign-in. Restrict access to this page and device; back up before clearing browser data.</p>
-              </div>
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {notice && (
-          <motion.div
-            className="toast"
-            role="status"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-          >
-            <Check size={15} /> {notice}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <span className="visually-hidden" aria-live="polite">
-        {storageReady ? 'Your latest changes are stored on this device.' : 'Local storage unavailable.'}
-      </span>
-    </div>
-  )
-}
-
-function AdminGroup({
-  title,
-  step,
-  icon,
-  children,
-}: {
-  title: string
-  step?: number
-  icon?: ReactNode
-  children: ReactNode
-}) {
-  return (
-    <details className="admin-group" open={step === 0 || step === 1}>
-      <summary>
-        <span className="admin-group__left">
-          {icon ?? <span className="admin-stop-number">{String(step ?? 0).padStart(2, '0')}</span>}
-          {title}
-        </span>
-        <ChevronDown size={15} className="admin-chevron" />
-      </summary>
-      <div className="admin-group__content">{children}</div>
-    </details>
-  )
-}
-
-function AddButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button className="add-button" onClick={onClick}>
-      <Plus size={14} /> {children}
-    </button>
-  )
-}
-
-function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button className="remove-button" onClick={onClick}>
-      <Trash2 size={13} /> {label}
-    </button>
-  )
-}
-
-function GalleryStop({
-  gallery,
-  mediaUrls,
-  onUpload,
-}: {
-  gallery: GalleryItem[]
-  mediaUrls: Record<string, string>
-  onUpload: () => void
-}) {
-  if (gallery.length === 0) {
-    return (
-      <div className="gallery-empty">
-        <div className="empty-orbit"><ImagePlus size={25} strokeWidth={1.2} /></div>
-        <h3>A place for the little things.</h3>
-        <p>There are no memories here yet. Add only images or videos you have the right to keep.</p>
-        <button className="subtle-button" onClick={onUpload}><ImagePlus size={15} /> Add a photo or video</button>
-        <p className="micro-note">Media remains in this browser’s private storage.</p>
-      </div>
-    )
-  }
-  return (
-    <div className="gallery-wrap">
-      <p className="intro-copy gallery-intro">No captions needed. Keep what feels kind to remember.</p>
-      <div className="memory-gallery">
-        {gallery.map((item, index) => (
-          <article className={`memory-tile memory-tile--${index % 4}`} key={item.id}>
-            {item.mediaId && mediaUrls[item.mediaId] ? (
-              item.mediaType?.startsWith('video/') ? (
-                <video src={mediaUrls[item.mediaId]} controls preload="metadata" />
+                ))
               ) : (
-                <img src={mediaUrls[item.mediaId]} alt={item.title || 'A personal memory'} />
-              )
-            ) : (
-              <div className="media-missing"><ImagePlus size={20} /><span>Media is not available</span></div>
-            )}
-            <div className="memory-caption">
-              <h3>{item.title || 'Untitled memory'}</h3>
-              {item.date && <time>{item.date}</time>}
-              {item.caption && <p>{item.caption}</p>}
-            </div>
-          </article>
-        ))}
-      </div>
-      <button className="subtle-button gallery-add-more" onClick={onUpload}>
-        <ImagePlus size={15} /> Add more
-      </button>
-    </div>
-  )
-}
-
-function ReflectionStop({ reflection }: { reflection?: Reflection }) {
-  return (
-    <div className="reflection-layout">
-      <div className="reflection-intro">
-        <p className="reflection-lead">Not an apology that asks to be accepted. Just a moment to be honest.</p>
-        <p>Take what is useful. Leave what is not.</p>
-      </div>
-      {reflection ? (
-        <div className="reflection-list">
-          <article className="reflection-item">
-            <span className="reflection-index" aria-hidden="true" />
-            <div>
-              <h3>{reflection.title}</h3>
-              <p>{reflection.body || 'A quiet space for a truthful thought. Add your words in the private editor.'}</p>
-            </div>
-          </article>
-        </div>
-      ) : (
-        <div className="reflection-list">
-          <p className="quiet-empty">A quiet space for a truthful thought. Add words in the private editor only when ready.</p>
-        </div>
-      )}
-      <div className="reflection-signoff"><span /> No defense required. No answer owed.</div>
-    </div>
-  )
-}
-
-function PossibilitiesStop({ possibility }: { possibility?: Reflection }) {
-  return (
-    <div className="possibility-layout">
-      <p className="intro-copy possibility-intro">
-        These aren’t plans or promises. They’re possibilities to consider, only if they feel right to both of us.
-      </p>
-      {possibility ? (
-        <div className="possibility-list">
-          <article className="possibility-item">
-            <div className="possibility-symbol"><Sparkles size={16} /></div>
-            <div>
-              <span className="possibility-index">A THOUGHT, NOT A PROMISE</span>
-              <h3>{possibility.title}</h3>
-              <p>{possibility.body}</p>
-            </div>
-          </article>
-        </div>
-      ) : (
-        <div className="possibility-list">
-          <p className="quiet-empty">Leave this possibility open, or add one in the private editor.</p>
-        </div>
-      )}
-      <p className="small-note"><LockKeyhole size={13} /> The kindest possibility may be a different one.</p>
-    </div>
-  )
-}
-
-function PlaylistStop({
-  title,
-  intro,
-  playlist,
-  trackIndex = 0,
-  mediaUrls,
-}: {
-  title: string
-  intro: string
-  playlist: PlaylistItem[]
-  trackIndex?: number
-  mediaUrls: Record<string, string>
-}) {
-  return (
-    <div className="playlist-layout">
-      <div className="playlist-intro">
-        <div className="record-mark"><Music2 size={19} /></div>
-        <div><h3>{title}</h3><p>{intro}</p></div>
-      </div>
-      {playlist.length ? (
-        <ol className="track-list">
-          {playlist.map((track, index) => (
-            <li key={track.id} className="track-row">
-              <span className="track-number">{String(index + trackIndex + 1).padStart(2, '0')}</span>
-              <div className="track-meta">
-                <strong>{track.title}</strong>
-                <span>{track.artist || ' '}</span>
-              </div>
-              {track.type === 'audio' && track.mediaId && mediaUrls[track.mediaId] ? (
-                <audio controls preload="none" src={mediaUrls[track.mediaId]} aria-label={`Play ${track.title}`} />
-              ) : track.url ? (
-                <a className="track-link" href={track.url} target="_blank" rel="noreferrer">
-                  Open link <ArrowRight size={14} />
-                </a>
-              ) : (
-                <span className="track-unavailable">File unavailable</span>
+                <p>No memories have been added.</p>
               )}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div className="playlist-empty">
-          <p>It’s quiet here for now.</p>
-          <span>Add a link or local audio file in the private editor.</span>
-        </div>
+            </div>
+          )}
+
+          {(panel === 'memory' || panel === 'side_memory') && memory && (
+            <>
+              <MemoryPhoto id={memory.media} />
+              <Writing text={memory.message} />
+              {memory.detail && (
+                <div className="mt-5">
+                  <Writing text={memory.detail} />
+                </div>
+              )}
+              {panel === 'memory' && (
+                <button className={`${glass} mt-6`} onClick={() => setPanel('memories')}>
+                  Other memories
+                </button>
+              )}
+            </>
+          )}
+
+          {panel === 'star' && (
+            star === null ? (
+              <div className="grid gap-4">
+                {content.stars.length > 0 && (
+                  <div className="relative h-56 w-full overflow-hidden rounded-xl border border-gold/25 bg-[#050914]">
+                    <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      {activeStar !== null &&
+                        starPoints.slice(0, Math.min(8, content.stars.length)).map(([x, y], index) =>
+                          index === activeStar || Math.abs(activeStar - index) > 2 ? null : (
+                            <line
+                              key={index}
+                              x1={starPoints[activeStar][0]}
+                              y1={starPoints[activeStar][1]}
+                              x2={x}
+                              y2={y}
+                              stroke="#c5d5f0"
+                              vectorEffect="non-scaling-stroke"
+                              opacity=".58"
+                            />
+                          ),
+                        )}
+                    </svg>
+                    {content.stars.slice(0, 8).map((item, index) => (
+                      <button
+                        key={item.id}
+                        style={{ left: `${starPoints[index][0]}%`, top: `${starPoints[index][1]}%` }}
+                        className="absolute grid size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-gold hover:text-white"
+                        aria-label={item.title || 'Read star message'}
+                        onMouseEnter={() => setHoverStar(index)}
+                        onMouseLeave={() => setHoverStar(null)}
+                        onClick={() => setStar(index)}
+                      >
+                        <span className="rounded-full bg-[#111b36]/85 p-1.5 shadow-[0_0_14px_#d9b8849c]">
+                          <Icon name="star" size={14} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="grid gap-2">
+                  {content.stars.length ? (
+                    content.stars.map((item, index) => (
+                      <button key={item.id} className={glass} onClick={() => setStar(index)}>
+                        <Icon name="star" size={15} />
+                        {item.title || 'Unnamed constellation'}
+                      </button>
+                    ))
+                  ) : (
+                    <p>No constellations have been added.</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <>
+                <Writing text={content.stars[star]?.message} />
+                <button className={`${glass} mt-6`} onClick={() => setStar(null)}>
+                  Other constellations
+                </button>
+              </>
+            )
+          )}
+
+          {panel === 'reflection' && <Writing text={content.reflections} />}
+          {panel === 'future' && <Writing text={content.future} />}
+          {panel === 'letter' && (
+            <>
+              <Writing text={content.letter} />
+              <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
+            </>
+          )}
+
+          {panel === 'radio' && (
+            <div className="grid gap-4">
+              <div className={`rounded-lg border border-gold/30 bg-[#0a0a0b] p-4 ${playing ? 'shadow-[0_0_24px_#e2a45b24]' : ''}`}>
+                <p className="font-mono text-sm tracking-[.15em] text-gold">
+                  {track ? track.title || 'Untitled recording' : 'NO RECORDING LOADED'}
+                </p>
+                <p className="mt-1 text-sm text-mist">
+                  {track
+                    ? `${track.kind}${track.artist ? ` · ${track.artist}` : ''}`
+                    : 'You can drive with the quiet road & rain ambience, or add your own songs/voice notes in the Owner studio.'}
+                </p>
+              </div>
+              <div className="flex justify-center gap-2">
+                <button
+                  className={glass}
+                  disabled={playlist.length < 2}
+                  aria-label="Previous track"
+                  onClick={() => setTrackIndex(Math.max(0, (playlist.indexOf(track) - 1 + playlist.length) % playlist.length))}
+                >
+                  <Icon name="prev" />
+                </button>
+                <button
+                  className={glass}
+                  disabled={!trackUrl}
+                  aria-label={playing ? 'Pause recording' : 'Play recording'}
+                  onClick={() => playAudio(player.current, trackUrl)}
+                >
+                  <Icon name={playing ? 'pause' : 'play'} />
+                </button>
+                <button
+                  className={glass}
+                  disabled={playlist.length < 2}
+                  aria-label="Next track"
+                  onClick={() => setTrackIndex((playlist.indexOf(track) + 1) % playlist.length)}
+                >
+                  <Icon name="next" />
+                </button>
+                <button
+                  className={glass}
+                  aria-label="Mute all audio"
+                  aria-pressed={muted}
+                  onClick={() => {
+                    const next = !muted
+                    setMuted(next)
+                    saveProgress({ ...loadProgress(), muted: next })
+                  }}
+                >
+                  <Icon name={muted ? 'muted' : 'sound'} />
+                </button>
+              </div>
+              {playlist.length > 1 && (
+                <label className="grid gap-1 text-sm">
+                  Playlist
+                  <select
+                    className="min-h-11 rounded border border-white/25 bg-[#101725] px-3"
+                    value={playlist.indexOf(track)}
+                    onChange={e => setTrackIndex(Number(e.target.value))}
+                  >
+                    {playlist.map((item, i) => (
+                      <option key={item.id} value={i}>
+                        {item.title || 'Untitled recording'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label className="flex min-h-11 items-center gap-4 text-sm">
+                Master volume
+                <input
+                  className="min-h-11 min-w-0 flex-1 accent-gold"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step=".01"
+                  value={volume}
+                  onChange={e => {
+                    const v = Number(e.target.value)
+                    setVolume(v)
+                    saveProgress({ ...loadProgress(), volume: v })
+                  }}
+                />
+                <span>{Math.round(volume * 100)}%</span>
+              </label>
+              {ambientTracks.length > 1 && (
+                <label className="grid gap-1 text-sm">
+                  Ambient track
+                  <select
+                    className="min-h-11 rounded border border-white/25 bg-[#101725] px-3"
+                    value={ambientTracks.indexOf(ambient)}
+                    onChange={e => setAmbientIndex(Number(e.target.value))}
+                  >
+                    {ambientTracks.map((item, index) => (
+                      <option key={item.id} value={index}>
+                        {item.title || 'Untitled ambience'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {ambient && (
+                <button
+                  className={glass}
+                  disabled={!ambientUrl}
+                  aria-pressed={ambience}
+                  onClick={() => playAudio(atmosphere.current, ambientUrl, true)}
+                >
+                  {ambience ? 'Stop ambient audio' : 'Play ambient audio'}
+                </button>
+              )}
+              {(audioError || (track && !trackUrl) || (ambient && !ambientUrl)) && (
+                <p role="status" className="text-sm text-gold">
+                  {audioError || 'An audio file is missing or still loading.'}
+                </p>
+              )}
+            </div>
+          )}
+        </Dialog>
       )}
-      <p className="small-note"><Music2 size={13} /> Nothing starts on its own. You’re always in control.</p>
-    </div>
+    </main>
   )
 }
 
-function LetterStop({ title, letter }: { title: string; letter: string }) {
+function MemoryPhoto({ id }: { id: string }) {
+  const url = useMedia(id)
+  const [broken, setBroken] = useState(false)
+  useEffect(() => {
+    setBroken(false)
+  }, [url])
+  return url && !broken ? (
+    <img
+      src={url}
+      loading="lazy"
+      alt="Owner’s photograph for this memory"
+      onError={() => setBroken(true)}
+      className="mb-5 max-h-72 w-full rounded-md border border-white/15 bg-[#080c14] object-contain"
+    />
+  ) : id ? (
+    <p className="mb-4 text-sm text-mist">The photograph isn’t available on this device.</p>
+  ) : null
+}
+
+function Writing({ text = '' }: { text?: string }) {
   return (
-    <div className="letter-copy">
-      <span className="letter-date">A NOTE, WITHOUT AN EXPECTATION</span>
-      <h3>{title}</h3>
-      <div className="letter-body">
-        {letter.split('\n').filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-      </div>
-      <p className="letter-signature">— with care, and room to choose</p>
-      <p className="small-note"><LockKeyhole size={13} /> This is a draft space. It is not sent to anyone.</p>
-    </div>
+    <p className="whitespace-pre-wrap font-display text-[clamp(1.35rem,3vw,1.85rem)] leading-[1.36] text-ivory">
+      {text}
+    </p>
   )
 }
 
-function DestinationStop({
-  prompt,
-  selectedReply,
-  setSelectedReply,
-  acknowledgement,
-  setAcknowledgement,
+function Dialog({
+  title,
+  label,
+  children,
+  onClose,
+  fallback,
+  wide,
 }: {
-  prompt: string
-  selectedReply: string
-  setSelectedReply: (reply: string) => void
-  acknowledgement: string
-  setAcknowledgement: (ack: string) => void
+  title: string
+  label: string
+  children: ReactNode
+  onClose: () => void
+  fallback: HTMLElement | null
+  wide?: boolean
 }) {
-  const choices = [
-    { key: 'later', label: 'I need time', description: 'No rush. Take all the space you need.' },
-    { key: 'talk', label: 'I’m open to talking', description: 'Only when and if it feels right.' },
-    { key: 'not-now', label: 'Not right now', description: 'That choice will be respected.' },
-  ]
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const dialog = ref.current
+    const origin = document.activeElement
+    dialog?.showModal()
+    return () => {
+      dialog?.close()
+      if (origin instanceof HTMLElement && origin.isConnected) origin.focus()
+      else fallback?.focus()
+    }
+  }, [fallback])
+  useEffect(() => {
+    titleRef.current?.focus()
+    ref.current?.scrollTo(0, 0)
+  }, [title])
   return (
-    <div className="destination">
-      <div className="destination-moon" aria-hidden="true"><span /></div>
-      <p className="eyebrow">THE ROAD ENDS HERE. THE CHOICE IS YOURS.</p>
-      <h2>Wherever you go<br /><em>from here.</em></h2>
-      <p className="destination-copy">{prompt}</p>
-      <div className="reply-choices" role="group" aria-label="Optional private reflection">
-        {choices.map((choice) => (
-          <button
-            key={choice.key}
-            className={`reply-choice ${selectedReply === choice.key ? 'is-chosen' : ''}`}
-            onClick={() => {
-              setSelectedReply(choice.key)
-              setAcknowledgement('')
-            }}
-          >
-            <span className="choice-radio">{selectedReply === choice.key && <i />}</span>
-            <span><strong>{choice.label}</strong><small>{choice.description}</small></span>
-          </button>
-        ))}
-      </div>
-      {selectedReply && !acknowledgement && (
-        <button
-          className="acknowledge-button"
-          onClick={() =>
-            setAcknowledgement('Noted here, on this device only. Nothing has been sent.')
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-title"
+      onCancel={e => {
+        e.preventDefault()
+        onClose()
+      }}
+      onClick={e => {
+        if (e.target === ref.current) {
+          const bounds = ref.current.getBoundingClientRect()
+          if (
+            e.clientX < bounds.left ||
+            e.clientX > bounds.right ||
+            e.clientY < bounds.top ||
+            e.clientY > bounds.bottom
+          ) {
+            onClose()
           }
-        >
-          Keep this choice here <ArrowRight size={14} />
+        }
+      }}
+      className={`fixed inset-0 z-50 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${
+        wide ? 'max-w-3xl' : 'max-w-xl'
+      } overflow-auto overscroll-contain rounded-2xl border border-[#cec2aa]/25 bg-[#0c1424] p-5 text-ivory shadow-2xl backdrop:bg-[#03050c]/60 sm:p-8 motion-safe:animate-[arrive_.3s_both]`}
+    >
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="mb-2 text-sm font-bold tracking-[.2em] text-gold">{label}</p>
+          <h2
+            ref={titleRef}
+            tabIndex={-1}
+            id="dialog-title"
+            className="font-display text-4xl leading-[.95] wrap-break-word outline-none sm:text-5xl"
+          >
+            {title}
+          </h2>
+        </div>
+        <button className={`${glass} shrink-0 px-0`} aria-label="Close" onClick={onClose}>
+          <Icon name="close" />
         </button>
-      )}
-      {acknowledgement && <p className="local-ack"><Check size={15} />{acknowledgement}</p>}
-      <p className="no-pressure-note">A choice here stays here. It does not send a message or notify anyone.</p>
-      <div className="destination-horizon"><span /><i /></div>
-    </div>
+      </div>
+      {children}
+    </dialog>
   )
 }
-
-export default App

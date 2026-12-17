@@ -1,276 +1,154 @@
-import type { Draft, JourneyData, MediaRecord } from './types'
+import { useEffect, useState } from 'react'
+import { defaults, type Content } from './defaults'
 
-const DATA_KEY = 'same-stars-journey-v1'
-const DRAFTS_KEY = 'same-stars-drafts-v1'
-const DB_NAME = 'same-stars-private-media'
-const STORE_NAME = 'media'
-
-export function readJourney(fallback: JourneyData): JourneyData {
-  try {
-    const saved = localStorage.getItem(DATA_KEY)
-    if (!saved) return fallback
-    const parsed: unknown = JSON.parse(saved)
-    return isJourneyData(parsed) ? parsed : fallback
-  } catch {
-    return fallback
+const KEY = 'skies.night-drive.v1'
+const MAX_MEDIA = 32 * 1024 * 1024
+const mime = /^(image\/(png|jpeg|webp|gif|avif)|audio\/(mpeg|mp3|mp4|x-m4a|wav|x-wav|ogg|webm|aac|flac|x-flac))$/i
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid content format.')
+  return value as Record<string, unknown>
+}
+function text(value: unknown, fallback = '', max = 24000): string {
+  if (value === undefined) return fallback
+  if (typeof value !== 'string' || value.length > max) throw new Error('A text field is invalid or too long.')
+  return value
+}
+function mediaKey(value: unknown) {
+  const key = text(value, '', 100)
+  if (key && !/^[\w-]+$/.test(key)) throw new Error('Invalid media identifier.')
+  return key
+}
+function list<T extends { id: string }>(value: unknown, fallback: T[], make: (entry: Record<string, unknown>) => T) {
+  if (value === undefined) return fallback
+  if (!Array.isArray(value) || value.length > 100) throw new Error('Invalid collection.')
+  const result = value.map(item => make(record(item)))
+  if (result.some(x => !x.id) || new Set(result.map(x => x.id)).size !== result.length) throw new Error('Entries need unique identifiers.')
+  return result
+}
+export function validate(value: unknown): Content {
+  const o = record(value)
+  if (!Object.keys(o).some(key => Object.hasOwn(defaults, key))) throw new Error('No recognized drive content was found.')
+  if (o.rain !== undefined && typeof o.rain !== 'boolean') throw new Error('Invalid rain setting.')
+  return {
+    opening: text(o.opening, defaults.opening, 500), city: text(o.city, defaults.city, 500),
+    reflections: text(o.reflections, defaults.reflections), future: text(o.future, defaults.future),
+    letter: text(o.letter, defaults.letter), signature: text(o.signature, defaults.signature, 500),
+    rain: o.rain === true, background: mediaKey(o.background), overlook: mediaKey(o.overlook),
+    memories: list(o.memories, defaults.memories, m => ({ id: mediaKey(m.id), title: text(m.title, '', 160), date: text(m.date, '', 160), message: text(m.message), detail: text(m.detail), media: mediaKey(m.media) })),
+    stars: list(o.stars, defaults.stars, s => ({ id: mediaKey(s.id), title: text(s.title, '', 160), message: text(s.message) })),
+    tracks: list(o.tracks, defaults.tracks, t => {
+      const kind = t.kind ?? 'Song'
+      if (kind !== 'Song' && kind !== 'Voice note' && kind !== 'Recording' && kind !== 'Ambient') throw new Error('Invalid audio category.')
+      return { id: mediaKey(t.id), title: text(t.title, '', 160), artist: text(t.artist, '', 160), kind, media: mediaKey(t.media) }
+    }),
   }
 }
-
-export function writeJourney(data: JourneyData): boolean {
-  try {
-    localStorage.setItem(DATA_KEY, JSON.stringify(data))
-    return true
-  } catch {
-    return false
-  }
+export function load(): Content {
+  try { const raw = localStorage.getItem(KEY); return raw ? validate(JSON.parse(raw)) : defaults }
+  catch { return defaults }
 }
+export function save(content: Content) { localStorage.setItem(KEY, JSON.stringify(validate(content))) }
 
-export function readDrafts(): Draft[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? '[]')
-    return Array.isArray(parsed) ? parsed.filter(isDraft) : []
-  } catch {
-    return []
-  }
-}
-
-export function writeDrafts(drafts: Draft[]): boolean {
-  try {
-    localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts))
-    return true
-  } catch {
-    return false
-  }
-}
-
-export function isJourneyData(value: unknown): value is JourneyData {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Partial<JourneyData>
-  return (
-    typeof candidate.title === 'string' &&
-    typeof candidate.subtitle === 'string' &&
-    typeof candidate.playlistTitle === 'string' &&
-    typeof candidate.playlistIntro === 'string' &&
-    typeof candidate.letterTitle === 'string' &&
-    typeof candidate.letter === 'string' &&
-    typeof candidate.destinationPrompt === 'string' &&
-    Array.isArray(candidate.timeline) &&
-    candidate.timeline.every(
-      (item) =>
-        isObject(item) &&
-        isString(item.id) &&
-        isString(item.title) &&
-        isString(item.body) &&
-        isString(item.date),
-    ) &&
-    Array.isArray(candidate.constellations) &&
-    candidate.constellations.every(
-      (item) =>
-        isObject(item) &&
-        isString(item.id) &&
-        isString(item.name) &&
-        isString(item.note) &&
-        Array.isArray(item.stars) &&
-        item.stars.every(
-          (star) =>
-            isObject(star) &&
-            isString(star.id) &&
-            isString(star.label) &&
-            typeof star.x === 'number' &&
-            Number.isFinite(star.x) &&
-            typeof star.y === 'number' &&
-            Number.isFinite(star.y),
-        ),
-    ) &&
-    Array.isArray(candidate.gallery) &&
-    candidate.gallery.every(
-      (item) =>
-        isObject(item) &&
-        isString(item.id) &&
-        isString(item.title) &&
-        isString(item.caption) &&
-        (item.date === undefined || isString(item.date)) &&
-        (item.mediaId === undefined || isString(item.mediaId)) &&
-        (item.mediaType === undefined || isString(item.mediaType)) &&
-        (item.fileName === undefined || isString(item.fileName)),
-    ) &&
-    Array.isArray(candidate.reflections) &&
-    candidate.reflections.every(isReflection) &&
-    Array.isArray(candidate.possibilities) &&
-    candidate.possibilities.every(isReflection) &&
-    Array.isArray(candidate.playlist) &&
-    candidate.playlist.every(
-      (item) =>
-        isObject(item) &&
-        isString(item.id) &&
-        isString(item.title) &&
-        isString(item.artist) &&
-        (item.url === undefined || (isString(item.url) && isSafeHttpUrl(item.url))) &&
-        (item.mediaId === undefined || isString(item.mediaId)) &&
-        (item.fileName === undefined || isString(item.fileName)) &&
-        (item.type === 'audio' || item.type === 'link'),
-    ) &&
-    (candidate.voiceNotes === undefined ||
-      (Array.isArray(candidate.voiceNotes) &&
-        candidate.voiceNotes.every(
-          (item) =>
-            isObject(item) &&
-            isString(item.id) &&
-            isString(item.title) &&
-            isString(item.mediaId) &&
-            (item.mediaType === undefined || isString(item.mediaType)) &&
-            (item.fileName === undefined || isString(item.fileName)),
-        ))) &&
-    (candidate.scenery === undefined ||
-      candidate.scenery === 'mountain' ||
-      candidate.scenery === 'coastal' ||
-      candidate.scenery === 'open-highway') &&
-    (candidate.duration === undefined ||
-      (typeof candidate.duration === 'number' &&
-        Number.isFinite(candidate.duration) &&
-        candidate.duration >= 6 &&
-        candidate.duration <= 12))
-  )
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object')
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === 'string'
-}
-
-function isSafeHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:'
-  } catch {
-    return false
-  }
-}
-
-function isReflection(value: unknown): boolean {
-  return (
-    isObject(value) &&
-    isString(value.id) &&
-    isString(value.title) &&
-    isString(value.body)
-  )
-}
-
-function isDraft(value: unknown): value is Draft {
-  if (!value || typeof value !== 'object') return false
-  const draft = value as Partial<Draft>
-  return (
-    typeof draft.id === 'string' &&
-    typeof draft.savedAt === 'string' &&
-    isJourneyData(draft.data)
-  )
-}
-
-function openDatabase(): Promise<IDBDatabase> {
+async function db(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1)
-    request.onupgradeneeded = () => {
-      const database = request.result
-      if (!database.objectStoreNames.contains(STORE_NAME)) {
-        database.createObjectStore(STORE_NAME, { keyPath: 'id' })
-      }
-    }
+    const request = indexedDB.open('skies.night-drive.media', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('files')
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+    request.onerror = () => reject(new Error('Media storage is unavailable.'))
   })
 }
-
-export async function saveMedia(record: MediaRecord): Promise<void> {
-  const database = await openDatabase()
+async function getMedia(id: string): Promise<Blob | undefined> {
+  const store = await db()
+  return new Promise((resolve, reject) => {
+    const tx = store.transaction('files', 'readonly')
+    const request = tx.objectStore('files').get(id)
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(new Error('Could not read media.'))
+    tx.oncomplete = tx.onabort = () => store.close()
+  })
+}
+async function putMedia(entries: [string, Blob][]) {
+  if (!entries.length) return
+  const store = await db()
   await new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, 'readwrite')
-    transaction.objectStore(STORE_NAME).put(record)
-    transaction.oncomplete = () => resolve()
-    transaction.onerror = () => reject(transaction.error)
+    const tx = store.transaction('files', 'readwrite')
+    for (const [key, file] of entries) tx.objectStore('files').put(file, key)
+    tx.oncomplete = () => { store.close(); resolve() }
+    tx.onabort = () => { store.close(); reject(new Error('Could not save media. Check available device space.')) }
   })
-  database.close()
 }
-
-export async function getMedia(id: string): Promise<MediaRecord | undefined> {
-  const database = await openDatabase()
-  const result = await new Promise<MediaRecord | undefined>((resolve, reject) => {
-    const request = database.transaction(STORE_NAME).objectStore(STORE_NAME).get(id)
-    request.onsuccess = () => resolve(request.result as MediaRecord | undefined)
-    request.onerror = () => reject(request.error)
-  })
-  database.close()
-  return result
+export async function upload(file: File, kind: 'image' | 'audio') {
+  if (!file.size || file.size > MAX_MEDIA || !mime.test(file.type) || !file.type.startsWith(`${kind}/`)) throw new Error(`Choose a supported ${kind} file under 32 MB.`)
+  const id = crypto.randomUUID()
+  await putMedia([[id, file]])
+  return id
 }
-
-export async function removeMedia(id: string): Promise<void> {
-  const database = await openDatabase()
-  await new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, 'readwrite')
-    transaction.objectStore(STORE_NAME).delete(id)
-    transaction.oncomplete = () => resolve()
-    transaction.onerror = () => reject(transaction.error)
-  })
-  database.close()
+export function useMedia(id: string) {
+  const [loaded, setLoaded] = useState<{ id: string; url: string } | null>(null)
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    let url = ''
+    getMedia(id).then(file => {
+      if (!file || cancelled) return
+      url = URL.createObjectURL(file)
+      setLoaded({ id, url })
+    }).catch(() => {})
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url) }
+  }, [id])
+  return loaded?.id === id ? loaded.url : ''
 }
-
-export async function replaceMedia(records: MediaRecord[]): Promise<void> {
-  const database = await openDatabase()
-  await new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, 'readwrite')
-    const store = transaction.objectStore(STORE_NAME)
-    store.clear()
-    records.forEach((record) => store.put(record))
-    transaction.oncomplete = () => resolve()
-    transaction.onerror = () => reject(transaction.error)
-  })
-  database.close()
+function references(content: Content) {
+  return new Map([...([content.background, content.overlook, ...content.memories.map(x => x.media)].filter(Boolean).map(id => [id, 'image'] as const)), ...content.tracks.filter(x => x.media).map(x => [x.media, 'audio'] as const)])
 }
-
-export async function getAllMedia(): Promise<MediaRecord[]> {
-  const database = await openDatabase()
-  const result = await new Promise<MediaRecord[]>((resolve, reject) => {
-    const request = database.transaction(STORE_NAME).objectStore(STORE_NAME).getAll()
-    request.onsuccess = () => resolve(request.result as MediaRecord[])
-    request.onerror = () => reject(request.error)
-  })
-  database.close()
-  return result
-}
-
-export function blobToDataUrl(blob: Blob): Promise<string> {
+function dataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(reader.error)
+    reader.onerror = () => reject(new Error('Could not read the attached file.'))
     reader.readAsDataURL(blob)
   })
 }
-
-export async function dataUrlToMedia(
-  value: { id: string; name: string; type: string; dataUrl: string },
-): Promise<MediaRecord> {
-  if (
-    !isString(value.id) ||
-    !value.id.trim() ||
-    !isString(value.name) ||
-    !isString(value.type) ||
-    !isString(value.dataUrl)
-  ) {
-    throw new Error('Invalid media backup record.')
+export async function exportBackup(content: Content) {
+  const media: Record<string, string> = Object.create(null)
+  let total = 0
+  for (const [id] of references(content)) {
+    const file = await getMedia(id)
+    if (!file) throw new Error('An attached file is missing. Reattach it or remove its reference before exporting.')
+    total += file.size
+    if (total > 60 * 1024 * 1024) throw new Error('The backup exceeds the 60 MB combined media limit.')
+    media[id] = await dataUrl(file)
   }
-  const match = value.dataUrl.match(/^data:(image|video|audio)\/([a-z0-9.+-]+)(?:;[^,]*)?,/i)
-  const expectedType = match ? `${match[1].toLowerCase()}/${match[2].toLowerCase()}` : ''
-  if (!match || value.type.toLowerCase() !== expectedType) {
-    throw new Error('Unsupported media backup format.')
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, content, media }, null, 2)], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url; link.download = 'skies-backup.json'; link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+export async function importBackup(file: File) {
+  if (file.size > 85 * 1024 * 1024) throw new Error('This backup is too large.')
+  const raw = record(JSON.parse(await file.text()))
+  if (raw.version !== 1 && raw.version !== undefined) throw new Error('This backup version is not supported.')
+  const content = validate(raw.content ?? raw)
+  const files = raw.media === undefined ? null : record(raw.media)
+  const entries: [string, Blob][] = []
+  const remap = new Map<string, string>()
+  for (const [id, kind] of references(content)) {
+    if (!files) {
+      const existing = await getMedia(id)
+      if (!existing?.type.startsWith(`${kind}/`)) throw new Error('A required media file is missing.')
+      continue
+    }
+    const data = text(files[id], '', MAX_MEDIA * 1.4)
+    const match = /^data:([^;]+);base64,([a-z\d+/=]+)$/i.exec(data)
+    if (!match || !mime.test(match[1]) || !match[1].startsWith(`${kind}/`)) throw new Error('Invalid or missing media in backup.')
+    const bytes = Uint8Array.from(atob(match[2]), c => c.charCodeAt(0))
+    if (bytes.length > MAX_MEDIA) throw new Error('An attachment in the backup is too large.')
+    const fresh = crypto.randomUUID()
+    remap.set(id, fresh)
+    entries.push([fresh, new Blob([bytes], { type: match[1] })])
   }
-  const response = await fetch(value.dataUrl)
-  if (!response.ok) throw new Error('Could not read media backup record.')
-  const blob = await response.blob()
-  if (!blob.type.toLowerCase().startsWith(`${match[1].toLowerCase()}/`)) {
-    throw new Error('Media type does not match its backup data.')
-  }
-  return { id: value.id, name: value.name, type: blob.type || value.type, blob }
+  const mapped = (id: string) => remap.get(id) ?? id
+  const result = { ...content, background: mapped(content.background), overlook: mapped(content.overlook), memories: content.memories.map(m => ({ ...m, media: mapped(m.media) })), tracks: content.tracks.map(t => ({ ...t, media: mapped(t.media) })) }
+  await putMedia(entries)
+  return result
 }
