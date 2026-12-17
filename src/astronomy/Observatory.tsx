@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { TelescopeScene } from './TelescopeScene'
 import type { Content } from '../defaults'
 import { getMemoryNodes, SKY_TARGETS } from './catalog'
 
@@ -117,16 +118,7 @@ export function Observatory({ content, onChange, initialView = 'sky' }: Props) {
 
       {view === 'telescope' && (
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-          <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden rounded-2xl border border-[#a9b9d7]/20 bg-[radial-gradient(circle_at_50%_48%,#263b66_0%,#0b1730_48%,#050914_100%)]">
-            <div className="absolute inset-5 rounded-full border border-[#d6c49f]/20" />
-            <div className="absolute inset-10 rounded-full border border-[#d6c49f]/10" />
-            <div className="absolute left-1/2 top-0 h-full w-px bg-white/10" />
-            <div className="absolute left-0 top-1/2 h-px w-full bg-white/10" />
-            <div className="relative grid size-32 place-items-center rounded-full border border-[#e1d0ac]/25 bg-[#b4c8e8]/[.06] shadow-[0_0_70px_#a5bfe84d]">
-              <span className="text-center font-display text-3xl text-[#e8d9bd]">{target.id === 'saturn' ? '♄' : target.id === 'moon' ? '◐' : target.id === 'milky-way' || target.id === 'andromeda' ? '✧' : '✳'}</span>
-            </div>
-            <span className="absolute bottom-4 left-4 right-4 text-center text-[10px] tracking-[.2em] text-[#b6c3d9]">OBSERVATION VIEW · ARTISTIC REPRESENTATION</span>
-          </div>
+          <TelescopeScene targetId={target.id} />
           <div className="grid content-start gap-3">
             <div>
               <p className="text-[10px] tracking-[.22em] text-[#d9bc8e]">{target.kind.toUpperCase()}</p>
