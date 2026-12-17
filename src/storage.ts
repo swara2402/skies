@@ -31,7 +31,7 @@ export function validate(value: unknown): Content {
   if (o.rain !== undefined && typeof o.rain !== 'boolean') throw new Error('Invalid rain setting.')
   return {
     opening: text(o.opening, defaults.opening, 500), city: text(o.city, defaults.city, 500),
-    reflections: text(o.reflections, defaults.reflections), future: text(o.future, defaults.future),
+    reflections: text(o.reflections, defaults.reflections), accountability: text(o.accountability, defaults.accountability), future: text(o.future, defaults.future),
     letter: text(o.letter, defaults.letter), signature: text(o.signature, defaults.signature, 500),
     rain: o.rain === true, background: mediaKey(o.background), overlook: mediaKey(o.overlook),
     memories: list(o.memories, defaults.memories, m => ({ id: mediaKey(m.id), title: text(m.title, '', 160), date: text(m.date, '', 160), message: text(m.message), detail: text(m.detail), media: mediaKey(m.media) })),
