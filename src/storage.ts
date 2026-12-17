@@ -29,7 +29,19 @@ export function validate(value: unknown): Content {
   const o = record(value)
   if (!Object.keys(o).some(key => Object.hasOwn(defaults, key))) throw new Error('No recognized drive content was found.')
   if (o.rain !== undefined && typeof o.rain !== 'boolean') throw new Error('Invalid rain setting.')
+  const rawLinks = o.constellationLinks === undefined ? defaults.constellationLinks : o.constellationLinks
+  if (!Array.isArray(rawLinks) || rawLinks.length > 500) throw new Error('Invalid constellation connections.')
+  const constellationLinks = rawLinks.map(item => {
+    const link = record(item)
+    return { from: text(link.from, '', 120), to: text(link.to, '', 120) }
+  })
+  if (constellationLinks.some(link => !link.from || !link.to || link.from === link.to)) throw new Error('Invalid constellation connection.')
+  const discoveredObjects = o.discoveredObjects === undefined ? defaults.discoveredObjects : o.discoveredObjects
+  if (!Array.isArray(discoveredObjects) || discoveredObjects.length > 100 || discoveredObjects.some(item => typeof item !== 'string' || item.length > 80)) throw new Error('Invalid astronomy discoveries.')
   return {
+    constellationName: text(o.constellationName, defaults.constellationName, 80),
+    constellationLinks,
+    discoveredObjects: [...new Set(discoveredObjects as string[])],
     opening: text(o.opening, defaults.opening, 500), city: text(o.city, defaults.city, 500),
     reflections: text(o.reflections, defaults.reflections), accountability: text(o.accountability, defaults.accountability), future: text(o.future, defaults.future),
     letter: text(o.letter, defaults.letter), signature: text(o.signature, defaults.signature, 500),
