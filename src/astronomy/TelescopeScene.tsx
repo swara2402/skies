@@ -163,6 +163,7 @@ function buildTarget(targetId: string) {
 
 export function TelescopeScene({ targetId }: Props) {
   const hostRef=useRef<HTMLDivElement>(null)
+  const cameraRef=useRef<THREE.PerspectiveCamera|null>(null)
   useEffect(()=>{
     const host=hostRef.current
     if(!host) return
@@ -183,6 +184,7 @@ export function TelescopeScene({ targetId }: Props) {
     const scene=new THREE.Scene()
     const camera=new THREE.PerspectiveCamera(42,1,0.1,100)
     camera.position.set(0,0,10)
+    cameraRef.current=camera
     scene.add(new THREE.AmbientLight('#b7c9e8',0.85))
     addBackgroundStars(scene)
     const target=buildTarget(targetId)
@@ -203,11 +205,12 @@ export function TelescopeScene({ targetId }: Props) {
 
     let raf=0
     let previous=0
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const animate=(time:number)=>{
       raf=requestAnimationFrame(animate)
       const delta=Math.min((time-previous)/1000,0.05)
       previous=time
-      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(!reduceMotion){
         target.rotation.y+=delta*0.11
         target.rotation.x+=delta*0.025
       }
@@ -250,15 +253,22 @@ export function TelescopeScene({ targetId }: Props) {
           })
         }
       })
+      cameraRef.current=null
       renderer.dispose()
       renderer.domElement.remove()
     }
   },[targetId])
 
+  const zoom=(amount:number)=>{ if(cameraRef.current) cameraRef.current.position.z=THREE.MathUtils.clamp(cameraRef.current.position.z+amount,5,17) }
+
   return (
     <div className="relative min-h-[250px] overflow-hidden rounded-2xl border border-[#a9b9d7]/20 bg-[radial-gradient(circle_at_50%_48%,#263b66_0%,#0b1730_48%,#050914_100%)]">
-      <div ref={hostRef} role="img" aria-label={`Interactive illustrative 3D view of ${targetId}. Drag to rotate and scroll or pinch to zoom.`} className="absolute inset-0 touch-pan-y [&_canvas]:h-full [&_canvas]:w-full" />
+      <div ref={hostRef} role="img" aria-label={`Interactive illustrative 3D view of ${targetId}. Drag to rotate and use the zoom controls or scroll to zoom.`} className="absolute inset-0 touch-pan-y [&_canvas]:h-full [&_canvas]:w-full" />
       <div className="pointer-events-none absolute inset-4 rounded-full border border-[#d6c49f]/10" />
+      <div className="absolute right-3 top-3 z-10 flex gap-1.5">
+        <button type="button" aria-label="Zoom in" onClick={()=>zoom(-1.5)} className="grid size-9 place-items-center rounded-full border border-white/20 bg-[#050914]/75 text-lg text-[#f0dfc1] hover:border-[#d9bc8e]/70">+</button>
+        <button type="button" aria-label="Zoom out" onClick={()=>zoom(1.5)} className="grid size-9 place-items-center rounded-full border border-white/20 bg-[#050914]/75 text-lg text-[#f0dfc1] hover:border-[#d9bc8e]/70">−</button>
+      </div>
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
         <span className="rounded-full border border-white/15 bg-[#050914]/65 px-2.5 py-1 text-[9px] tracking-[.16em] text-[#c7d3e8]">DRAG TO ROTATE · SCROLL TO ZOOM</span>
         <span className="text-[9px] tracking-[.16em] text-[#b6c3d9]">ILLUSTRATIVE 3D MODEL</span>
