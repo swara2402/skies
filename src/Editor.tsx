@@ -60,7 +60,8 @@ export function Editor({ content, onSave }: { content: Content; onSave: (content
         <button className={action} disabled={draft.memories.length >= 100} onClick={() => setDraft(d => ({ ...d, memories: [...d.memories, { id: crypto.randomUUID(), title: '', date: '', message: '', detail: '', media: '' }] }))}>Add a memory</button>
       </>}
       {view === 'stars' && <>
-        <p className="text-sm text-mist">The first eight constellations appear in the sky. All are available from the constellation list.</p>
+        <p className="text-sm text-mist">Create the personal memory sky. These are symbolic stars, not real astronomical coordinates. The observatory lets you connect them into your own pattern.</p>
+        <Field label="Personal constellation name" value={draft.constellationName} limit={80} change={value => setDraft(d => ({ ...d, constellationName: value }))} />
         {draft.stars.map((item, index) => <fieldset key={item.id} className="grid min-w-0 gap-3 rounded-lg border border-white/20 p-3">
           <legend className="px-2 text-sm text-gold">Constellation {index + 1}</legend>
           <Field label="Name" value={item.title} change={value => editStar(item.id, 'title', value)} />
