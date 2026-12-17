@@ -503,7 +503,7 @@ export default function App() {
           }
           onClose={closePanel}
           fallback={main.current}
-          wide={panel === 'editor'}
+          wide={panel === 'editor' || panel === 'letter' || panel === 'star'}
         >
           {panel === 'pause' && (
             <div className="grid gap-3">
@@ -667,10 +667,16 @@ export default function App() {
           {panel === 'accountability' && <Writing text={content.accountability} />}
           {panel === 'future' && <Writing text={content.future} />}
           {panel === 'letter' && (
-            <>
-              <Writing text={content.letter} />
-              <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
-            </>
+            <div className="grid gap-8">
+              <div>
+                <Writing text={content.letter} />
+                <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
+              </div>
+              <div className="border-t border-[#d9bc8e]/20 pt-6">
+                <p className="mb-3 text-[10px] font-bold tracking-[.25em] text-[#d9bc8e]">THE SKY WE MADE</p>
+                <Observatory content={content} onChange={next => { setContent(next); save(next) }} />
+              </div>
+            </div>
           )}
 
           {panel === 'radio' && (
