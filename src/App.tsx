@@ -39,7 +39,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#b6becf]/25 bg-[#080d17]/85 px-4 text-sm text-ivory transition-colors hover:border-gold/65 hover:bg-[#141925]'
 const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
 
-type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'reflection' | 'future' | 'letter' | 'star' | 'side_memory'
+type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory'
 const starPoints = [[15, 26], [72, 22], [88, 34], [24, 48], [82, 49], [12, 59], [65, 37], [37, 26]]
 
 const panelLabels: Partial<Record<Panel, string>> = {
@@ -49,6 +49,8 @@ const panelLabels: Partial<Record<Panel, string>> = {
   letter: 'A LETTER FOR YOU',
   star: 'LITTLE THINGS ABOUT YOU',
   side_memory: 'THE HARBOR DETOUR',
+  city: 'THE CITY · SHARED MOMENTS',
+  accountability: 'THE FOREST · WHAT I UNDERSTAND NOW',
 }
 
 const initialHUD: DrivingHUDState = {
@@ -164,6 +166,10 @@ export default function App() {
     setExploringMilestone(m)
     if (m.contentType === 'memories') {
       setPanel('memories')
+    } else if (m.contentType === 'city') {
+      setPanel('city')
+    } else if (m.contentType === 'accountability') {
+      setPanel('accountability')
     } else if (m.contentType === 'constellations') {
       setStar(null)
       setPanel('star')
@@ -486,6 +492,8 @@ export default function App() {
               editor: 'Private studio',
               radio: 'Midnight radio',
               memories: exploringMilestone?.title || 'Things I Remember',
+              city: exploringMilestone?.title || 'Do You Remember?',
+              accountability: exploringMilestone?.title || 'What I Understand Now',
               memory: memory?.title || 'A roadside memory',
               side_memory: memory?.title || 'The Harbor Detour',
               reflection: exploringMilestone?.title || 'What I Understand Now',
@@ -581,12 +589,11 @@ export default function App() {
                           {state}
                         </span>
                         {unlocked && (
-                          <button
-                            className="cursor-pointer rounded-full border border-gold/45 px-3 py-1 text-xs text-gold hover:bg-gold/15"
-                            onClick={() => openMilestone(def)}
-                          >
-                            Revisit
-                          </button>
+                          <span className="max-w-28 text-right text-[11px] leading-relaxed text-mist">
+                            {state === 'RESUMABLE' || state === 'COMPLETED'
+                              ? 'Drive back to the bay to revisit'
+                              : 'Find the bay along the road'}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -603,6 +610,18 @@ export default function App() {
           )}
 
           {panel === 'editor' && <Editor content={content} onSave={setContent} />}
+
+          {panel === 'city' && (
+            <div className="grid gap-4">
+              <Writing text={content.city} />
+              <p className="text-xs font-bold tracking-[.18em] text-gold">LITTLE MOMENTS, KEPT CLOSE</p>
+              {content.memories.length ? content.memories.map(item => (
+                <button key={item.id} className={`${glass} justify-start`} onClick={() => { setMemory(item); setPanel('memory') }}>
+                  {item.title || 'Untitled memory'}{item.date && <span className="text-mist"> · {item.date}</span>}
+                </button>
+              )) : <p className="text-sm text-mist">Add your photographs and memories in the private studio.</p>}
+            </div>
+          )}
 
           {panel === 'memories' && (
             <div className="grid gap-2">
@@ -706,6 +725,7 @@ export default function App() {
           )}
 
           {panel === 'reflection' && <Writing text={content.reflections} />}
+          {panel === 'accountability' && <Writing text={content.accountability} />}
           {panel === 'future' && <Writing text={content.future} />}
           {panel === 'letter' && (
             <>
