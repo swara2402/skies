@@ -679,7 +679,7 @@ export default function App() {
               </div>
               <div className="border-t border-[#d9bc8e]/20 pt-6">
                 <p className="mb-3 text-[10px] font-bold tracking-[.25em] text-[#d9bc8e]">THE SKY WE MADE</p>
-                <Observatory content={content} onChange={next => { setContent(next); save(next) }} />
+                <Observatory content={content} initialView="constellation" onChange={next => { setContent(next); save(next) }} />
               </div>
             </div>
           )}
