@@ -100,11 +100,12 @@ export class VehicleController {
         this.speed = Math.min(this.maxForwardSpeed, this.speed + this.accelRate * dt)
       }
     } else if (input.brake) {
-      if (this.speed > 0.35) {
+      // The brake pedal must bring the car to a complete stop, never silently
+      // turn into reverse. Reverse is a separate, deliberate input (R / REV).
+      if (this.speed > 0) {
         this.speed = Math.max(0, this.speed - this.brakeRate * dt)
-      } else {
-        // Reverse when stationary or already reversing
-        this.speed = Math.max(-this.maxReverseSpeed, this.speed - this.accelRate * 0.68 * dt)
+      } else if (this.speed < 0) {
+        this.speed = Math.min(0, this.speed + this.brakeRate * dt)
       }
     } else if (input.reverseToggle && Math.abs(this.speed) < 0.6) {
       this.speed = Math.max(-this.maxReverseSpeed, this.speed - this.accelRate * 0.55 * dt)
