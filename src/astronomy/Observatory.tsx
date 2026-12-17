@@ -5,6 +5,7 @@ import { getMemoryNodes, SKY_TARGETS } from './catalog'
 type Props = {
   content: Content
   onChange: (next: Content) => void
+  initialView?: 'sky' | 'telescope' | 'constellation'
 }
 
 const positions = [
@@ -16,8 +17,8 @@ const panelButton = 'min-h-10 rounded-full border px-4 text-xs tracking-[.12em] 
 const quietButton = `${panelButton} border-white/20 text-[#c4ccdc] hover:border-[#d9bc8e]/60 hover:text-white`
 const activeButton = `${panelButton} border-[#d9bc8e]/80 bg-[#d9bc8e]/15 text-[#f2d7ac]`
 
-export function Observatory({ content, onChange }: Props) {
-  const [view, setView] = useState<'sky' | 'telescope' | 'constellation'>('sky')
+export function Observatory({ content, onChange, initialView = 'sky' }: Props) {
+  const [view, setView] = useState<'sky' | 'telescope' | 'constellation'>(initialView)
   const [targetId, setTargetId] = useState(SKY_TARGETS[0].id)
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [showDetail, setShowDetail] = useState(false)
@@ -51,9 +52,12 @@ export function Observatory({ content, onChange }: Props) {
     setSelectedNode(null)
   }
 
-  function nodePosition(id: string) {
+  function nodePosition(id: string): number[] {
     const index = Math.max(0, nodes.findIndex(node => node.id === id))
-    return positions[index % positions.length]
+    if (index < positions.length) return positions[index]
+    const angle = index * 2.399963
+    const radius = 12 + 31 * Math.sqrt(index / Math.max(nodes.length, 1))
+    return [Math.max(6, Math.min(94, 50 + Math.cos(angle) * radius)), Math.max(7, Math.min(93, 50 + Math.sin(angle) * radius))]
   }
 
   return (
@@ -78,12 +82,11 @@ export function Observatory({ content, onChange }: Props) {
             <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(#dce7ff 0.7px, transparent 0.8px)', backgroundSize: '31px 31px' }} />
             <div className="absolute left-4 top-4 text-[10px] tracking-[.2em] text-[#aebbd2]">NORTHERN SKY · CURATED VIEW</div>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-              {nodes.map((node, index) => links.filter(link => link.from === node.id || link.to === node.id).map(link => {
-                const otherId = link.from === node.id ? link.to : link.from
-                const [x1, y1] = positions[index % positions.length]
-                const [x2, y2] = nodePosition(otherId)
+              {links.map(link => {
+                const [x1, y1] = nodePosition(link.from)
+                const [x2, y2] = nodePosition(link.to)
                 return <line key={`${link.from}-${link.to}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#e4c38f" strokeWidth=".35" strokeOpacity=".85" />
-              }))}
+              })}
               {Array.from({ length: 42 }, (_, i) => <circle key={i} cx={(i * 37 + 11) % 97} cy={(i * 53 + 9) % 91 + 4} r={i % 7 === 0 ? '.42' : '.22'} fill="#dce8ff" opacity={i % 3 === 0 ? '.75' : '.35'} />)}
             </svg>
             {nodes.slice(0, positions.length).map((node, index) => {
