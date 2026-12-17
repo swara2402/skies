@@ -329,7 +329,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         weather.current.rainIntensity,
         cur.reducedMotion,
       )
-      starrySky.update(rawDelta, vehicle.position, weather.current.starVisibility, cur.reducedMotion)
+      starrySky.update(rawDelta, vehicle.position, weather.current.starVisibility, cur.reducedMotion, telemetry.mainDist, cur.content.discoveredObjects)
 
       // Pulse parking bay rings subtly
       for (const [mId, mesh] of bayRingMeshes.entries()) {
@@ -410,6 +410,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       observer.disconnect()
       input.dispose()
       audio.dispose()
+      starrySky.dispose()
       scene.traverse(obj => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Line) {
           obj.geometry.dispose()

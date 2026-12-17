@@ -9,6 +9,57 @@ export class StarrySky {
   private shootProgress = -1
   private nextShootIn = 4.5
 
+  private landmarks: { id: string; revealAt: number; group: THREE.Group; label: THREE.Sprite }[] = []
+
+  private createLandmark(id: string, name: string, revealAt: number, x: number, y: number, z: number) {
+    const group = new THREE.Group()
+    group.position.set(x, y, z)
+    const addStar = (sx: number, sy: number, size = 3.5) => {
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3))
+      const mat = new THREE.PointsMaterial({ color: '#dce8ff', size, transparent: true, opacity: 0.85, depthWrite: false, fog: false })
+      const star = new THREE.Points(geo, mat)
+      star.position.set(sx, sy, 0)
+      group.add(star)
+    }
+    let points: THREE.Vector3[] = []
+    if (id === 'pleiades') {
+      points = [[0,0],[-5,3],[4,4],[-3,-4],[6,-3],[1,-6],[-7,-1]].map(([px,py]) => new THREE.Vector3(px,py,0))
+      points.forEach((p,i) => addStar(p.x,p.y,i===0?5:3.4))
+    } else if (id === 'orion') {
+      points = [[-10,12],[10,12],[-6,0],[0,-2],[6,0],[-12,-17],[12,-17]].map(([px,py]) => new THREE.Vector3(px,py,0))
+      points.forEach((p,i) => addStar(p.x,p.y,i===3?5:3.5))
+      const belt = new THREE.BufferGeometry().setFromPoints(points.slice(2,5))
+      group.add(new THREE.Line(belt,new THREE.LineBasicMaterial({color:'#b9c9e2',transparent:true,opacity:0.4,fog:false})))
+      const outline = new THREE.BufferGeometry().setFromPoints([points[0],points[1],points[4],points[6]])
+      group.add(new THREE.Line(outline,new THREE.LineBasicMaterial({color:'#b9c9e2',transparent:true,opacity:0.22,fog:false})))
+    } else if (id === 'andromeda') {
+      let seed=441
+      const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+      const positions=new Float32Array(420*3)
+      for(let i=0;i<420;i++){const a=random()*Math.PI*2;const r=Math.sqrt(random())*10;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=Math.sin(a)*r*.48;positions[i*3+2]=(random()-.5)*1.5}
+      const geo=new THREE.BufferGeometry()
+      geo.setAttribute('position',new THREE.BufferAttribute(positions,3))
+      group.add(new THREE.Points(geo,new THREE.PointsMaterial({color:'#c9c4df',size:1.1,transparent:true,opacity:.6,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})))
+    } else {
+      const color=id==='saturn'?'#e2c79c':id==='moon'?'#e4e0d4':'#e4d4b5'
+      const body=new THREE.Mesh(new THREE.SphereGeometry(id==='moon'?2.6:1.7,16,12),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,fog:false}))
+      group.add(body)
+      const halo=new THREE.Mesh(new THREE.SphereGeometry(id==='moon'?4.5:3.2,16,12),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.12,side:THREE.BackSide,fog:false}))
+      group.add(halo)
+    }
+    const canvas=document.createElement('canvas')
+    canvas.width=512;canvas.height=96
+    const ctx=canvas.getContext('2d')
+    if(ctx){ctx.font='500 30px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e8d8b9';ctx.shadowColor='#a9c8ff';ctx.shadowBlur=14;ctx.fillText(name.toUpperCase(),256,48)}
+    const texture=new THREE.CanvasTexture(canvas)
+    texture.colorSpace=THREE.SRGBColorSpace
+    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,opacity:0,depthWrite:false,fog:false}))
+    label.scale.set(42,8,1);label.position.set(0,-13,0);label.userData.isSkyLabel=true
+    group.add(label)
+    return {id,revealAt,group,label}
+  }
+
   constructor() {
     // Main starfield dome
     const starCount = 1500
@@ -74,6 +125,21 @@ export class StarrySky {
     })
     this.group.add(new THREE.Points(milkyGeo, this.milkyMaterial))
 
+    // Story landmarks are symbolic sky guides, not date/location-accurate planet positions.
+    const skyObjects: [string,string,number,number,number,number][] = [
+      ['moon','The Moon',0,85,170,-280],
+      ['pleiades','Pleiades',460,-95,215,-275],
+      ['orion','Orion',760,145,185,-300],
+      ['saturn','Saturn',1380,-145,175,-285],
+      ['milky-way','The Milky Way',1550,0,205,-320],
+      ['andromeda','Andromeda',1740,175,175,-290],
+    ]
+    for (const [id,name,revealAt,x,y,z] of skyObjects) {
+      const landmark=this.createLandmark(id,name,revealAt,x,y,z)
+      this.landmarks.push(landmark)
+      this.group.add(landmark.group)
+    }
+
     // Occasional shooting star
     const shootGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, 0),
@@ -89,10 +155,26 @@ export class StarrySky {
     this.group.add(this.shootingStar)
   }
 
-  update(delta: number, centerPos: THREE.Vector3, visibility: number, reducedMotion: boolean) {
+  update(delta: number, centerPos: THREE.Vector3, visibility: number, reducedMotion: boolean, mainDist = 0, discoveredObjects: string[] = []) {
     this.group.position.set(centerPos.x, centerPos.y - 20, centerPos.z)
     this.starMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.95, 0.08, 0.95)
     this.milkyMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.34, 0.0, 0.34)
+
+    for (const landmark of this.landmarks) {
+      const reveal = THREE.MathUtils.smoothstep(mainDist, landmark.revealAt, landmark.revealAt + 170)
+      const strength = THREE.MathUtils.clamp(visibility * reveal, 0, 1)
+      const discovered = discoveredObjects.includes(landmark.id)
+      landmark.group.visible = strength > 0.015
+      landmark.group.traverse(object => {
+        const material = (object as THREE.Points | THREE.Line | THREE.Mesh | THREE.Sprite).material
+        if (!material) return
+        const materials = Array.isArray(material) ? material : [material]
+        for (const mat of materials) {
+          if ('opacity' in mat) mat.opacity = (object.userData.isSkyLabel ? (discovered ? 0.92 : 0) : 0.82) * strength
+        }
+      })
+      landmark.label.visible = discovered && strength > 0.2
+    }
 
     if (!reducedMotion) {
       this.group.rotation.y += delta * 0.0022
@@ -124,6 +206,12 @@ export class StarrySky {
         this.shootingStar.position.y -= delta * 26
         this.shootingMat.opacity = Math.sin(this.shootProgress * Math.PI) * 0.85 * visibility
       }
+    }
+  }
+  dispose() {
+    for (const landmark of this.landmarks) {
+      const texture=(landmark.label.material as THREE.SpriteMaterial).map
+      texture?.dispose()
     }
   }
 }
