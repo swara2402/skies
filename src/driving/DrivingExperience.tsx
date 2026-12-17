@@ -279,7 +279,14 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         }
       }
 
-      const telemetry = vehicle.getTelemetry()
+      let telemetry = vehicle.getTelemetry()
+      // The final overlook is a true arrival: once the car is safely inside
+      // its bay and fully stopped, switch the engine off before the letter.
+      if (telemetry.inBay?.milestone.isFinal && telemetry.isStationary && vehicle.engineOn) {
+        vehicle.engineOn = false
+        vehicle.gear = 'P'
+        telemetry = vehicle.getTelemetry()
+      }
       if (telemetry.roadId !== 'main') {
         visitedSideRoads.add(telemetry.roadId)
       }

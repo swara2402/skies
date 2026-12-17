@@ -232,11 +232,13 @@ export class RoadNetwork {
 
     // Look ahead 38m on active road for curve direction
     const spline = this.roads.get(activeRoadId) ?? this.mainRoad
-    const curT = THREE.MathUtils.clamp(
-      (activeRoadId === 'main' ? mainDist : 0) / spline.length,
-      0,
-      0.98,
-    )
+    const sideRoute = SIDE_ROADS.find(side => side.id === activeRoadId)
+    const routeDistance = activeRoadId === 'main'
+      ? mainDist
+      : sideRoute
+        ? THREE.MathUtils.mapLinear(mainDist, sideRoute.forkMainDist, sideRoute.rejoinMainDist, 0, spline.length)
+        : 0
+    const curT = THREE.MathUtils.clamp(routeDistance / spline.length, 0, 0.98)
     const aheadT = THREE.MathUtils.clamp(curT + 38 / spline.length, 0, 1)
     const aheadTan = spline.curve.getTangentAt(aheadT).normalize()
     const crossY = sampleTangent.x * aheadTan.z - sampleTangent.z * aheadTan.x

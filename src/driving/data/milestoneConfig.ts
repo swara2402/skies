@@ -10,6 +10,8 @@ export type MilestoneState =
 
 export type MilestoneContentType =
   | 'memories'
+  | 'city'
+  | 'accountability'
   | 'constellations'
   | 'reflection'
   | 'future'
@@ -40,8 +42,23 @@ export interface MilestoneDef {
 
 export const MILESTONES: MilestoneDef[] = [
   {
-    id: 'bridge_memories',
+    id: 'city_memories',
     order: 1,
+    title: 'Do You Remember?',
+    subtitle: 'Location 02 · The City',
+    description: 'Pull into a quiet city-side bay and revisit the ordinary moments that became memories.',
+    roadId: 'main',
+    roadDistance: 365,
+    baySide: 'right',
+    bayOffset: 5.8,
+    approachRadius: 95,
+    parkRadius: 10.5,
+    contentType: 'city',
+    optional: false,
+  },
+  {
+    id: 'bridge_memories',
+    order: 2,
     title: 'Things I Remember',
     subtitle: 'Location 03 · The Bridge Overlook',
     description: 'Pull into the bay by the bridge lights to revisit shared moments and photographs.',
@@ -51,12 +68,12 @@ export const MILESTONES: MilestoneDef[] = [
     bayOffset: 5.8,
     approachRadius: 95,
     parkRadius: 10.5,
-    contentType: 'memories',
+    contentType: 'constellations',
     optional: false,
   },
   {
     id: 'memory_lane_stars',
-    order: 2,
+    order: 3,
     title: 'Little Things About You',
     subtitle: 'Location 04 · Memory Lane',
     description: 'A quiet pull-off under the clearing sky. Park to explore constellations and voice notes.',
@@ -66,12 +83,12 @@ export const MILESTONES: MilestoneDef[] = [
     bayOffset: 5.8,
     approachRadius: 95,
     parkRadius: 10.5,
-    contentType: 'constellations',
+    contentType: 'reflection',
     optional: false,
   },
   {
     id: 'forest_reflection',
-    order: 3,
+    order: 4,
     title: 'What I Understand Now',
     subtitle: 'Location 05 · The Forest Highway',
     description: 'A sheltered bay among the pines. Slow down and park to read the quiet reflection.',
@@ -81,12 +98,12 @@ export const MILESTONES: MilestoneDef[] = [
     bayOffset: 5.8,
     approachRadius: 95,
     parkRadius: 10.5,
-    contentType: 'reflection',
+    contentType: 'accountability',
     optional: false,
   },
   {
     id: 'mountain_future',
-    order: 4,
+    order: 5,
     title: 'Roads We Could Take',
     subtitle: 'Location 06 · The Mountain Road',
     description: 'A mountain turnout above the mist. Park to read thoughts for the road ahead.',
@@ -101,7 +118,7 @@ export const MILESTONES: MilestoneDef[] = [
   },
   {
     id: 'final_overlook',
-    order: 5,
+    order: 6,
     title: 'Somewhere Under the Same Stars',
     subtitle: 'Location 07 · The Final Viewpoint',
     description: 'The mountain overlook. Pull into the final bay to switch off the engine and read the letter.',
