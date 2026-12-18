@@ -4,7 +4,7 @@ A cinematic, horizontal night-drive experience built with React, TypeScript, Fra
 
 ## Features
 
-- Continuous night-drive scene with keyboard, trackpad and touch navigation.
+- Continuous night-drive scene with keyboard, trackpad and touch navigation.\n- A separate walkable mountain sanctuary after the final overlook, with telescope, lakeside and ridge discoveries.\n- Animated constellations, shooting stars, a drifting moon and moonlit lake highlights.
 - Animated stars, road markings, passing lights, mountain/coastal/highway scenery, exterior camera cutaways and a timed rain/wiper passage.
 - Responsive journey panels with reduced-motion support.
 - Local editor for the opening, timeline, constellations, gallery, reflections, possibilities, playlist, voice notes and closing letter.
