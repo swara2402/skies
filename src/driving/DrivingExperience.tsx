@@ -176,7 +176,11 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(isMobile ? 68 : 62, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(isMobile ? 72 : 70, 1, 0.08, 650)
+    // Separate aim rig: the driving view targets the actual road centreline ahead,
+    // not a potentially stale steering/body heading.
+    const cameraAim = new THREE.Object3D()
+    cameraAim.rotation.order = 'YXZ'
     const renderer = new THREE.WebGLRenderer({
       antialias: !isMobile,
       powerPreference: 'high-performance',
@@ -320,15 +324,36 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       const forwardX = -Math.sin(vehicle.heading)
       const forwardZ = -Math.cos(vehicle.heading)
       cockpit.cameraMount.position.set(
-        vehicle.position.x + forwardX * 0.34,
-        vehicle.position.y + 1.42,
-        vehicle.position.z + forwardZ * 0.34,
+        vehicle.position.x + forwardX * 0.18,
+        vehicle.position.y + 1.46,
+        vehicle.position.z + forwardZ * 0.18,
       )
-      const targetYaw = vehicle.heading + (cur.skyView ? cur.skyLook.yaw : 0)
-      const targetPitch = cur.skyView ? -1.16 + cur.skyLook.pitch : -0.018
-      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, targetPitch, 4.2, rawDelta)
-      cockpit.cameraMount.rotation.y = THREE.MathUtils.damp(cockpit.cameraMount.rotation.y, targetYaw, 4.2, rawDelta)
-      cockpit.cameraMount.rotation.z = THREE.MathUtils.damp(cockpit.cameraMount.rotation.z, 0, 5.5, rawDelta)
+
+      if (cur.skyView) {
+        // Sky-view keeps its free-look controls.
+        cameraAim.rotation.set(
+          -1.16 + cur.skyLook.pitch,
+          vehicle.heading + cur.skyLook.yaw,
+          0,
+          'YXZ',
+        )
+      } else {
+        // Aim down the centre of the active road. This corrects saved/stale car
+        // headings and keeps the lane centred through bends instead of letting
+        // the road drift into a screen corner.
+        const roadQuery = roadNetwork.queryPosition(vehicle.position, telemetry.roadId)
+        const activeSpline = roadNetwork.roads.get(telemetry.roadId) ?? roadNetwork.mainRoad
+        const lookAhead = THREE.MathUtils.clamp(24 + Math.abs(vehicle.speed) * 1.1, 24, 38)
+        const lookAheadDist = Math.min(activeSpline.length, roadQuery.sample.dist + lookAhead)
+        const lookAheadPoint = activeSpline.curve.getPointAt(lookAheadDist / activeSpline.length)
+        cameraAim.position.copy(cockpit.cameraMount.position)
+        cameraAim.lookAt(lookAheadPoint)
+      }
+
+      cockpit.cameraMount.quaternion.slerp(
+        cameraAim.quaternion,
+        1 - Math.exp(-6.5 * rawDelta),
+      )
 
       // Dashboard glow: illuminates on start, dims when parked at final overlook
       const atFinalParked =
