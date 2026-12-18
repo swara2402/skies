@@ -322,12 +322,13 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       // Driver-eye camera: keep the eye point fixed over the vehicle and the horizon level.
       const forwardX = -Math.sin(vehicle.heading)
       const forwardZ = -Math.cos(vehicle.heading)
+      const roadFrame = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
       cockpit.cameraMount.position.set(
-        // Seated driver eye point: stay on the centreline, behind the steering wheel
-        // and dashboard rather than floating ahead of the cockpit.
-        vehicle.position.x - forwardX * 0.16,
-        vehicle.position.y + 1.18,
-        vehicle.position.z - forwardZ * 0.16,
+        // Keep the eye point on the road's actual centreline so the road stays
+        // centred even while the car is settling through a bend.
+        roadFrame.point.x - forwardX * 0.16,
+        roadFrame.point.y + 1.18,
+        roadFrame.point.z - forwardZ * 0.16,
       )
 
       if (cur.skyView) {
@@ -347,14 +348,10 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
         // A small, damped road-tangent correction keeps the lane in front of the
         // driver on bends without letting the camera orbit independently of the car.
-        const roadSample = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
-        const roadHeading = Math.atan2(-roadSample.tangent.x, -roadSample.tangent.z)
-        const headingError = Math.atan2(
-          Math.sin(roadHeading - vehicle.heading),
-          Math.cos(roadHeading - vehicle.heading),
-        )
-        const driverHeading = vehicle.heading + THREE.MathUtils.clamp(headingError, -0.24, 0.24) * 0.42
-        cameraAim.rotation.set(-0.205 + roadGradePitch, driverHeading, 0, 'YXZ')
+        const roadHeading = Math.atan2(-roadFrame.tangent.x, -roadFrame.tangent.z)
+        // Aim straight down the road centreline. Do not blend in steering yaw:
+        // even a small blend makes the road slide toward one edge of the windshield.
+        cameraAim.rotation.set(-0.19 + roadGradePitch, roadHeading, 0, 'YXZ')
       }
 
       // Smooth, critically damped-feeling response: quick enough to stay behind
