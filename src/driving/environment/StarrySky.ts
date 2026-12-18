@@ -8,7 +8,7 @@ export class StarrySky {
   private shootingMat: THREE.LineBasicMaterial
   private shootProgress = -1
   private nextShootIn = 2.2
-  private auroraUniforms: { time: { value: number } } | null = null
+  private auroraUniforms: { time: { value: number }; visibility: { value: number } } | null = null
   private shootingStars: { line: THREE.Line; material: THREE.LineBasicMaterial; progress: number; speed: number; start: THREE.Vector3; drift: THREE.Vector3 }[] = []
 
   private landmarks: { id: string; revealAt: number; group: THREE.Group; label: THREE.Sprite }[] = []
@@ -66,7 +66,7 @@ export class StarrySky {
     // Layered northern lights: broad translucent veils with animated vertical
     // curtains. These sit in the distant sky, not as a flat image on the screen.
     const aurora = new THREE.Group()
-    this.auroraUniforms = { time: { value: 0 } }
+    this.auroraUniforms = { time: { value: 0 }, visibility: { value: 1 } }
     const auroraVertex = `
       varying vec2 vUv;
       uniform float time;
@@ -81,6 +81,7 @@ export class StarrySky {
     const auroraFragment = `
       varying vec2 vUv;
       uniform float time;
+      uniform float visibility;
       void main() {
         float x = vUv.x;
         float y = vUv.y;
@@ -95,7 +96,7 @@ export class StarrySky {
         vec3 cyan = vec3(0.02, 0.58, 0.62);
         vec3 color = mix(deepGreen, emerald, clamp(curtains * 0.9 + y * 0.12, 0.0, 1.0));
         color = mix(color, cyan, fineCurtains * 0.32);
-        gl_FragColor = vec4(color * (0.7 + band * 1.15), light * 0.88);
+        gl_FragColor = vec4(color * (0.7 + band * 1.15), light * 0.88 * visibility);
       }
     `
     const auroraLayers = [
@@ -240,7 +241,7 @@ export class StarrySky {
     this.group.position.set(centerPos.x, centerPos.y - 20, centerPos.z)
     this.starMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.95, 0.08, 0.95)
     this.milkyMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.34, 0.0, 0.34)
-    if (this.auroraUniforms) this.auroraUniforms.time.value += reducedMotion ? 0 : delta
+    if (this.auroraUniforms) { this.auroraUniforms.time.value += reducedMotion ? 0 : delta; this.auroraUniforms.visibility.value = THREE.MathUtils.clamp(visibility, 0, 1) }
     this.group.children.forEach(child => {
       if (child instanceof THREE.Group && child.children.some(item => item instanceof THREE.Mesh && item.material instanceof THREE.ShaderMaterial)) {
         child.visible = visibility > 0.08
