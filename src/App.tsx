@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { defaults, type Memory } from './defaults'
 import { load, save, useMedia } from './storage'
 import { Observatory } from './astronomy/Observatory'
+import { AstralRealm } from './astronomy/AstralRealm'
 import { SKY_TARGETS } from './astronomy/catalog'
 import { Editor } from './Editor'
 import {
@@ -514,19 +515,12 @@ export default function App() {
       </footer>}
 
       {immersiveSky && (
-        <section className="absolute inset-0 z-30 touch-none bg-[linear-gradient(180deg,#05091420_0%,#05091408_48%,#050914d9_100%)]" aria-label="Immersive night sky exploration"
-          onPointerDown={event => { skyPointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY }; event.currentTarget.setPointerCapture(event.pointerId) }}
-          onPointerMove={event => { const p = skyPointer.current; if (!p || p.id !== event.pointerId) return; const dx = event.clientX - p.x; const dy = event.clientY - p.y; skyPointer.current = { ...p, x: event.clientX, y: event.clientY }; setSkyLook(v => ({ yaw: Math.max(-1.35, Math.min(1.35, v.yaw - dx * 0.004)), pitch: Math.max(-0.42, Math.min(0.42, v.pitch + dy * 0.003)) })) }}
-          onPointerUp={() => { skyPointer.current = null }} onPointerCancel={() => { skyPointer.current = null }}>
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-5 pt-7 text-center"><div className="rounded-full border border-white/15 bg-[#070b18]/55 px-5 py-2 backdrop-blur-md"><p className="text-[10px] tracking-[.3em] text-[#e4c895]">{exploringMilestone?.title?.toUpperCase() ?? 'UNDER THE NIGHT SKY'}</p><p className="mt-1 text-xs text-[#e4e9f4]">Drag gently to look around · the car is safely parked</p></div></div>
-          <div className="pointer-events-auto absolute inset-x-0 bottom-0 mx-auto max-w-3xl px-4 pb-6 pt-16" onPointerDown={event => event.stopPropagation()} onPointerMove={event => event.stopPropagation()}>
-            <div className="rounded-2xl border border-white/15 bg-[#070b18]/78 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
-              <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] tracking-[.24em] text-[#d9bc8e]">VISIBLE STORY OBJECTS</p><p className="mt-1 text-xs text-[#aebbd0]">Choose an object to study it through the telescope.</p></div><button className={glass} onClick={returnToObservatory}>Observatory</button></div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{SKY_TARGETS.filter(target => target.id !== 'starlight').map(target => <button key={target.id} type="button" onClick={() => openSkyTarget(target.id)} className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-white/12 bg-white/[.045] px-3 py-2 text-left hover:border-[#d9bc8e]/65"><span><span className="block text-sm text-[#f1eadf]">{target.name}</span><span className="mt-0.5 block text-[10px] text-[#aebbd0]">{target.kind}</span></span><span className="text-[#e4c895]">↗</span></button>)}</div>
-              <p className="mt-3 text-center text-[10px] tracking-[.14em] text-[#8f9db5]">A STORY SKY · CELESTIAL PLACEMENTS ARE ILLUSTRATIVE</p>
-            </div>
-          </div>
-        </section>
+        <AstralRealm
+          title={exploringMilestone?.title ?? 'THE GOLDEN QUIET'}
+          onExit={returnToObservatory}
+          onObservatory={() => openSkyTarget(selectedSkyTarget)}
+          onLookChange={setSkyLook}
+        />
       )}
 
       {/* HTMLAudioElements for Owner's Radio & Ambient Tracks (never autoplayed) */}
