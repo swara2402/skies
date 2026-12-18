@@ -16,6 +16,12 @@ export function MountainSanctuary({ onReturn }: Props) {
   const keepsakeLight = useRef<THREE.PointLight | null>(null)
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
+  const [revealed, setRevealed] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRevealed(true), 1800)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     const el = host.current
@@ -215,13 +221,15 @@ export function MountainSanctuary({ onReturn }: Props) {
     const clock = new THREE.Clock()
     const animate = () => {
       raf = requestAnimationFrame(animate)
-      const t = clock.getElapsedTime()
+      const delta = Math.min(clock.getDelta(), 0.05)
+      const t = clock.elapsedTime
       stars.rotation.y += 0.000035
       gate.rotation.z = Math.sin(t * 0.12) * 0.025
       dust.position.y = Math.sin(t * 0.2) * 0.4
       camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, look.current.yaw, 3.2, 1 / 60)
       camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, look.current.pitch, 3.2, 1 / 60)
-      const speed = 13 * Math.min(clock.getDelta() * 60, 1.8) / 60
+      if (t < 2.8) camera.position.z = THREE.MathUtils.damp(camera.position.z, 46, 1.35, delta)
+      const speed = 13 * delta
       const forward = Number(move.current.forward) - Number(move.current.backward)
       const sideways = Number(move.current.right) - Number(move.current.left)
       if (forward || sideways) {
@@ -277,6 +285,7 @@ export function MountainSanctuary({ onReturn }: Props) {
     <section className="absolute inset-0 z-50 overflow-hidden bg-[#07101e]" aria-label="The mountain sanctuary beyond the road">
       <div ref={host} className="absolute inset-0 touch-none" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }} />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#050a16a8_0%,transparent_24%,transparent_62%,#050914d9_100%)]" />
+      <div className={`pointer-events-none absolute inset-0 z-10 bg-[#030711] transition-opacity duration-[1800ms] ${revealed ? 'opacity-0' : 'opacity-100'}`} />
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-5 pt-6 sm:px-10 sm:pt-9">
         <div className="rounded-full border border-[#e6d0a8]/30 bg-[#09111e]/55 px-5 py-3 backdrop-blur-md">
           <p className="text-[9px] tracking-[.34em] text-[#e5c99c]">THE ROAD ENDS. THE SKY DOESN'T.</p>
