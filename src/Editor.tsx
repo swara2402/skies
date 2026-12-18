@@ -41,6 +41,11 @@ export function Editor({ content, onSave }: { content: Content; onSave: (content
     void task(async () => { receive(await upload(file, kind)); setNotice('File attached. Save changes to use it in the drive.') })
   }
   return <div>
+    <div className="mb-5 rounded-xl border border-gold/30 bg-[#111827]/90 p-4">
+      <p className="text-[10px] font-bold tracking-[.22em] text-gold">MAKE THIS FEEL LIKE YOUR STORY</p>
+      <p className="mt-2 text-sm leading-relaxed text-ivory">The starter writing is only a framework. Replace any example that is not genuinely yours. The details that will reach him most are the tiny specifics only the two of you recognise: a phrase, a place, a song, a shared joke, or a moment you still remember.</p>
+      <p className="mt-2 text-xs leading-relaxed text-mist">A few real photos and one short voice note can mean more than lots of polished paragraphs. Only add media you are comfortable sharing.</p>
+    </div>
     <p className="mb-4 text-sm leading-relaxed text-mist">This studio is discreet, not password-protected. Edits and uploads stay in this browser; export a backup to move them to another browser or device.</p>
     <nav aria-label="Studio sections" className="mb-5 flex flex-wrap gap-2">
       {([['writing', 'Writing'], ['memories', 'Memories'], ['stars', 'Constellations'], ['audio', 'Audio'], ['scenery', 'Scenery']] as const).map(([id, label]) => <button key={id} className={`${action} ${view === id ? 'bg-gold font-bold text-[#241913]! hover:bg-[#f1d6a9]!' : ''}`} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}
