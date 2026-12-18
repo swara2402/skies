@@ -12,11 +12,15 @@ export function MobileControls({ touchInput, visible }: Props) {
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault()
       e.currentTarget.setPointerCapture(e.pointerId)
-      touchInput[key] = true
+      if (key === 'reverseToggle') {
+        touchInput.reverseToggle = !touchInput.reverseToggle
+      } else {
+        touchInput[key] = true
+      }
     },
     onPointerUp: (e: React.PointerEvent) => {
       e.preventDefault()
-      touchInput[key] = false
+      if (key !== 'reverseToggle') touchInput[key] = false
     },
     onPointerCancel: () => {
       touchInput[key] = false
@@ -63,11 +67,12 @@ export function MobileControls({ touchInput, visible }: Props) {
         </button>
         <button
           type="button"
-          aria-label="Reverse"
+          aria-label={touchInput.reverseToggle ? "Select drive" : "Select reverse"}
+          aria-pressed={touchInput.reverseToggle}
           className={`${btnBase} h-12 w-12 text-[10px] font-bold tracking-wider`}
           {...bind('reverseToggle')}
         >
-          REV
+          {touchInput.reverseToggle ? 'REV ✓' : 'REV'}
         </button>
         <button
           type="button"
