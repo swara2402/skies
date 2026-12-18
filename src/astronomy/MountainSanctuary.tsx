@@ -258,6 +258,7 @@ export function MountainSanctuary({ onReturn }: Props) {
     observer.observe(el)
     let raf = 0
     const clock = new THREE.Clock()
+    let activeSpot: string | null = null
     const animate = () => {
       raf = requestAnimationFrame(animate)
       const delta = Math.min(clock.getDelta(), 0.05)
@@ -273,7 +274,7 @@ export function MountainSanctuary({ onReturn }: Props) {
       const sideways = Number(move.current.right) - Number(move.current.left)
       const spots = [{ id: 'telescope', x: 8, z: -76 }, { id: 'lakeside', x: -11, z: -105 }, { id: 'stargazing hill', x: 36, z: -88 }]
       const nearest = spots.find(spot => Math.hypot(camera.position.x - spot.x, camera.position.z - spot.z) < 11)?.id ?? null
-      setNearbySpot(current => current === nearest ? current : nearest)
+      if (nearest !== activeSpot) { activeSpot = nearest; setNearbySpot(nearest) }
       if (forward || sideways) {
         const yaw = camera.rotation.y
         camera.position.x += (Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * speed
@@ -361,11 +362,11 @@ export function MountainSanctuary({ onReturn }: Props) {
         <p className="text-[9px] text-[#aeb8c8]">Drag to look · WASD / arrows to walk · Follow the little lights to discover places</p>
         <div className="pointer-events-auto grid grid-cols-3 gap-1 sm:hidden" aria-label="Walk controls">
           <span />
-          <button aria-label="Walk forward" onPointerDown={() => setMovement('forward', true)} onPointerUp={() => setMovement('forward', false)} onPointerLeave={() => setMovement('forward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↑</button>
+          <button aria-label="Walk forward" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); setMovement('forward', true) }} onPointerUp={() => setMovement('forward', false)} onPointerCancel={() => setMovement('forward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↑</button>
           <span />
-          <button aria-label="Walk left" onPointerDown={() => setMovement('left', true)} onPointerUp={() => setMovement('left', false)} onPointerLeave={() => setMovement('left', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">←</button>
-          <button aria-label="Walk backward" onPointerDown={() => setMovement('backward', true)} onPointerUp={() => setMovement('backward', false)} onPointerLeave={() => setMovement('backward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↓</button>
-          <button aria-label="Walk right" onPointerDown={() => setMovement('right', true)} onPointerUp={() => setMovement('right', false)} onPointerLeave={() => setMovement('right', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">→</button>
+          <button aria-label="Walk left" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); setMovement('left', true) }} onPointerUp={() => setMovement('left', false)} onPointerCancel={() => setMovement('left', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">←</button>
+          <button aria-label="Walk backward" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); setMovement('backward', true) }} onPointerUp={() => setMovement('backward', false)} onPointerCancel={() => setMovement('backward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↓</button>
+          <button aria-label="Walk right" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); setMovement('right', true) }} onPointerUp={() => setMovement('right', false)} onPointerCancel={() => setMovement('right', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">→</button>
         </div>
       </div>
     </section>
