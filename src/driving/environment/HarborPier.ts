@@ -37,7 +37,7 @@ export function buildHarborPier(): THREE.Group {
   const boardwalkEdge = new THREE.MeshStandardMaterial({ color: '#302c2b', roughness: 0.92 })
   for (const side of [-1, 1]) {
     const edge = new THREE.Mesh(new THREE.BoxGeometry(21.5, 0.16, 0.14), boardwalkEdge)
-    edge.position.set(57.6, 1.27, -397.6 + side * 1.62)
+    edge.position.set(57.6 - side * 1.15, 1.27, -397.6 + side * 1.15)
     edge.rotation.set(0, -Math.PI / 4, -0.068)
     pier.add(edge)
   }
