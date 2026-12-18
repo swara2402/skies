@@ -179,7 +179,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     const camera = new THREE.PerspectiveCamera(isMobile ? 72 : 70, 1, 0.08, 650)
     // Separate aim rig: the driving view targets the actual road centreline ahead,
     // not a potentially stale steering/body heading.
-    const cameraAim = new THREE.Object3D()
+    const cameraAim = new THREE.Camera()
     cameraAim.rotation.order = 'YXZ'
     const renderer = new THREE.WebGLRenderer({
       antialias: !isMobile,
