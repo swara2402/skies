@@ -43,6 +43,7 @@ export function MountainSanctuary({ onReturn }: Props) {
     scene.fog = new THREE.FogExp2('#101a2b', 0.0019)
     const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 1400)
     camera.position.set(0, 7, 46)
+    const explorerPosition = new THREE.Vector3(0, 7, 46)
     const renderer = new THREE.WebGLRenderer({ antialias: window.innerWidth > 700, powerPreference: 'high-performance' })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.25 : 1.6))
     renderer.setSize(el.clientWidth, el.clientHeight)
@@ -355,31 +356,31 @@ export function MountainSanctuary({ onReturn }: Props) {
       dust.position.y = Math.sin(t * 0.2) * 0.4
       const destination = cameraDestination.current
       if (destination) {
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, destination.x, 1.8, delta)
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, destination.y, 1.8, delta)
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, destination.z, 1.8, delta)
+        explorerPosition.x = THREE.MathUtils.damp(explorerPosition.x, destination.x, 1.8, delta)
+        explorerPosition.y = THREE.MathUtils.damp(explorerPosition.y, destination.y, 1.8, delta)
+        explorerPosition.z = THREE.MathUtils.damp(explorerPosition.z, destination.z, 1.8, delta)
         look.current.yaw = THREE.MathUtils.damp(look.current.yaw, destination.yaw, 1.8, delta)
         look.current.pitch = THREE.MathUtils.damp(look.current.pitch, destination.pitch, 1.8, delta)
-        if (Math.abs(camera.position.x - destination.x) + Math.abs(camera.position.y - destination.y) + Math.abs(camera.position.z - destination.z) < 0.08) cameraDestination.current = null
+        if (Math.abs(explorerPosition.x - destination.x) + Math.abs(explorerPosition.y - destination.y) + Math.abs(explorerPosition.z - destination.z) < 0.08) cameraDestination.current = null
       }
       camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, look.current.yaw, 3.2, delta)
       camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, look.current.pitch, 3.2, delta)
-      if (t < 2.8) camera.position.z = THREE.MathUtils.damp(camera.position.z, 46, 1.35, delta)
+      if (t < 2.8) explorerPosition.z = THREE.MathUtils.damp(explorerPosition.z, 46, 1.35, delta)
       const speed = 13 * delta
       const forward = Number(move.current.forward) - Number(move.current.backward)
       const sideways = Number(move.current.right) - Number(move.current.left)
       const spots = [{ id: 'telescope', x: 8, z: -76 }, { id: 'lakeside', x: -11, z: -105 }, { id: 'stargazing hill', x: 36, z: -88 }]
-      const nearest = spots.find(spot => Math.hypot(camera.position.x - spot.x, camera.position.z - spot.z) < 11)?.id ?? null
+      const nearest = spots.find(spot => Math.hypot(explorerPosition.x - spot.x, explorerPosition.z - spot.z) < 11)?.id ?? null
       if (nearest !== activeSpot) { activeSpot = nearest; setNearbySpot(nearest) }
       if (forward || sideways) {
-        const yaw = camera.rotation.y
-        camera.position.x += (Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * speed
-        camera.position.z += (-Math.cos(yaw) * forward + Math.sin(yaw) * sideways) * speed
-        camera.position.x = THREE.MathUtils.clamp(camera.position.x, -78, 78)
-        camera.position.z = THREE.MathUtils.clamp(camera.position.z, -118, 43)
+        const yaw = look.current.yaw
+        explorerPosition.x += (Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * speed
+        explorerPosition.z += (-Math.cos(yaw) * forward + Math.sin(yaw) * sideways) * speed
+        explorerPosition.x = THREE.MathUtils.clamp(explorerPosition.x, -78, 78)
+        explorerPosition.z = THREE.MathUtils.clamp(explorerPosition.z, -118, 43)
       }
-      const playerX = camera.position.x
-      const playerZ = camera.position.z
+      const playerX = explorerPosition.x
+      const playerZ = explorerPosition.z
       const yaw = camera.rotation.y
       const followX = playerX + Math.cos(yaw) * 2.1
       const followZ = playerZ + Math.sin(yaw) * 2.1
@@ -409,6 +410,10 @@ export function MountainSanctuary({ onReturn }: Props) {
         camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredY, 3.2, delta)
         camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredZ, 3.2, delta)
         camera.lookAt(playerX, moment.current === 'stargaze' ? 12 : 1.2, playerZ - 1)
+      } else {
+        camera.position.copy(explorerPosition)
+        camera.rotation.y = look.current.yaw
+        camera.rotation.x = look.current.pitch
       }
       renderer.render(scene, camera)
     }
@@ -497,6 +502,10 @@ export function MountainSanctuary({ onReturn }: Props) {
           <button onClick={() => { const next = !showConstellations; setShowConstellations(next); if (constellationLayer.current) constellationLayer.current.visible = next }} className="rounded-full border border-[#b9c9e4]/45 bg-[#17243a]/65 px-5 py-3 text-[10px] tracking-[.13em] text-[#e8edfa] backdrop-blur-md hover:bg-[#263852]">{showConstellations ? 'HIDE CONSTELLATIONS' : 'TRACE THE CONSTELLATIONS ✧'}</button>
           <button onClick={() => setKeptLight(value => { const next = !value; if (keepsakeLight.current) keepsakeLight.current.intensity = next ? 5 : 0; return next })} className="rounded-full border border-[#e6d0a8]/65 bg-[#d4ad72]/20 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/35">{keptLight ? 'YOUR LIGHT IS HERE ✦' : 'LEAVE A LITTLE LIGHT ✦'}</button>
           <button onClick={() => setShowWords(value => !value)} className="rounded-full border border-white/25 bg-[#0a1422]/55 px-5 py-3 text-[10px] tracking-[.13em] text-[#f0e8db] backdrop-blur-md hover:bg-[#17253a]">{showWords ? 'HIDE THE NOTE' : 'A LITTLE NOTE'}</button>
+          <button onClick={() => { const next = viewMode === 'first' ? 'third' : 'first'; cameraMode.current = next; setViewMode(next); if (next === 'first') { moment.current = 'walk'; setSharedMoment('walk') } }} className="rounded-full border border-[#b9c9e4]/45 bg-[#17243a]/65 px-5 py-3 text-[10px] tracking-[.13em] text-[#e8edfa] backdrop-blur-md hover:bg-[#263852]">{viewMode === 'first' ? 'SHOW US · THIRD PERSON' : 'BACK TO FIRST PERSON'}</button>
+          <button onClick={() => { moment.current = 'sit'; setSharedMoment('sit'); cameraMode.current = 'third'; setViewMode('third'); setDiscoveryMessage('A quiet little pause together, with the lake holding the stars.') }} className="rounded-full border border-[#e6d0a8]/45 bg-[#d4ad72]/15 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/30">SIT TOGETHER ✦</button>
+          <button onClick={() => { moment.current = 'stargaze'; setSharedMoment('stargaze'); cameraMode.current = 'third'; setViewMode('third'); setDiscoveryMessage('The two of you settle beneath the enormous sky. Watch for a shooting star.') }} className="rounded-full border border-[#e6d0a8]/45 bg-[#d4ad72]/15 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/30">LIE BACK & STARGAZE ✧</button>
+          {sharedMoment !== 'walk' && <button onClick={() => { moment.current = 'walk'; setSharedMoment('walk'); setDiscoveryMessage('Back on your feet. There is more of this little universe to discover.') }} className="rounded-full border border-white/25 bg-[#0a1422]/55 px-5 py-3 text-[10px] tracking-[.13em] text-[#f0e8db] backdrop-blur-md hover:bg-[#17253a]">STAND UP & EXPLORE</button>}
         </div>
         {showConstellations && <p className="max-w-md text-[10px] tracking-[.16em] text-[#d9c69f]">ORION · LYRA · CASSIOPEIA — three old patterns, waiting in the same night sky.</p>}
         {(keptLight || showWords) && <p className="max-w-md text-xs leading-relaxed text-[#f1d9ad] motion-safe:animate-[arrive_.7s_both]">{keptLight ? 'A small light, kept here beneath the same endless sky.' : 'If the world ever feels too loud, remember there is a quiet place waiting beneath the stars.'}</p>}
