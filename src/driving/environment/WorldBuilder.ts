@@ -238,11 +238,6 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
       tower.position.y += 8.8;
       world.add(tower);
 
-      const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.48, 0.62), bridgeMat);
-      crossBeam.position.copy(pt);
-      crossBeam.position.y += 16.9;
-      world.add(crossBeam);
-
       for (const anchorDist of [towerDist - 48, towerDist - 28, towerDist + 28, towerDist + 48]) {
         const anchor = main.curve.getPointAt(anchorDist / main.length);
         const anchorTan = main.curve.getTangentAt(anchorDist / main.length).normalize();
@@ -255,6 +250,10 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
         world.add(new THREE.Line(cableGeo, cableMat));
       }
     }
+    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.48, 0.62), bridgeMat);
+    crossBeam.position.copy(pt);
+    crossBeam.position.y += 16.9;
+    world.add(crossBeam);
   }
 
   // 7. Layered mountain silhouettes create real depth beyond the final road.
