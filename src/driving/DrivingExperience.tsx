@@ -173,8 +173,8 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     const saved = loadProgress()
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color('#071020')
-    scene.fog = new THREE.FogExp2('#0b1526', 0.0026)
+    scene.background = new THREE.Color('#101d35')
+    scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
     const camera = new THREE.PerspectiveCamera(64, 1, 0.08, 650)
     const renderer = new THREE.WebGLRenderer({
@@ -185,13 +185,13 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     renderer.shadowMap.enabled = !isMobile
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 0.92
+    renderer.toneMappingExposure = 1.12
     hostEl.appendChild(renderer.domElement)
 
     // Lighting
-    const hemi = new THREE.HemisphereLight('#5c7699', '#12100d', 0.68)
+    const hemi = new THREE.HemisphereLight('#91acd5', '#24202a', 0.92)
     scene.add(hemi)
-    const moonLight = new THREE.DirectionalLight('#bfd4f2', 0.85)
+    const moonLight = new THREE.DirectionalLight('#d6e4ff', 1.12)
     moonLight.position.set(-80, 120, -40)
     scene.add(moonLight)
 
@@ -437,7 +437,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
   return (
     <div
       ref={hostRef}
-      className="absolute inset-0 touch-none overflow-hidden bg-[#071020] select-none"
+      className="absolute inset-0 touch-none overflow-hidden bg-[#101d35] select-none"
       aria-hidden="true"
     />
   )
