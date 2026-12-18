@@ -320,15 +320,13 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           : Math.sin(now * 0.018) * 0.0025 + telemetry.boundaryBump * 0.012
       camera.position.set(0, shake, 0)
       // Driver-eye camera: keep the eye point fixed over the vehicle and the horizon level.
-      const forwardX = -Math.sin(vehicle.heading)
-      const forwardZ = -Math.cos(vehicle.heading)
-      const roadFrame = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
+      // The camera must travel with the vehicle, not snap to the nearest
+      // discretely sampled road point. Snapping to road samples makes the cockpit
+      // appear to slide sideways and causes visible micro-jumps on curves.
       cockpit.cameraMount.position.set(
-        // Keep the eye point on the road's actual centreline so the road stays
-        // centred even while the car is settling through a bend.
-        roadFrame.point.x - forwardX * 0.16,
-        roadFrame.point.y + 1.18,
-        roadFrame.point.z - forwardZ * 0.16,
+        vehicle.position.x,
+        vehicle.position.y + 1.18,
+        vehicle.position.z,
       )
 
       if (cur.skyView) {
@@ -339,19 +337,11 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           'YXZ',
         )
       } else {
-        // Fixed driver sightline: camera yaw follows the car itself, never a
-        // spline look-ahead. Mixing road tangent into camera yaw makes the world
-        // swing sideways on bends, especially when steering and road curvature differ.
-        // Aim meaningfully down through the windshield: the previous near-horizontal
-        // pitch left the horizon at the bottom of the screen and wasted most of
-        // the view on sky. Keep the horizon level while bringing the road into view.
+        // The camera, steering wheel and vehicle body share one heading.
+        // Never rotate the camera to a sampled spline tangent: that makes the
+        // cockpit yaw against the car and creates a sideways sliding/jumping view.
         const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
-        // A small, damped road-tangent correction keeps the lane in front of the
-        // driver on bends without letting the camera orbit independently of the car.
-        const roadHeading = Math.atan2(-roadFrame.tangent.x, -roadFrame.tangent.z)
-        // Aim straight down the road centreline. Do not blend in steering yaw:
-        // even a small blend makes the road slide toward one edge of the windshield.
-        cameraAim.rotation.set(-0.19 + roadGradePitch, roadHeading, 0, 'YXZ')
+        cameraAim.rotation.set(-0.19 + roadGradePitch, vehicle.heading, 0, 'YXZ')
       }
 
       // Smooth, critically damped-feeling response: quick enough to stay behind
