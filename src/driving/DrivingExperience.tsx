@@ -323,12 +323,10 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       const forwardX = -Math.sin(vehicle.heading)
       const forwardZ = -Math.cos(vehicle.heading)
       cockpit.cameraMount.position.set(
-        // Right-hand-drive eye point: align the view with the actual driver's seat,
-        // not the vehicle centreline. A small forward offset keeps the view inside
-        // the windshield while leaving the dashboard visible below the sightline.
-        vehicle.position.x + 0.24 * Math.cos(vehicle.heading) + forwardX * 0.34,
+        // Centre-drive eye point: camera and steering wheel share the vehicle centreline.
+        vehicle.position.x + forwardX * 0.34,
         vehicle.position.y + 1.58,
-        vehicle.position.z - 0.24 * Math.sin(vehicle.heading) + forwardZ * 0.34,
+        vehicle.position.z + forwardZ * 0.34,
       )
 
       if (cur.skyView) {
