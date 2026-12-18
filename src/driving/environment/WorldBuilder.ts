@@ -8,7 +8,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   // Ground terrain plane
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(3400, 3400),
-    new THREE.MeshStandardMaterial({ color: '#0c1219', roughness: 0.98, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({ color: '#172235', roughness: 0.98, metalness: 0.02 }),
   )
   ground.rotation.x = -Math.PI / 2
   ground.position.set(0, -0.25, -950)
@@ -18,7 +18,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   // Harbor water plane under city & bridge
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(900, 620),
-    new THREE.MeshStandardMaterial({ color: '#06101f', roughness: 0.25, metalness: 0.65 }),
+    new THREE.MeshStandardMaterial({ color: '#10243a', roughness: 0.25, metalness: 0.65 }),
   )
   water.rotation.x = -Math.PI / 2
   water.position.set(60, -0.1, -550)
@@ -61,7 +61,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
 
     // Add real point lights at sparse intervals for actual road illumination
     if (i % (isMobile ? 8 : 5) === 0 && dist < 500) {
-      const pLight = new THREE.PointLight('#e8b874', 2.6, 26, 1.5)
+      const pLight = new THREE.PointLight('#f0c98d', 3.4, 30, 1.45)
       pLight.position.set(bx - right.x * side * 0.5, pt.y + 4.9, bz - right.z * side * 0.5)
       world.add(pLight)
     }
@@ -73,7 +73,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   // 2. City & Residential Buildings (0m to 480m) + distant skyline under bridge
   const buildingCount = 96
   const boxGeo = new THREE.BoxGeometry(1, 1, 1)
-  const buildingMat = new THREE.MeshStandardMaterial({ color: '#141c28', roughness: 0.88 })
+  const buildingMat = new THREE.MeshStandardMaterial({ color: '#202d42', roughness: 0.88 })
   const buildings = new THREE.InstancedMesh(boxGeo, buildingMat, buildingCount)
   const winMat = new THREE.MeshStandardMaterial({
     color: '#ffe3b3',
@@ -119,7 +119,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   const trunkGeo = new THREE.CylinderGeometry(0.14, 0.22, 2.2, 6)
   const trunkMat = new THREE.MeshStandardMaterial({ color: '#241b14', roughness: 0.95 })
   const crownGeo = new THREE.ConeGeometry(1.7, 5.4, 7)
-  const crownMat = new THREE.MeshStandardMaterial({ color: '#14241c', roughness: 0.92 })
+  const crownMat = new THREE.MeshStandardMaterial({ color: '#263c35', roughness: 0.92 })
 
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount)
   const crowns = new THREE.InstancedMesh(crownGeo, crownMat, treeCount)
@@ -159,7 +159,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   world.add(trunks, crowns)
 
   // 4. Mountain silhouettes around the pass & overlook
-  const mountainMat = new THREE.MeshStandardMaterial({ color: '#0c1320', roughness: 0.96, flatShading: true })
+  const mountainMat = new THREE.MeshStandardMaterial({ color: '#1b2a40', roughness: 0.96, flatShading: true })
   const mountainSpecs = [
     [-160, 15, -1420, 110, 95],
     [175, 18, -1490, 130, 110],
