@@ -100,9 +100,12 @@ export class StarrySky {
       }
     `
     const auroraLayers = [
-      { w: 760, h: 260, x: 0, y: 148, z: -340, opacity: 1 },
-      { w: 620, h: 210, x: -95, y: 188, z: -405, opacity: 0.72 },
-      { w: 700, h: 190, x: 105, y: 122, z: -300, opacity: 0.58 },
+      // A central high veil plus matching left/right curtains frame the road.
+      { w: 760, h: 250, x: 0, y: 150, z: -350, opacity: 0.78 },
+      { w: 590, h: 245, x: -172, y: 158, z: -322, opacity: 1 },
+      { w: 590, h: 245, x: 172, y: 158, z: -322, opacity: 1 },
+      { w: 650, h: 205, x: -235, y: 112, z: -405, opacity: 0.62 },
+      { w: 650, h: 205, x: 235, y: 112, z: -405, opacity: 0.62 },
     ]
     for (const layer of auroraLayers) {
       const material = new THREE.ShaderMaterial({
@@ -116,7 +119,7 @@ export class StarrySky {
       })
       const veil = new THREE.Mesh(new THREE.PlaneGeometry(layer.w, layer.h, 48, 12), material)
       veil.position.set(layer.x, layer.y, layer.z)
-      veil.rotation.y = layer.x * -0.0008
+      veil.rotation.y = layer.x === 0 ? 0 : -Math.sign(layer.x) * 0.28
       veil.renderOrder = 2
       veil.userData.opacity = layer.opacity
       aurora.add(veil)
