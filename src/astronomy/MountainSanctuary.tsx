@@ -17,6 +17,10 @@ export function MountainSanctuary({ onReturn }: Props) {
   const cameraDestination = useRef<{ x: number; y: number; z: number; yaw: number; pitch: number } | null>(null)
   const constellationLayer = useRef<THREE.Group | null>(null)
   const telescopeZoom = useRef(false)
+  const cameraMode = useRef<'first' | 'third'>('first')
+  const moment = useRef<'walk' | 'sit' | 'stargaze'>('walk')
+  const [viewMode, setViewMode] = useState<'first' | 'third'>('first')
+  const [sharedMoment, setSharedMoment] = useState<'walk' | 'sit' | 'stargaze'>('walk')
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
   const [revealed, setRevealed] = useState(false)
@@ -57,6 +61,29 @@ export function MountainSanctuary({ onReturn }: Props) {
 
     const world = new THREE.Group()
     scene.add(world)
+
+    // Two small, fully 3D placeholder characters. Their styling is deliberately
+    // neutral until personal character customization is added later.
+    const makeCharacter = (coat: string, hair: string) => {
+      const group = new THREE.Group()
+      const coatMat = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.82 })
+      const skinMat = new THREE.MeshStandardMaterial({ color: '#c99f82', roughness: 0.9 })
+      const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.95 })
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.72, 4, 8), coatMat)
+      body.position.y = 1.05
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12), skinMat)
+      head.position.y = 1.82
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.275, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat)
+      hairCap.position.y = 1.9
+      const legs = [-0.16, 0.16].map(x => { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 3, 6), new THREE.MeshStandardMaterial({ color: '#202b3d', roughness: 1 })); leg.position.set(x, 0.38, 0); return leg })
+      group.add(body, head, hairCap, ...legs)
+      return group
+    }
+    const characters = new THREE.Group()
+    const firstCharacter = makeCharacter('#b98e68', '#332a2b')
+    const secondCharacter = makeCharacter('#526d82', '#211f2a')
+    characters.add(firstCharacter, secondCharacter)
+    world.add(characters)
     const littleLight = new THREE.PointLight('#ffd69a', 0, 34, 2)
     littleLight.position.set(0, 3.2, -22)
     world.add(littleLight)
@@ -350,6 +377,38 @@ export function MountainSanctuary({ onReturn }: Props) {
         camera.position.z += (-Math.cos(yaw) * forward + Math.sin(yaw) * sideways) * speed
         camera.position.x = THREE.MathUtils.clamp(camera.position.x, -78, 78)
         camera.position.z = THREE.MathUtils.clamp(camera.position.z, -118, 43)
+      }
+      const playerX = camera.position.x
+      const playerZ = camera.position.z
+      const yaw = camera.rotation.y
+      const followX = playerX + Math.cos(yaw) * 2.1
+      const followZ = playerZ + Math.sin(yaw) * 2.1
+      firstCharacter.position.set(playerX, 0, playerZ)
+      secondCharacter.position.set(followX, 0, followZ)
+      firstCharacter.rotation.y = yaw
+      secondCharacter.rotation.y = yaw + Math.PI * 0.08
+      const seated = moment.current !== 'walk'
+      if (seated) {
+        firstCharacter.rotation.x = moment.current === 'stargaze' ? -0.9 : -0.18
+        secondCharacter.rotation.x = moment.current === 'stargaze' ? -0.9 : -0.18
+        firstCharacter.position.y = moment.current === 'stargaze' ? -0.25 : -0.42
+        secondCharacter.position.y = firstCharacter.position.y
+      } else {
+        firstCharacter.rotation.x = 0
+        secondCharacter.rotation.x = 0
+        firstCharacter.position.y = 0
+        secondCharacter.position.y = 0
+      }
+      const thirdPerson = cameraMode.current === 'third'
+      characters.visible = thirdPerson
+      if (thirdPerson) {
+        const desiredX = playerX - Math.sin(yaw) * 8
+        const desiredY = moment.current === 'stargaze' ? 5.2 : 4.2
+        const desiredZ = playerZ + Math.cos(yaw) * 8
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredX, 3.2, delta)
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredY, 3.2, delta)
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredZ, 3.2, delta)
+        camera.lookAt(playerX, moment.current === 'stargaze' ? 12 : 1.2, playerZ - 1)
       }
       renderer.render(scene, camera)
     }
