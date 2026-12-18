@@ -4,6 +4,7 @@ import { load, save, useMedia } from './storage'
 import { Observatory } from './astronomy/Observatory'
 import { AstralRealm } from './astronomy/AstralRealm'
 import { MountainSanctuary } from './astronomy/MountainSanctuary'
+import { HiddenWorlds } from './portals/HiddenWorlds'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -84,6 +85,7 @@ export default function App() {
   const [observatoryReturnPanel, setObservatoryReturnPanel] = useState<Panel | null>(null)
   const [immersiveSky, setImmersiveSky] = useState(false)
   const [mountainSanctuary, setMountainSanctuary] = useState(false)
+  const [hiddenWorldsOpen, setHiddenWorldsOpen] = useState(false)
   const [returnToSkyView, setReturnToSkyView] = useState(false)
   const [selectedSkyTarget, setSelectedSkyTarget] = useState('pleiades')
   const [skyLook, setSkyLook] = useState({ yaw: 0, pitch: 0 })
@@ -111,7 +113,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
 
   const minimal = reduced || staticDrive
-  const paused = panel !== null || immersiveSky || mountainSanctuary
+  const paused = panel !== null || immersiveSky || mountainSanctuary || hiddenWorldsOpen
   const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
   const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
   const voiceNoteIndex = playlist.findIndex(t => t.kind === 'Voice note')
@@ -304,6 +306,7 @@ export default function App() {
       />
 
       {mountainSanctuary && <MountainSanctuary onReturn={() => setMountainSanctuary(false)} />}
+      {hiddenWorldsOpen && <HiddenWorlds onClose={() => setHiddenWorldsOpen(false)} />}
 
       {/* Top HUD */}
       {!immersiveSky && !mountainSanctuary && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
@@ -322,6 +325,10 @@ export default function App() {
           <button className={`${glass} px-0 sm:px-4`} aria-label="Car radio" onClick={() => setPanel('radio')}>
             <Icon name={muted ? 'muted' : 'sound'} />
             <span className="hidden sm:inline">Radio</span>
+          </button>
+          <button className={`${glass} px-0 sm:px-4`} aria-label="Hidden worlds" onClick={() => setHiddenWorldsOpen(true)}>
+            <Icon name="star" />
+            <span className="hidden sm:inline">Worlds</span>
           </button>
           <button className={`${glass} px-0 sm:px-4`} aria-label="Route and milestones" onClick={() => setPanel('route')}>
             <Icon name="route" />
