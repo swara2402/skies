@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoadNetwork } from '../roads/RoadNetwork'
+import { buildHarborPier } from './HarborPier'
 
 export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): THREE.Group {
   const world = new THREE.Group()
@@ -23,6 +24,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   water.rotation.x = -Math.PI / 2
   water.position.set(60, -0.1, -550)
   world.add(water)
+  world.add(buildHarborPier())
 
   // 1. Streetlights along residential, city, and bridge (0m to 770m)
   const lampCount = 72
