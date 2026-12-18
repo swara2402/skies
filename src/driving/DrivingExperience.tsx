@@ -176,7 +176,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(isMobile ? 68 : 66, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(isMobile ? 72 : 70, 1, 0.08, 650)
     // Separate aim rig: the driving view targets the actual road centreline ahead,
     // not a potentially stale steering/body heading.
     const cameraAim = new THREE.Camera()
@@ -323,9 +323,12 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       const forwardX = -Math.sin(vehicle.heading)
       const forwardZ = -Math.cos(vehicle.heading)
       cockpit.cameraMount.position.set(
-        vehicle.position.x + forwardX * 0.24,
-        vehicle.position.y + 1.52,
-        vehicle.position.z + forwardZ * 0.24,
+        // Right-hand-drive eye point: align the view with the actual driver's seat,
+        // not the vehicle centreline. A small forward offset keeps the view inside
+        // the windshield while leaving the dashboard visible below the sightline.
+        vehicle.position.x + 0.24 * Math.cos(vehicle.heading) + forwardX * 0.34,
+        vehicle.position.y + 1.58,
+        vehicle.position.z + 0.24 * Math.sin(vehicle.heading) + forwardZ * 0.34,
       )
 
       if (cur.skyView) {
@@ -336,31 +339,19 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           'YXZ',
         )
       } else {
-        // Aim down the *local* road direction a few metres ahead. A long spline
-        // preview swings the view across bends; pure car-heading aim leaves the
-        // road drifting off-screen when the route curves. Blend only a small,
-        // clamped amount of the nearby road tangent into the driver's heading.
-        const activeSpline = roadNetwork.roads.get(telemetry.roadId) ?? roadNetwork.mainRoad
-        const roadQuery = roadNetwork.queryPosition(vehicle.position, telemetry.roadId)
-        const previewDistance = THREE.MathUtils.clamp(5 + Math.abs(vehicle.speed) * 0.16, 5, 8)
-        const previewDist = Math.min(activeSpline.length, roadQuery.sample.dist + previewDistance)
-        const previewTangent = activeSpline.curve.getTangentAt(previewDist / activeSpline.length).normalize()
-        const roadHeading = Math.atan2(-previewTangent.x, -previewTangent.z)
-        const headingDelta = Math.atan2(
-          Math.sin(roadHeading - vehicle.heading),
-          Math.cos(roadHeading - vehicle.heading),
-        )
-        const cameraHeading = vehicle.speed < -0.2
-          ? vehicle.heading
-          : vehicle.heading + THREE.MathUtils.clamp(headingDelta, -0.30, 0.30) * 0.72
-        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.12, -0.045, 0.045)
-        cameraAim.rotation.set(roadGradePitch, cameraHeading, 0, 'YXZ')
+        // Fixed driver sightline: camera yaw follows the car itself, never a
+        // spline look-ahead. Mixing road tangent into camera yaw makes the world
+        // swing sideways on bends, especially when steering and road curvature differ.
+        // A slight downward bias keeps the road readable while preserving a level horizon.
+        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.12, -0.035, 0.035)
+        cameraAim.rotation.set(-0.045 + roadGradePitch, vehicle.heading, 0, 'YXZ')
       }
 
-      // Faster rotational response prevents the view lagging behind the steering.
+      // Smooth, critically damped-feeling response: quick enough to stay behind
+      // the steering, restrained enough not to whip the horizon across the screen.
       cockpit.cameraMount.quaternion.slerp(
         cameraAim.quaternion,
-        1 - Math.exp(-15 * rawDelta),
+        1 - Math.exp(-9 * rawDelta),
       )
 
       // Dashboard glow: illuminates on start, dims when parked at final overlook
