@@ -175,5 +175,123 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
     world.add(m)
   }
 
+
+  // 5. Continuous roadside reflectors: small warm markers make bends legible
+  // without turning the night drive into a brightly lit arcade track.
+  const reflectorCount = Math.floor(main.length / 22) * 2;
+  const reflectorGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.72, 6);
+  const reflectorPostMat = new THREE.MeshStandardMaterial({ color: '#303846', roughness: 0.72 });
+  const reflectorCapMat = new THREE.MeshStandardMaterial({
+    color: '#ffe5b5',
+    emissive: '#d99d50',
+    emissiveIntensity: 1.25,
+    roughness: 0.3,
+  });
+  const reflectorPosts = new THREE.InstancedMesh(reflectorGeo, reflectorPostMat, reflectorCount);
+  const reflectorCaps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.12, 0.08), reflectorCapMat, reflectorCount);
+  let reflectorIndex = 0;
+  for (let dist = 22; dist < main.length - 12; dist += 22) {
+    const pt = main.curve.getPointAt(dist / main.length);
+    const tangent = main.curve.getTangentAt(dist / main.length).normalize();
+    const right = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(0, 1, 0)).normalize();
+    for (const side of [-1, 1]) {
+      dummy.position.copy(pt).addScaledVector(right, side * 4.55);
+      dummy.position.y += 0.36;
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      reflectorPosts.setMatrixAt(reflectorIndex, dummy.matrix);
+      dummy.position.y += 0.28;
+      dummy.position.addScaledVector(right, -side * 0.035);
+      dummy.updateMatrix();
+      reflectorCaps.setMatrixAt(reflectorIndex, dummy.matrix);
+      reflectorIndex++;
+    }
+  }
+  reflectorPosts.count = reflectorIndex;
+  reflectorCaps.count = reflectorIndex;
+  reflectorPosts.instanceMatrix.needsUpdate = true;
+  reflectorCaps.instanceMatrix.needsUpdate = true;
+  world.add(reflectorPosts, reflectorCaps);
+
+  // 6. The bridge gets a recognisable silhouette: paired pylons and fine
+  // suspension cables above the elevated crossing, with no traffic.
+  const bridgeMat = new THREE.MeshStandardMaterial({ color: '#344154', metalness: 0.42, roughness: 0.48 });
+  const cableMat = new THREE.LineBasicMaterial({ color: '#9aaec8', transparent: true, opacity: 0.42 });
+  for (const towerDist of [555, 690]) {
+    const t = towerDist / main.length;
+    const pt = main.curve.getPointAt(t);
+    const tangent = main.curve.getTangentAt(t).normalize();
+    const right = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(0, 1, 0)).normalize();
+    for (const side of [-1, 1]) {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.9, 18, 1.05), bridgeMat);
+      tower.position.copy(pt).addScaledVector(right, side * 5.15);
+      tower.position.y += 8.8;
+      world.add(tower);
+
+      const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.48, 0.62), bridgeMat);
+      crossBeam.position.copy(pt);
+      crossBeam.position.y += 16.9;
+      world.add(crossBeam);
+
+      for (const anchorDist of [towerDist - 48, towerDist - 28, towerDist + 28, towerDist + 48]) {
+        const anchor = main.curve.getPointAt(anchorDist / main.length);
+        const anchorTan = main.curve.getTangentAt(anchorDist / main.length).normalize();
+        const anchorRight = new THREE.Vector3().crossVectors(anchorTan, new THREE.Vector3(0, 1, 0)).normalize();
+        const cableStart = pt.clone().addScaledVector(right, side * 5.15);
+        cableStart.y += 17.4;
+        const cableEnd = anchor.clone().addScaledVector(anchorRight, side * 4.7);
+        cableEnd.y += 1.1;
+        const cableGeo = new THREE.BufferGeometry().setFromPoints([cableStart, cableEnd]);
+        world.add(new THREE.Line(cableGeo, cableMat));
+      }
+    }
+  }
+
+  // 7. Layered mountain silhouettes create real depth beyond the final road.
+  // These are intentionally low-detail horizon forms to stay light on phones.
+  const ridgeSpecs = [
+    { x: -330, z: -1830, width: 230, height: 118, y: 12 },
+    { x: 315, z: -1880, width: 255, height: 145, y: 10 },
+    { x: -275, z: -2110, width: 290, height: 170, y: 5 },
+    { x: 270, z: -2200, width: 320, height: 190, y: 3 },
+    { x: 0, z: -2390, width: 390, height: 205, y: 0 },
+  ];
+  const farRidgeMat = new THREE.MeshStandardMaterial({ color: '#111d31', roughness: 1, flatShading: true });
+  const nearRidgeMat = new THREE.MeshStandardMaterial({ color: '#182840', roughness: 1, flatShading: true });
+  ridgeSpecs.forEach((ridge, index) => {
+    const shape = new THREE.Mesh(
+      new THREE.ConeGeometry(ridge.width, ridge.height, 7),
+      index < 2 ? nearRidgeMat : farRidgeMat,
+    );
+    shape.position.set(ridge.x, ridge.y + ridge.height * 0.38, ridge.z);
+    shape.rotation.y = index * 0.37;
+    world.add(shape);
+  });
+
+  // 8. Low rocks and scrub break up the repeated tree line and soften the
+  // transition from forest to exposed mountain terrain.
+  const rockCount = isMobile ? 48 : 96;
+  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+  const rockMat = new THREE.MeshStandardMaterial({ color: '#293344', roughness: 0.98, flatShading: true });
+  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockCount);
+  for (let i = 0; i < rockCount; i++) {
+    const dist = 820 + (i / rockCount) * 940;
+    const t = dist / main.length;
+    const pt = main.curve.getPointAt(t);
+    const tangent = main.curve.getTangentAt(t).normalize();
+    const right = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(0, 1, 0)).normalize();
+    const side = i % 2 === 0 ? 1 : -1;
+    const lateral = 12 + ((i * 19) % 23);
+    dummy.position.copy(pt).addScaledVector(right, side * lateral);
+    dummy.position.y += 0.35 + (i % 3) * 0.12;
+    const scale = 0.45 + (i % 5) * 0.16;
+    dummy.scale.set(scale * 1.45, scale * 0.72, scale);
+    dummy.rotation.set((i % 4) * 0.12, i * 0.73, (i % 3) * 0.08);
+    dummy.updateMatrix();
+    rocks.setMatrixAt(i, dummy.matrix);
+  }
+  rocks.instanceMatrix.needsUpdate = true;
+  world.add(rocks);
+
   return world
 }
