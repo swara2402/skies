@@ -6,7 +6,6 @@ export class StarrySky {
   private milkyMaterial: THREE.PointsMaterial
   private shootingStar: THREE.Line
   private shootingMat: THREE.LineBasicMaterial
-  private shootProgress = -1
   private nextShootIn = 2.2
   private auroraUniforms: { time: { value: number }; visibility: { value: number } } | null = null
   private shootingStars: { line: THREE.Line; material: THREE.LineBasicMaterial; progress: number; speed: number; start: THREE.Vector3; drift: THREE.Vector3 }[] = []
