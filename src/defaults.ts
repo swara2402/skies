@@ -33,13 +33,13 @@ export const defaults: Content = {
 
 export const scenes = [
   { name: 'The car is waiting', region: 'A quiet city street', until: 0 },
-  { name: 'Leaving the city', region: 'The city edge', until: 15 },
-  { name: 'The little things', region: 'The back roads', until: 34 },
-  { name: 'Things I remember', region: 'Beyond the city lights', until: 53 },
-  { name: 'The quiet stretch', region: 'The open highway', until: 77 },
-  { name: 'Roads we could take', region: 'The mountain pass', until: 98 },
-  { name: 'The viewpoint', region: 'Pulling off the road', until: 111 },
-  { name: 'Somewhere under the same stars', region: 'The mountain overlook', until: Infinity },
+  { name: 'The City Edge', region: 'City streets', until: 15 },
+  { name: 'The Bridge', region: 'Elevated crossing', until: 34 },
+  { name: 'The Quiet Road', region: 'Winding back road', until: 53 },
+  { name: 'The Forest Road', region: 'Tree-lined highway', until: 77 },
+  { name: 'The Mountain Climb', region: 'Mountain pass', until: 98 },
+  { name: 'The Final Viewpoint', region: 'Mountain overlook', until: 111 },
+  { name: 'The Final Viewpoint', region: 'Mountain overlook', until: Infinity },
 ]
 export const PARK = 98
 export const FINISH = 111
