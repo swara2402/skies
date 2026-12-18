@@ -63,28 +63,49 @@ export function MountainSanctuary({ onReturn }: Props) {
     const world = new THREE.Group()
     scene.add(world)
 
-    // Two small, fully 3D placeholder characters. Their styling is deliberately
-    // neutral until personal character customization is added later.
-    const makeCharacter = (coat: string, hair: string) => {
-      const group = new THREE.Group()
+    // Lightweight procedural character rigs: articulated arms and legs allow
+    // walking, seated and reclining poses without external animation assets.
+    type CharacterRig = { root: THREE.Group; torso: THREE.Mesh; head: THREE.Mesh; leftArm: THREE.Group; rightArm: THREE.Group; leftLeg: THREE.Group; rightLeg: THREE.Group }
+    const makeCharacter = (coat: string, hair: string): CharacterRig => {
+      const root = new THREE.Group()
       const coatMat = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.82 })
       const skinMat = new THREE.MeshStandardMaterial({ color: '#c99f82', roughness: 0.9 })
       const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.95 })
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.72, 4, 8), coatMat)
-      body.position.y = 1.05
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12), skinMat)
+      const trouserMat = new THREE.MeshStandardMaterial({ color: '#202b3d', roughness: 1 })
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.72, 4, 10), coatMat)
+      torso.position.y = 1.05
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 14), skinMat)
       head.position.y = 1.82
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.275, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat)
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.278, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat)
       hairCap.position.y = 1.9
-      const legs = [-0.16, 0.16].map(x => { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 3, 6), new THREE.MeshStandardMaterial({ color: '#202b3d', roughness: 1 })); leg.position.set(x, 0.38, 0); return leg })
-      group.add(body, head, hairCap, ...legs)
-      return group
+      const makeLimb = (x: number, y: number, material: THREE.Material, radius: number, length: number) => {
+        const pivot = new THREE.Group()
+        pivot.position.set(x, y, 0)
+        const limb = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 4, 8), material)
+        limb.position.y = -length * 0.5 - radius
+        pivot.add(limb)
+        root.add(pivot)
+        return pivot
+      }
+      const leftArm = makeLimb(-0.39, 1.39, coatMat, 0.105, 0.42)
+      const rightArm = makeLimb(0.39, 1.39, coatMat, 0.105, 0.42)
+      const leftLeg = makeLimb(-0.16, 0.62, trouserMat, 0.12, 0.48)
+      const rightLeg = makeLimb(0.16, 0.62, trouserMat, 0.12, 0.48)
+      root.add(torso, head, hairCap)
+      return { root, torso, head, leftArm, rightArm, leftLeg, rightLeg }
     }
     const characters = new THREE.Group()
-    const firstCharacter = makeCharacter('#b98e68', '#332a2b')
-    const secondCharacter = makeCharacter('#526d82', '#211f2a')
+    const firstRig = makeCharacter('#b98e68', '#332a2b')
+    const secondRig = makeCharacter('#526d82', '#211f2a')
+    const firstCharacter = firstRig.root
+    const secondCharacter = secondRig.root
     characters.add(firstCharacter, secondCharacter)
     world.add(characters)
+    // A soft shared stargazing blanket marks the place where the pair settles.
+    const blanket = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.7), new THREE.MeshStandardMaterial({ color: '#26364a', roughness: 0.96, side: THREE.DoubleSide, emissive: '#18283a', emissiveIntensity: 0.18 }))
+    blanket.rotation.x = -Math.PI / 2
+    blanket.position.set(0, 0.035, 0)
+    characters.add(blanket)
     const littleLight = new THREE.PointLight('#ffd69a', 0, 34, 2)
     littleLight.position.set(0, 3.2, -22)
     world.add(littleLight)
@@ -388,15 +409,38 @@ export function MountainSanctuary({ onReturn }: Props) {
       secondCharacter.position.set(followX, 0, followZ)
       firstCharacter.rotation.y = yaw
       secondCharacter.rotation.y = yaw + Math.PI * 0.08
-      const seated = moment.current !== 'walk'
+      const seated = moment.current === 'sit'
+      const reclining = moment.current === 'stargaze'
+      const moving = Boolean(forward || sideways) && !seated && !reclining
+      const walkCycle = t * 7.5
+      ;[firstRig, secondRig].forEach((rig, index) => {
+        const phase = walkCycle + index * 0.8
+        const swing = moving ? Math.sin(phase) * 0.48 : 0
+        rig.leftLeg.rotation.x = seated ? 1.28 : reclining ? 0 : swing
+        rig.rightLeg.rotation.x = seated ? 1.28 : reclining ? 0 : -swing
+        rig.leftArm.rotation.x = seated ? -0.72 : reclining ? 0 : -swing * 0.72
+        rig.rightArm.rotation.x = seated ? -0.72 : reclining ? 0 : swing * 0.72
+        rig.torso.rotation.x = seated ? -0.16 : reclining ? 0 : 0
+        rig.head.rotation.x = reclining ? 0.08 : 0
+        rig.root.position.y = moving ? Math.abs(Math.sin(phase * 2)) * 0.055 : 0
+        if (reclining) {
+          rig.root.rotation.x = -Math.PI / 2
+          rig.root.position.y = 0.24
+        } else {
+          rig.root.rotation.x = 0
+        }
+      })
       if (seated) {
-        firstCharacter.rotation.x = moment.current === 'stargaze' ? -0.9 : -0.18
-        secondCharacter.rotation.x = moment.current === 'stargaze' ? -0.9 : -0.18
-        firstCharacter.position.y = moment.current === 'stargaze' ? -0.25 : -0.42
-        secondCharacter.position.y = firstCharacter.position.y
+        firstCharacter.position.y = -0.48
+        secondCharacter.position.y = -0.48
+        firstRig.leftLeg.rotation.x = 1.32
+        firstRig.rightLeg.rotation.x = 1.32
+        secondRig.leftLeg.rotation.x = 1.32
+        secondRig.rightLeg.rotation.x = 1.32
+      } else if (reclining) {
+        firstCharacter.position.y = 0.18
+        secondCharacter.position.y = 0.18
       } else {
-        firstCharacter.rotation.x = 0
-        secondCharacter.rotation.x = 0
         firstCharacter.position.y = 0
         secondCharacter.position.y = 0
       }
@@ -409,7 +453,7 @@ export function MountainSanctuary({ onReturn }: Props) {
         camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredX, 3.2, delta)
         camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredY, 3.2, delta)
         camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredZ, 3.2, delta)
-        camera.lookAt(playerX, moment.current === 'stargaze' ? 12 : 1.2, playerZ - 1)
+        camera.lookAt(playerX, moment.current === 'stargaze' ? 0.8 : moment.current === 'sit' ? 0.95 : 1.2, playerZ - 1)
       } else {
         camera.position.copy(explorerPosition)
         camera.rotation.y = look.current.yaw
