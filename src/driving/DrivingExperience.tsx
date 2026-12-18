@@ -176,7 +176,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(isMobile ? 72 : 70, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(isMobile ? 68 : 66, 1, 0.08, 650)
     // Separate aim rig: the driving view targets the actual road centreline ahead,
     // not a potentially stale steering/body heading.
     const cameraAim = new THREE.Camera()
@@ -343,11 +343,34 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         // the road drift into a screen corner.
         const roadQuery = roadNetwork.queryPosition(vehicle.position, telemetry.roadId)
         const activeSpline = roadNetwork.roads.get(telemetry.roadId) ?? roadNetwork.mainRoad
-        const lookAhead = THREE.MathUtils.clamp(24 + Math.abs(vehicle.speed) * 1.1, 24, 38)
+
+        // Use a shorter, speed-sensitive preview so tight bends do not pull the
+        // camera toward a distant chord across the inside of the curve.
+        const lookAhead = THREE.MathUtils.clamp(10 + Math.abs(vehicle.speed) * 0.48, 10, 20)
         const lookAheadDist = Math.min(activeSpline.length, roadQuery.sample.dist + lookAhead)
-        const lookAheadPoint = activeSpline.curve.getPointAt(lookAheadDist / activeSpline.length)
+        const lookAheadT = lookAheadDist / activeSpline.length
+        const lookAheadPoint = activeSpline.curve.getPointAt(lookAheadT)
+        const futureTangent = activeSpline.curve.getTangentAt(lookAheadT).normalize()
+
+        // Keep the driver's view aligned with the car, while gently anticipating
+        // the road's next direction. Never swing the view sideways to chase a
+        // far-away spline point when entering a turn.
+        const carForward = new THREE.Vector3(-Math.sin(vehicle.heading), 0, -Math.cos(vehicle.heading))
+        const roadForward = new THREE.Vector3(futureTangent.x, 0, futureTangent.z).normalize()
+        if (roadForward.dot(carForward) < 0) roadForward.negate()
+        const turnAngle = Math.acos(THREE.MathUtils.clamp(carForward.dot(roadForward), -1, 1))
+        const anticipation = THREE.MathUtils.clamp(0.12 + turnAngle * 0.22, 0.12, 0.28)
+        const aimDirection = carForward.lerp(roadForward, anticipation).normalize()
+        const aimPoint = cockpit.cameraMount.position.clone().addScaledVector(aimDirection, 24)
+        // A small amount of road elevation anticipation helps on climbs without
+        // pitching the camera down into the bonnet or rolling the horizon.
+        aimPoint.y = THREE.MathUtils.lerp(
+          cockpit.cameraMount.position.y,
+          lookAheadPoint.y + 1.2,
+          0.28,
+        )
         cameraAim.position.copy(cockpit.cameraMount.position)
-        cameraAim.lookAt(lookAheadPoint)
+        cameraAim.lookAt(aimPoint)
       }
 
       cockpit.cameraMount.quaternion.slerp(
