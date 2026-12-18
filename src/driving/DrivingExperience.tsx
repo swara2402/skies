@@ -176,7 +176,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(isMobile ? 72 : 70, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(isMobile ? 64 : 62, 1, 0.08, 650)
     // Separate aim rig: the driving view targets the actual road centreline ahead,
     // not a potentially stale steering/body heading.
     const cameraAim = new THREE.Camera()
@@ -340,9 +340,11 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         // Fixed driver sightline: camera yaw follows the car itself, never a
         // spline look-ahead. Mixing road tangent into camera yaw makes the world
         // swing sideways on bends, especially when steering and road curvature differ.
-        // A slight downward bias keeps the road readable while preserving a level horizon.
-        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.12, -0.035, 0.035)
-        cameraAim.rotation.set(-0.045 + roadGradePitch, vehicle.heading, 0, 'YXZ')
+        // Aim meaningfully down through the windshield: the previous near-horizontal
+        // pitch left the horizon at the bottom of the screen and wasted most of
+        // the view on sky. Keep the horizon level while bringing the road into view.
+        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
+        cameraAim.rotation.set(-0.15 + roadGradePitch, vehicle.heading, 0, 'YXZ')
       }
 
       // Smooth, critically damped-feeling response: quick enough to stay behind
