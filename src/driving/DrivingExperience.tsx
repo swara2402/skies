@@ -220,6 +220,10 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
 
     const cockpit = new CockpitModel()
     cockpit.cameraMount.add(camera)
+    // Keep the driver's camera independent from chassis pitch/roll so the horizon stays level.
+    // It follows the vehicle's position and heading, while the cockpit body can still lean.
+    cockpit.cameraMount.rotation.order = 'YXZ'
+    scene.add(cockpit.cameraMount)
     scene.add(cockpit.group)
 
     const input = new VehicleInput()
@@ -311,11 +315,20 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           ? 0
           : Math.sin(now * 0.018) * 0.0025 + telemetry.boundaryBump * 0.012
       camera.position.set(0, shake, 0)
-      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, cur.skyView ? -1.16 + cur.skyLook.pitch : -0.025, 3.8, rawDelta)
-      cockpit.cameraMount.rotation.y = THREE.MathUtils.damp(cockpit.cameraMount.rotation.y, cur.skyView ? cur.skyLook.yaw : 0, 3.8, rawDelta)
-      // Keep the driver's horizon composed when the chassis leans through a bend.
-      // The car still has physical body roll; the camera gently counter-rotates it.
-      cockpit.cameraMount.rotation.z = THREE.MathUtils.damp(cockpit.cameraMount.rotation.z, cur.skyView ? 0 : -vehicle.bodyRoll * 0.7, 4.5, rawDelta)
+      // Driver-eye camera: world-space follow prevents the cockpit's body pitch/roll
+      // from tilting the horizon. Heading still tracks the car smoothly through bends.
+      const forwardX = -Math.sin(vehicle.heading)
+      const forwardZ = -Math.cos(vehicle.heading)
+      cockpit.cameraMount.position.set(
+        vehicle.position.x + forwardX * 0.34,
+        vehicle.position.y + 1.42,
+        vehicle.position.z + forwardZ * 0.34,
+      )
+      const targetYaw = vehicle.heading + (cur.skyView ? cur.skyLook.yaw : 0)
+      const targetPitch = cur.skyView ? -1.16 + cur.skyLook.pitch : -0.018
+      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, targetPitch, 4.2, rawDelta)
+      cockpit.cameraMount.rotation.y = THREE.MathUtils.damp(cockpit.cameraMount.rotation.y, targetYaw, 4.2, rawDelta)
+      cockpit.cameraMount.rotation.z = THREE.MathUtils.damp(cockpit.cameraMount.rotation.z, 0, 5.5, rawDelta)
 
       // Dashboard glow: illuminates on start, dims when parked at final overlook
       const atFinalParked =
