@@ -12,6 +12,8 @@ export function MountainSanctuary({ onReturn }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
   const look = useRef({ yaw: 0, pitch: 0 })
+  const move = useRef({ forward: false, backward: false, left: false, right: false })
+  const keepsakeLight = useRef<THREE.PointLight | null>(null)
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
 
@@ -23,7 +25,7 @@ export function MountainSanctuary({ onReturn }: Props) {
     scene.background = new THREE.Color('#07101e')
     scene.fog = new THREE.FogExp2('#101a2b', 0.0019)
     const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 1400)
-    camera.position.set(0, 7, 28)
+    camera.position.set(0, 7, 46)
     const renderer = new THREE.WebGLRenderer({ antialias: window.innerWidth > 700, powerPreference: 'high-performance' })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.25 : 1.6))
     renderer.setSize(el.clientWidth, el.clientHeight)
@@ -42,6 +44,10 @@ export function MountainSanctuary({ onReturn }: Props) {
 
     const world = new THREE.Group()
     scene.add(world)
+    const littleLight = new THREE.PointLight('#ffd69a', 0, 34, 2)
+    littleLight.position.set(0, 3.2, -22)
+    world.add(littleLight)
+    keepsakeLight.current = littleLight
 
     // Vast mountain silhouettes: overlapping ridges create a deep open horizon.
     const ridgeSets = [
@@ -179,6 +185,24 @@ export function MountainSanctuary({ onReturn }: Props) {
     }))
     world.add(dust)
 
+    const onKeyDown = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) event.preventDefault()
+      if (key === 'w' || key === 'arrowup') move.current.forward = true
+      if (key === 's' || key === 'arrowdown') move.current.backward = true
+      if (key === 'a' || key === 'arrowleft') move.current.left = true
+      if (key === 'd' || key === 'arrowright') move.current.right = true
+    }
+    const onKeyUp = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      if (key === 'w' || key === 'arrowup') move.current.forward = false
+      if (key === 's' || key === 'arrowdown') move.current.backward = false
+      if (key === 'a' || key === 'arrowleft') move.current.left = false
+      if (key === 'd' || key === 'arrowright') move.current.right = false
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+
     const resize = () => {
       if (!el.clientWidth || !el.clientHeight) return
       camera.aspect = el.clientWidth / el.clientHeight
@@ -197,6 +221,16 @@ export function MountainSanctuary({ onReturn }: Props) {
       dust.position.y = Math.sin(t * 0.2) * 0.4
       camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, look.current.yaw, 3.2, 1 / 60)
       camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, look.current.pitch, 3.2, 1 / 60)
+      const speed = 13 * Math.min(clock.getDelta() * 60, 1.8) / 60
+      const forward = Number(move.current.forward) - Number(move.current.backward)
+      const sideways = Number(move.current.right) - Number(move.current.left)
+      if (forward || sideways) {
+        const yaw = camera.rotation.y
+        camera.position.x += (Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * speed
+        camera.position.z += (-Math.cos(yaw) * forward + Math.sin(yaw) * sideways) * speed
+        camera.position.x = THREE.MathUtils.clamp(camera.position.x, -78, 78)
+        camera.position.z = THREE.MathUtils.clamp(camera.position.z, -118, 43)
+      }
       renderer.render(scene, camera)
     }
     animate()
@@ -204,6 +238,9 @@ export function MountainSanctuary({ onReturn }: Props) {
     return () => {
       cancelAnimationFrame(raf)
       observer.disconnect()
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+      keepsakeLight.current = null
       scene.traverse(object => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry.dispose()
@@ -215,6 +252,10 @@ export function MountainSanctuary({ onReturn }: Props) {
       renderer.domElement.remove()
     }
   }, [])
+
+  function setMovement(direction: 'forward' | 'backward' | 'left' | 'right', active: boolean) {
+    move.current[direction] = active
+  }
 
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
@@ -248,11 +289,19 @@ export function MountainSanctuary({ onReturn }: Props) {
         <p className="max-w-xl font-display text-2xl leading-snug text-[#fff0db] sm:text-4xl">No more miles to cover.<br /><em className="text-[#e7c99a]">Just a sky big enough to hold everything.</em></p>
         <p className="max-w-lg text-xs leading-relaxed text-[#d5d9e2] sm:text-sm">Take your time. Look around. This little world is yours to wander in.</p>
         <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
-          <button onClick={() => setKeptLight(value => !value)} className="rounded-full border border-[#e6d0a8]/65 bg-[#d4ad72]/20 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/35">{keptLight ? 'YOUR LIGHT IS HERE ✦' : 'LEAVE A LITTLE LIGHT ✦'}</button>
+          <button onClick={() => setKeptLight(value => { const next = !value; if (keepsakeLight.current) keepsakeLight.current.intensity = next ? 5 : 0; return next })} className="rounded-full border border-[#e6d0a8]/65 bg-[#d4ad72]/20 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/35">{keptLight ? 'YOUR LIGHT IS HERE ✦' : 'LEAVE A LITTLE LIGHT ✦'}</button>
           <button onClick={() => setShowWords(value => !value)} className="rounded-full border border-white/25 bg-[#0a1422]/55 px-5 py-3 text-[10px] tracking-[.13em] text-[#f0e8db] backdrop-blur-md hover:bg-[#17253a]">{showWords ? 'HIDE THE NOTE' : 'A LITTLE NOTE'}</button>
         </div>
         {(keptLight || showWords) && <p className="max-w-md text-xs leading-relaxed text-[#f1d9ad] motion-safe:animate-[arrive_.7s_both]">{keptLight ? 'A small light, kept here beneath the same endless sky.' : 'If the world ever feels too loud, remember there is a quiet place waiting beneath the stars.'}</p>}
-        <p className="text-[9px] text-[#aeb8c8]">Drag anywhere to look around · The journey is paused safely</p>
+        <p className="text-[9px] text-[#aeb8c8]">Drag to look · WASD / arrows to walk · The journey is paused safely</p>
+        <div className="pointer-events-auto grid grid-cols-3 gap-1 sm:hidden" aria-label="Walk controls">
+          <span />
+          <button aria-label="Walk forward" onPointerDown={() => setMovement('forward', true)} onPointerUp={() => setMovement('forward', false)} onPointerLeave={() => setMovement('forward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↑</button>
+          <span />
+          <button aria-label="Walk left" onPointerDown={() => setMovement('left', true)} onPointerUp={() => setMovement('left', false)} onPointerLeave={() => setMovement('left', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">←</button>
+          <button aria-label="Walk backward" onPointerDown={() => setMovement('backward', true)} onPointerUp={() => setMovement('backward', false)} onPointerLeave={() => setMovement('backward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↓</button>
+          <button aria-label="Walk right" onPointerDown={() => setMovement('right', true)} onPointerUp={() => setMovement('right', false)} onPointerLeave={() => setMovement('right', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">→</button>
+        </div>
       </div>
     </section>
   )
