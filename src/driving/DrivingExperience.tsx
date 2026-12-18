@@ -328,7 +328,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         // the windshield while leaving the dashboard visible below the sightline.
         vehicle.position.x + 0.24 * Math.cos(vehicle.heading) + forwardX * 0.34,
         vehicle.position.y + 1.58,
-        vehicle.position.z + 0.24 * Math.sin(vehicle.heading) + forwardZ * 0.34,
+        vehicle.position.z - 0.24 * Math.sin(vehicle.heading) + forwardZ * 0.34,
       )
 
       if (cur.skyView) {
