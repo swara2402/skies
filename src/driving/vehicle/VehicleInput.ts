@@ -9,6 +9,7 @@ export interface InputState {
 
 export class VehicleInput {
   private keys = new Set<string>()
+  private reverseSelected = false
   readonly touch: InputState = {
     throttle: false,
     brake: false,
@@ -32,6 +33,7 @@ export class VehicleInput {
     this.enabled = enabled
     if (!enabled) {
       this.keys.clear()
+      this.reverseSelected = false
       this.resetTouch()
     }
   }
@@ -72,7 +74,7 @@ export class VehicleInput {
       steerLeft: this.keys.has('a') || this.keys.has('arrowleft') || this.touch.steerLeft,
       steerRight: this.keys.has('d') || this.keys.has('arrowright') || this.touch.steerRight,
       handbrake: this.keys.has(' ') || this.touch.handbrake,
-      reverseToggle: this.keys.has('r') || this.touch.reverseToggle,
+      reverseToggle: this.reverseSelected || this.touch.reverseToggle,
     }
   }
 
@@ -84,6 +86,12 @@ export class VehicleInput {
     if (key === 'escape') {
       e.preventDefault()
       this.onPauseCallback?.()
+      return
+    }
+    if (key === 'r') {
+      if (!this.enabled) return
+      this.reverseSelected = !this.reverseSelected
+      e.preventDefault()
       return
     }
     if (key === 'l') {
@@ -107,6 +115,7 @@ export class VehicleInput {
 
   private handleBlur = () => {
     this.keys.clear()
+    this.reverseSelected = false
     this.resetTouch()
   }
 
