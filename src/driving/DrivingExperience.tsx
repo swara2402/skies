@@ -337,21 +337,11 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           'YXZ',
         )
       } else {
-        // Aim at a point on the road centreline ahead of the car, rather than
-        // merely following the vehicle heading. This corrects lateral drift in
-        // the view so the road stays in the middle of the windshield on bends.
-        const roadQuery = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId)
-        const roadFrame = roadQuery.sample
-        const activeSpline = roadNetwork.roads.get(roadQuery.roadId) ?? roadNetwork.mainRoad
-        const lookAheadT = THREE.MathUtils.clamp(
-          roadFrame.t + 18 / activeSpline.length,
-          0,
-          1,
-        )
-        const roadLookAhead = activeSpline.curve.getPointAt(lookAheadT)
-        const aimDx = roadLookAhead.x - vehicle.position.x
-        const aimDz = roadLookAhead.z - vehicle.position.z
-        const roadHeading = Math.atan2(-aimDx, -aimDz)
+        // Keep the car position untouched, but aim the driver's sightline down
+        // the active route. This puts the road on the windshield centreline while
+        // the damped quaternion below prevents abrupt camera snaps on bends.
+        const roadFrame = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
+        const roadHeading = Math.atan2(-roadFrame.tangent.x, -roadFrame.tangent.z)
         const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
         cameraAim.rotation.set(-0.19 + roadGradePitch, roadHeading, 0, 'YXZ')
       }
