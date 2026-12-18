@@ -17,6 +17,8 @@ export function MountainSanctuary({ onReturn }: Props) {
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
   const [revealed, setRevealed] = useState(false)
+  const [nearbySpot, setNearbySpot] = useState<string | null>(null)
+  const [discoveryMessage, setDiscoveryMessage] = useState('')
 
   useEffect(() => {
     const timer = window.setTimeout(() => setRevealed(true), 1800)
@@ -109,6 +111,43 @@ export function MountainSanctuary({ onReturn }: Props) {
       }
     }
 
+    // Discoverable destinations: a telescope, a lakeside bench, and a quiet hill.
+    const telescope = new THREE.Group()
+    const telescopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 4.8, 12), new THREE.MeshStandardMaterial({ color: '#b9a27e', metalness: 0.72, roughness: 0.28 }))
+    telescopeTube.rotation.z = Math.PI / 2 - 0.42
+    telescopeTube.position.y = 2.4
+    telescope.add(telescopeTube)
+    const telescopeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 2.4, 8), new THREE.MeshStandardMaterial({ color: '#343b48', metalness: 0.5, roughness: 0.55 }))
+    telescopeStand.position.y = 0.9
+    telescope.add(telescopeStand)
+    telescope.position.set(8, 0, -76)
+    world.add(telescope)
+    const telescopeGlow = new THREE.PointLight('#e6c995', 2.5, 12)
+    telescopeGlow.position.set(8, 2.2, -76)
+    world.add(telescopeGlow)
+    const bench = new THREE.Group()
+    const benchMat = new THREE.MeshStandardMaterial({ color: '#66513d', roughness: 0.9 })
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 1.2), benchMat)
+    seat.position.y = 1.2
+    const back = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.2, 0.22), benchMat)
+    back.position.set(0, 1.85, 0.48)
+    bench.add(seat, back)
+    for (const x of [-2, 2]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.2, 0.22), benchMat); leg.position.set(x, 0.6, 0); bench.add(leg) }
+    bench.position.set(-11, -0.1, -105)
+    world.add(bench)
+    const benchGlow = new THREE.PointLight('#e6c995', 1.8, 16)
+    benchGlow.position.set(-11, 2.4, -105)
+    world.add(benchGlow)
+    const hillMarker = new THREE.Group()
+    const hillRing = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.1, 8, 48), new THREE.MeshBasicMaterial({ color: '#d9c39d', transparent: true, opacity: 0.8 }))
+    hillRing.rotation.x = Math.PI / 2
+    hillRing.position.y = 0.15
+    hillMarker.add(hillRing)
+    const hillGlow = new THREE.PointLight('#d9c39d', 2.2, 18)
+    hillGlow.position.y = 2
+    hillMarker.add(hillGlow)
+    hillMarker.position.set(36, 0, -88)
+    world.add(hillMarker)
     // Sparse pine silhouettes frame the view while keeping the sky completely open.
     const treeTrunk = new THREE.CylinderGeometry(0.16, 0.22, 2.6, 6)
     const treeCrown = new THREE.ConeGeometry(1.7, 5.8, 7)
@@ -232,6 +271,9 @@ export function MountainSanctuary({ onReturn }: Props) {
       const speed = 13 * delta
       const forward = Number(move.current.forward) - Number(move.current.backward)
       const sideways = Number(move.current.right) - Number(move.current.left)
+      const spots = [{ id: 'telescope', x: 8, z: -76 }, { id: 'lakeside', x: -11, z: -105 }, { id: 'stargazing hill', x: 36, z: -88 }]
+      const nearest = spots.find(spot => Math.hypot(camera.position.x - spot.x, camera.position.z - spot.z) < 11)?.id ?? null
+      setNearbySpot(current => current === nearest ? current : nearest)
       if (forward || sideways) {
         const yaw = camera.rotation.y
         camera.position.x += (Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * speed
@@ -260,6 +302,12 @@ export function MountainSanctuary({ onReturn }: Props) {
       renderer.domElement.remove()
     }
   }, [])
+
+  function exploreSpot() {
+    if (nearbySpot === 'telescope') { look.current = { yaw: 0.1, pitch: -0.12 }; setDiscoveryMessage('Through the telescope, the stars feel close enough to keep. Look toward the moon and choose any constellation you like.') }
+    else if (nearbySpot === 'lakeside') setDiscoveryMessage('A little place to sit beside the water. Moonlight stretches across the lake, and for a moment there is nowhere else to be.')
+    else if (nearbySpot === 'stargazing hill') setDiscoveryMessage('You found the quiet hill above the lake. The trees fall away here, leaving the whole night sky open.')
+  }
 
   function setMovement(direction: 'forward' | 'backward' | 'left' | 'right', active: boolean) {
     move.current[direction] = active
@@ -302,7 +350,15 @@ export function MountainSanctuary({ onReturn }: Props) {
           <button onClick={() => setShowWords(value => !value)} className="rounded-full border border-white/25 bg-[#0a1422]/55 px-5 py-3 text-[10px] tracking-[.13em] text-[#f0e8db] backdrop-blur-md hover:bg-[#17253a]">{showWords ? 'HIDE THE NOTE' : 'A LITTLE NOTE'}</button>
         </div>
         {(keptLight || showWords) && <p className="max-w-md text-xs leading-relaxed text-[#f1d9ad] motion-safe:animate-[arrive_.7s_both]">{keptLight ? 'A small light, kept here beneath the same endless sky.' : 'If the world ever feels too loud, remember there is a quiet place waiting beneath the stars.'}</p>}
-        <p className="text-[9px] text-[#aeb8c8]">Drag to look · WASD / arrows to walk · The journey is paused safely</p>
+        {nearbySpot && (
+          <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#e6d0a8]/45 bg-[#09111e]/90 p-4 text-left shadow-lg backdrop-blur-md">
+            <p className="text-[9px] tracking-[.28em] text-[#e5c99c]">YOU FOUND A QUIET PLACE</p>
+            <p className="mt-1 font-display text-xl capitalize text-[#fff0db]">{nearbySpot}</p>
+            <button onClick={exploreSpot} className="mt-3 rounded-full border border-[#e6d0a8]/60 bg-[#d4ad72]/20 px-4 py-2 text-[10px] tracking-[.14em] text-[#fff0d5]">EXPLORE THIS SPOT ✦</button>
+          </div>
+        )}
+        {discoveryMessage && <div className="pointer-events-auto max-w-md rounded-2xl border border-[#e6d0a8]/35 bg-[#09111e]/90 px-5 py-4 text-sm leading-relaxed text-[#f1dfc2] shadow-lg backdrop-blur-md">{discoveryMessage}<button onClick={() => setDiscoveryMessage('')} className="mt-3 block text-[10px] tracking-[.16em] text-[#e5c99c]">KEEP EXPLORING →</button></div>}
+        <p className="text-[9px] text-[#aeb8c8]">Drag to look · WASD / arrows to walk · Follow the little lights to discover places</p>
         <div className="pointer-events-auto grid grid-cols-3 gap-1 sm:hidden" aria-label="Walk controls">
           <span />
           <button aria-label="Walk forward" onPointerDown={() => setMovement('forward', true)} onPointerUp={() => setMovement('forward', false)} onPointerLeave={() => setMovement('forward', false)} className="h-10 w-12 rounded-lg border border-white/25 bg-[#0a1422]/70 text-white">↑</button>
