@@ -16,3 +16,4 @@
 - Hardened JSON restore with URL/MIME checks, duplicate-ID checks, required-media checks and a backup-size limit.
 - Clarified that edits are stored only in the current browser and that the editor is not password-protected.
 - Expanded setup, usage, privacy and static deployment documentation.
+\n## Mountain sanctuary completion\n\n- Added a walkable post-drive mountain sanctuary with desktop and mobile controls, proximity-based discovery points, smooth viewpoint transitions and a cinematic return to the final overlook.\n- Added optional constellation tracing, a gently drifting moon, shooting-star trails, animated lake shimmer and telescope zoom controls.\n- Verified the TypeScript/production build and GitHub Pages deployment for the latest sanctuary changes. Real-device gameplay and performance checks remain a manual acceptance step.\n
