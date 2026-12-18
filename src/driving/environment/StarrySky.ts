@@ -7,7 +7,9 @@ export class StarrySky {
   private shootingStar: THREE.Line
   private shootingMat: THREE.LineBasicMaterial
   private shootProgress = -1
-  private nextShootIn = 4.5
+  private nextShootIn = 2.2
+  private auroraUniforms: { time: { value: number } } | null = null
+  private shootingStars: { line: THREE.Line; material: THREE.LineBasicMaterial; progress: number; speed: number; start: THREE.Vector3; drift: THREE.Vector3 }[] = []
 
   private landmarks: { id: string; revealAt: number; group: THREE.Group; label: THREE.Sprite }[] = []
 
@@ -61,6 +63,65 @@ export class StarrySky {
   }
 
   constructor() {
+    // Layered northern lights: broad translucent veils with animated vertical
+    // curtains. These sit in the distant sky, not as a flat image on the screen.
+    const aurora = new THREE.Group()
+    this.auroraUniforms = { time: { value: 0 } }
+    const auroraVertex = `
+      varying vec2 vUv;
+      uniform float time;
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        p.z += sin(uv.x * 18.0 + time * 0.22) * 5.0;
+        p.z += sin(uv.x * 43.0 - time * 0.31) * 2.0;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `
+    const auroraFragment = `
+      varying vec2 vUv;
+      uniform float time;
+      void main() {
+        float x = vUv.x;
+        float y = vUv.y;
+        float curtains = pow(0.5 + 0.5 * sin(x * 39.0 + sin(x * 8.0 + time * 0.22) * 2.8 - time * 0.48), 5.0);
+        float fineCurtains = pow(0.5 + 0.5 * sin(x * 91.0 - time * 0.72 + sin(x * 13.0) * 2.0), 9.0);
+        float veil = smoothstep(0.02, 0.35, y) * (1.0 - smoothstep(0.76, 1.0, y));
+        float band = exp(-pow((y - (0.48 + 0.10 * sin(x * 5.0 + time * 0.12))) * 2.6, 2.0));
+        float edge = smoothstep(0.0, 0.12, x) * (1.0 - smoothstep(0.84, 1.0, x));
+        float light = (0.16 + curtains * 0.58 + fineCurtains * 0.22) * veil * band * edge;
+        vec3 deepGreen = vec3(0.0, 0.34, 0.22);
+        vec3 emerald = vec3(0.0, 0.95, 0.48);
+        vec3 cyan = vec3(0.02, 0.58, 0.62);
+        vec3 color = mix(deepGreen, emerald, clamp(curtains * 0.9 + y * 0.12, 0.0, 1.0));
+        color = mix(color, cyan, fineCurtains * 0.32);
+        gl_FragColor = vec4(color * (0.7 + band * 1.15), light * 0.88);
+      }
+    `
+    const auroraLayers = [
+      { w: 760, h: 260, x: 0, y: 148, z: -340, opacity: 1 },
+      { w: 620, h: 210, x: -95, y: 188, z: -405, opacity: 0.72 },
+      { w: 700, h: 190, x: 105, y: 122, z: -300, opacity: 0.58 },
+    ]
+    for (const layer of auroraLayers) {
+      const material = new THREE.ShaderMaterial({
+        uniforms: this.auroraUniforms,
+        vertexShader: auroraVertex,
+        fragmentShader: auroraFragment,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        fog: false,
+      })
+      const veil = new THREE.Mesh(new THREE.PlaneGeometry(layer.w, layer.h, 48, 12), material)
+      veil.position.set(layer.x, layer.y, layer.z)
+      veil.rotation.y = layer.x * -0.0008
+      veil.renderOrder = 2
+      veil.userData.opacity = layer.opacity
+      aurora.add(veil)
+    }
+    this.group.add(aurora)
+
     // Main starfield dome
     const starCount = 1500
     const positions = new Float32Array(starCount * 3)
@@ -140,25 +201,57 @@ export class StarrySky {
       this.group.add(landmark.group)
     }
 
-    // Occasional shooting star
+    // Multiple independent meteors: long luminous trails, staggered so the
+    // sky feels alive rather than showing one tiny streak every few seconds.
     const shootGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(-18, -7, -6),
+      new THREE.Vector3(-34, -13, -2),
     ])
     this.shootingMat = new THREE.LineBasicMaterial({
-      color: '#f7e5c6',
+      color: '#fff2d7',
       transparent: true,
       opacity: 0,
       fog: false,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     })
     this.shootingStar = new THREE.Line(shootGeo, this.shootingMat)
     this.group.add(this.shootingStar)
+    for (let i = 0; i < 4; i++) {
+      const material = new THREE.LineBasicMaterial({
+        color: i % 2 ? '#bcefff' : '#fff0cf',
+        transparent: true,
+        opacity: 0,
+        fog: false,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+      const line = new THREE.Line(shootGeo.clone(), material)
+      line.visible = false
+      this.group.add(line)
+      this.shootingStars.push({
+        line, material, progress: -1, speed: 0.55 + Math.random() * 0.45,
+        start: new THREE.Vector3(), drift: new THREE.Vector3(),
+      })
+    }
   }
 
   update(delta: number, centerPos: THREE.Vector3, visibility: number, reducedMotion: boolean, mainDist = 0, discoveredObjects: string[] = []) {
     this.group.position.set(centerPos.x, centerPos.y - 20, centerPos.z)
     this.starMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.95, 0.08, 0.95)
     this.milkyMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.34, 0.0, 0.34)
+    if (this.auroraUniforms) this.auroraUniforms.time.value += reducedMotion ? 0 : delta
+    this.group.children.forEach(child => {
+      if (child instanceof THREE.Group && child.children.some(item => item instanceof THREE.Mesh && item.material instanceof THREE.ShaderMaterial)) {
+        child.visible = visibility > 0.08
+        child.traverse(item => {
+          if (item instanceof THREE.Mesh && item.material instanceof THREE.ShaderMaterial) {
+            item.material.uniformsNeedUpdate = true
+            item.material.opacity = THREE.MathUtils.clamp(visibility, 0, 1)
+          }
+        })
+      }
+    })
 
     for (const landmark of this.landmarks) {
       const reveal = THREE.MathUtils.smoothstep(mainDist, landmark.revealAt, landmark.revealAt + 170)
@@ -176,37 +269,42 @@ export class StarrySky {
       landmark.label.visible = discovered && strength > 0.2
     }
 
-    if (!reducedMotion) {
-      this.group.rotation.y += delta * 0.0022
-    }
+    if (!reducedMotion) this.group.rotation.y += delta * 0.00045
 
-    if (reducedMotion || visibility < 0.55) {
+    // Meteors are visible in normal driving and sky-look mode. Each has its own
+    // cadence, trajectory and fading tail; reduced-motion users get a still sky.
+    if (reducedMotion || visibility < 0.18) {
       this.shootingMat.opacity = 0
+      for (const meteor of this.shootingStars) {
+        meteor.material.opacity = 0
+        meteor.line.visible = false
+      }
       return
     }
-
-    if (this.shootProgress < 0) {
-      this.nextShootIn -= delta
-      if (this.nextShootIn <= 0) {
-        this.shootProgress = 0
-        this.shootingStar.position.set(
-          (Math.random() - 0.5) * 180,
-          140 + Math.random() * 80,
-          -220 - Math.random() * 80,
-        )
+    this.nextShootIn -= delta
+    if (this.nextShootIn <= 0) {
+      const idle = this.shootingStars.find(meteor => meteor.progress < 0)
+      if (idle) {
+        idle.progress = 0
+        idle.start.set((Math.random() - 0.5) * 330, 105 + Math.random() * 115, -245 - Math.random() * 100)
+        idle.drift.set(-42 - Math.random() * 36, -18 - Math.random() * 20, -3)
+        idle.line.position.copy(idle.start)
+        idle.line.visible = true
       }
-    } else {
-      this.shootProgress += delta * 1.4
-      if (this.shootProgress >= 1) {
-        this.shootProgress = -1
-        this.nextShootIn = 9 + Math.random() * 14
-        this.shootingMat.opacity = 0
-      } else {
-        this.shootingStar.position.x -= delta * 70
-        this.shootingStar.position.y -= delta * 26
-        this.shootingMat.opacity = Math.sin(this.shootProgress * Math.PI) * 0.85 * visibility
+      this.nextShootIn = 1.6 + Math.random() * 3.6
+    }
+    for (const meteor of this.shootingStars) {
+      if (meteor.progress < 0) continue
+      meteor.progress += delta * meteor.speed
+      meteor.line.position.copy(meteor.start).addScaledVector(meteor.drift, meteor.progress)
+      const fade = Math.sin(Math.min(1, meteor.progress) * Math.PI)
+      meteor.material.opacity = fade * 0.96 * visibility
+      if (meteor.progress >= 1) {
+        meteor.progress = -1
+        meteor.line.visible = false
       }
     }
+    this.shootingMat.opacity = 0
   }
   dispose() {
     for (const landmark of this.landmarks) {
