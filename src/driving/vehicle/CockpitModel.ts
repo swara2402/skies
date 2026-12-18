@@ -20,7 +20,7 @@ export class CockpitModel {
   private rainDrops: { x: number; y: number; r: number; v: number }[] = []
 
   constructor() {
-    // Natural right-hand-drive eye point: close to the windshield, near the car centreline,
+    // Centre-drive eye point: aligned with the vehicle centreline and windshield,
     // and level enough to keep the road horizon straight ahead.
     this.cameraMount.position.set(0, 1.42, 0)
     this.cameraMount.rotation.x = -0.025
@@ -47,7 +47,7 @@ export class CockpitModel {
 
     // Instrument cluster hood
     const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.17, 0.32), darkTrimMat)
-    cowl.position.set(0.26, 0.97, -0.56)
+    cowl.position.set(0, 0.97, -0.56)
     this.group.add(cowl)
 
     // Dynamic instrument cluster display
@@ -58,7 +58,7 @@ export class CockpitModel {
     this.dashTexture = new THREE.CanvasTexture(this.dashCanvas)
     this.dashMat = new THREE.MeshBasicMaterial({ map: this.dashTexture, transparent: true, opacity: 1 })
     const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.15), this.dashMat)
-    clusterScreen.position.set(0.26, 0.95, -0.39)
+    clusterScreen.position.set(0, 0.95, -0.39)
     clusterScreen.rotation.x = -0.15
     this.group.add(clusterScreen)
 
@@ -98,8 +98,8 @@ export class CockpitModel {
     rearMirror.position.set(0, 1.78, -0.38)
     this.group.add(rearMirror)
 
-    // Steering wheel assembly (RHD)
-    this.steeringWheelGroup.position.set(0.26, 0.91, -0.34)
+    // Steering wheel assembly (centre-drive)
+    this.steeringWheelGroup.position.set(0, 0.91, -0.34)
     this.steeringWheelGroup.rotation.x = -0.28
 
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.02, 12, 36), darkTrimMat)
