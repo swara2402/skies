@@ -337,11 +337,13 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           'YXZ',
         )
       } else {
-        // The camera, steering wheel and vehicle body share one heading.
-        // Never rotate the camera to a sampled spline tangent: that makes the
-        // cockpit yaw against the car and creates a sideways sliding/jumping view.
+        // Keep the car position untouched, but aim the driver's sightline down
+        // the active route. This puts the road on the windshield centreline while
+        // the damped quaternion below prevents abrupt camera snaps on bends.
+        const roadFrame = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
+        const roadHeading = Math.atan2(-roadFrame.tangent.x, -roadFrame.tangent.z)
         const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
-        cameraAim.rotation.set(-0.19 + roadGradePitch, vehicle.heading, 0, 'YXZ')
+        cameraAim.rotation.set(-0.19 + roadGradePitch, roadHeading, 0, 'YXZ')
       }
 
       // Smooth, critically damped-feeling response: quick enough to stay behind
@@ -376,7 +378,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         weather.current.rainIntensity,
         cur.reducedMotion,
       )
-      starrySky.update(rawDelta, vehicle.position, weather.current.starVisibility, cur.reducedMotion, telemetry.mainDist, cur.content.discoveredObjects)
+      starrySky.update(rawDelta, vehicle.position, weather.current.starVisibility, cur.reducedMotion, telemetry.mainDist, cur.content.discoveredObjects, vehicle.heading)
 
       // Pulse parking bay rings subtly
       for (const [mId, mesh] of bayRingMeshes.entries()) {
