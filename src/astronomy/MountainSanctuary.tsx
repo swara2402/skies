@@ -259,7 +259,7 @@ export function MountainSanctuary({ onReturn }: Props) {
       const streak = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: '#fff0d5', transparent: true, opacity: 0 }))
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), new THREE.MeshBasicMaterial({ color: '#fff4df', transparent: true, opacity: 0 }))
       world.add(streak, head)
-      shootingStars.push({ streak, head, phase: i * 0.38, speed: 0.00022 + i * 0.000035 })
+      shootingStars.push({ streak, head, phase: i * 0.38, speed: 0.085 + i * 0.018 })
     }
 
     // Thin, translucent highlights drift over the lake like broken moonlight.
@@ -448,7 +448,7 @@ export function MountainSanctuary({ onReturn }: Props) {
             <button onClick={exploreSpot} className="mt-3 rounded-full border border-[#e6d0a8]/60 bg-[#d4ad72]/20 px-4 py-2 text-[10px] tracking-[.14em] text-[#fff0d5]">EXPLORE THIS SPOT ✦</button>
           </div>
         )}
-        {discoveryMessage && <div className="pointer-events-auto max-w-md rounded-2xl border border-[#e6d0a8]/35 bg-[#09111e]/90 px-5 py-4 text-sm leading-relaxed text-[#f1dfc2] shadow-lg backdrop-blur-md">{discoveryMessage}<button onClick={() => setDiscoveryMessage('')} className="mt-3 block text-[10px] tracking-[.16em] text-[#e5c99c]">KEEP EXPLORING →</button></div>}
+        {discoveryMessage && <div className="pointer-events-auto max-w-md rounded-2xl border border-[#e6d0a8]/35 bg-[#09111e]/90 px-5 py-4 text-sm leading-relaxed text-[#f1dfc2] shadow-lg backdrop-blur-md">{discoveryMessage}{nearbySpot === 'telescope' && <button onClick={() => { telescopeZoom.current = false; setDiscoveryMessage('The full night sky opens around you again.') }} className="mt-3 block text-[10px] tracking-[.16em] text-[#e5c99c]">WIDEN THE VIEW ✧</button>}<button onClick={() => setDiscoveryMessage('')} className="mt-3 block text-[10px] tracking-[.16em] text-[#e5c99c]">KEEP EXPLORING →</button></div>}
         <p className="text-[9px] text-[#aeb8c8]">Drag to look · WASD / arrows to walk · Follow the little lights to discover places</p>
         <div className="pointer-events-auto grid grid-cols-3 gap-1 sm:hidden" aria-label="Walk controls">
           <span />
