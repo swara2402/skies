@@ -112,6 +112,7 @@ export default function App() {
   const paused = panel !== null || immersiveSky
   const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
   const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
+  const voiceNoteIndex = playlist.findIndex(t => t.kind === 'Voice note')
   const track = playlist[trackIndex] ?? playlist[0]
   const ambient = ambientTracks[ambientIndex] ?? ambientTracks[0]
   const trackUrl = useMedia(track?.media ?? '')
@@ -783,6 +784,15 @@ export default function App() {
                 <Writing text={content.letter} />
                 <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
               </div>
+              {voiceNoteIndex >= 0 && (
+                <div className="rounded-2xl border border-[#d9bc8e]/30 bg-[linear-gradient(135deg,#1b1a25,#111a29)] p-5">
+                  <p className="text-[10px] font-bold tracking-[.24em] text-[#e5c58f]">ONE MORE THING, IN MY OWN VOICE</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#e6e1d8]">Some things feel different when they are heard instead of read. If you want, there is a little voice note waiting here.</p>
+                  <button className={solid + ' mt-4'} onClick={() => { setTrackIndex(voiceNoteIndex); setPanel('radio') }}>
+                    Listen to my voice note <Icon name="play" size={15} />
+                  </button>
+                </div>
+              )}
               <div className="border-t border-[#d9bc8e]/20 pt-6">
                 <p className="mb-3 text-[10px] font-bold tracking-[.25em] text-[#d9bc8e]">THE SKY WE MADE</p>
                 <Observatory content={content} initialView="constellation" onChange={next => { setContent(next); save(next) }} onEnterSkyView={enterImmersiveSky} />
