@@ -92,7 +92,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
     const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize()
     const side = i < 48 ? -1 : 1
     const isDowntown = dist > 175
-    const lateral = (isDowntown ? 30 : 25) + (i % 5) * 6
+    const lateral = (isDowntown ? 62 : 54) + (i % 5) * 9
     const w = isDowntown ? 5 + (i % 4) * 1.8 : 4.2
     const h = isDowntown ? 9 + (i % 7) * 4.2 : 3.2 + (i % 3) * 1.2
     const d = 5 + (i % 3) * 2
