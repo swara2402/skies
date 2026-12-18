@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import * as THREE from 'three'
 
 type Props = {
@@ -10,6 +10,7 @@ type Props = {
 
 export function AstralRealm({ title = 'THE GOLDEN QUIET', onExit, onObservatory, onLookChange }: Props) {
   const host = useRef<HTMLDivElement>(null)
+  const [keptLight, setKeptLight] = useState(false)
   const look = useRef({ yaw: 0, pitch: 0 })
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
 
@@ -224,12 +225,14 @@ export function AstralRealm({ title = 'THE GOLDEN QUIET', onExit, onObservatory,
         <button type="button" onClick={onExit} className="pointer-events-auto rounded-full border border-[#e8c98f]/45 bg-[#17131c]/75 px-5 py-3 text-xs tracking-[.16em] text-[#f4e5cc] backdrop-blur-md hover:bg-[#302333]">BACK TO THE OBSERVATORY</button>
       </header>
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-5 pb-7 text-center">
-        <p className="text-[10px] tracking-[.28em] text-[#e9c98d]">A DIFFERENT UNIVERSE · GOLDEN LIGHT · INFINITE QUIET</p>
-        <p className="max-w-xl text-sm text-[#f5eadb] drop-shadow-lg">The road is behind you now. Take a breath. Look around.</p>
+        <p className="text-[10px] tracking-[.28em] text-[#e9c98d]">A LITTLE PLACE I MADE WHILE THINKING OF YOU</p>
+        <p className="max-w-xl text-sm leading-relaxed text-[#fff2df] drop-shadow-lg sm:text-base">You do not have to find the right words here. I just wanted you to have a quiet corner of the universe where you can feel how much you matter to me.</p>
         <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
-          <button onClick={onObservatory} className="rounded-full border border-[#e8c98f]/55 bg-[#d4ad72]/15 px-5 py-3 text-xs tracking-[.13em] text-[#f7e7c9] backdrop-blur-md hover:bg-[#d4ad72]/25">EXPLORE THE STARS ↗</button>
+          <button onClick={() => setKeptLight(value => !value)} className="rounded-full border border-[#e8c98f]/65 bg-[#d4ad72]/20 px-5 py-3 text-xs tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/35">{keptLight ? "YOUR LITTLE LIGHT IS HERE ✦" : "LEAVE A LITTLE LIGHT HERE ✦"}</button>
+          <button onClick={onObservatory} className="rounded-full border border-[#e8c98f]/55 bg-[#d4ad72]/10 px-5 py-3 text-xs tracking-[.13em] text-[#f7e7c9] backdrop-blur-md hover:bg-[#d4ad72]/25">EXPLORE THE STARS ↗</button>
         </div>
-        <p className="text-[10px] text-[#b9a98f]">Drag to look around</p>
+        {keptLight && <p className="max-w-md text-xs text-[#f4d9a7] motion-safe:animate-[arrive_.7s_both]">Then let this be your little reminder: you are thought of, even from far away.</p>}
+        <p className="text-[10px] text-[#b9a98f]">Drag to look around · Stay as long as you like</p>
       </footer>
     </section>
   )
