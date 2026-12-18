@@ -6,7 +6,7 @@ const starPoints = [
   [45, 76], [63, 62], [82, 74], [91, 58],
 ] as const
 
-export function CelestialScene({ kind }: { kind: CelestialSceneKind }) {
+export function CelestialScene({ kind, eclipsePassed = false }: { kind: CelestialSceneKind; eclipsePassed?: boolean }) {
   const label = {
     aurora: 'A still night sky with constellations and the aurora',
     moon: 'A luminous full moon in a quiet night sky',
@@ -56,7 +56,7 @@ export function CelestialScene({ kind }: { kind: CelestialSceneKind }) {
       {kind === 'eclipse' && (
         <>
           <div className="absolute left-1/2 top-[44%] size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#f7c987_0%,#e6a65e_70%,#a65e55_100%)] shadow-[0_0_48px_#f1b36c88]" />
-          <div className="absolute left-[calc(50%+9px)] top-[44%] size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#080b16] shadow-[-8px_0_18px_#080b16]" />
+          <div className={`absolute top-[44%] size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#080b16] shadow-[-8px_0_18px_#080b16] transition-[left] duration-[2200ms] ease-in-out ${eclipsePassed ? 'left-[calc(50%+82px)]' : 'left-[calc(50%+9px)]'}`} />
           <div className="absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-[#080b16] to-transparent" />
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
             {starPoints.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".6" fill="#fff1d9" opacity=".7" />)}
