@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
 import * as THREE from 'three'
 
 type Props = {
@@ -197,7 +197,7 @@ export function AstralRealm({ title = 'THE GOLDEN QUIET', onExit, onObservatory,
     }
   }, [])
 
-  function pointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function pointerDown(event: PointerEvent<HTMLDivElement>) {
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
