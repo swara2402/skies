@@ -15,12 +15,14 @@ export function MountainSanctuary({ onReturn }: Props) {
   const move = useRef({ forward: false, backward: false, left: false, right: false })
   const keepsakeLight = useRef<THREE.PointLight | null>(null)
   const cameraDestination = useRef<{ x: number; y: number; z: number; yaw: number; pitch: number } | null>(null)
+  const constellationLayer = useRef<THREE.Group | null>(null)
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [nearbySpot, setNearbySpot] = useState<string | null>(null)
   const [discoveryMessage, setDiscoveryMessage] = useState('')
   const [exiting, setExiting] = useState(false)
+  const [showConstellations, setShowConstellations] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setRevealed(true), 1800)
@@ -183,6 +185,23 @@ export function MountainSanctuary({ onReturn }: Props) {
     halo.position.copy(moon.position)
     world.add(halo)
 
+    // Three hand-drawn constellations become visible when the visitor traces the sky.
+    const constellations = new THREE.Group()
+    const constellationDefinitions = [
+      { name: 'ORION', points: [[-32, 72, -190], [-25, 80, -190], [-18, 72, -190], [-24, 61, -190], [-12, 59, -190], [-4, 47, -190]] },
+      { name: 'LYRA', points: [[44, 76, -205], [52, 84, -205], [60, 73, -205], [52, 63, -205], [44, 76, -205]] },
+      { name: 'CASSIOPEIA', points: [[-72, 61, -220], [-62, 72, -220], [-51, 61, -220], [-40, 73, -220], [-29, 62, -220]] },
+    ]
+    constellationDefinitions.forEach(definition => {
+      const vertices = definition.points.map(point => new THREE.Vector3(point[0], point[1], point[2]))
+      const lineGeometry = new THREE.BufferGeometry().setFromPoints(vertices)
+      const line = new THREE.Line(lineGeometry, new THREE.LineBasicMaterial({ color: '#e8d2a9', transparent: true, opacity: 0.82 }))
+      const nodes = new THREE.Points(new THREE.BufferGeometry().setFromPoints(vertices), new THREE.PointsMaterial({ color: '#fff0d2', size: 2.3, transparent: true, opacity: 1, sizeAttenuation: true }))
+      constellations.add(line, nodes)
+    })
+    constellations.visible = false
+    world.add(constellations)
+    constellationLayer.current = constellations
     // A subtle celestial ring floats above the far ridge: a threshold, not a palace.
     const gate = new THREE.Mesh(
       new THREE.TorusGeometry(29, 0.12, 8, 160),
@@ -266,6 +285,9 @@ export function MountainSanctuary({ onReturn }: Props) {
       const delta = Math.min(clock.getDelta(), 0.05)
       const t = clock.elapsedTime
       stars.rotation.y += 0.000035
+      moon.position.x = 34 + Math.sin(t * 0.025) * 1.8
+      halo.position.x = moon.position.x
+      if (constellationLayer.current) constellationLayer.current.rotation.y = Math.sin(t * 0.035) * 0.012
       gate.rotation.z = Math.sin(t * 0.12) * 0.025
       dust.position.y = Math.sin(t * 0.2) * 0.4
       const destination = cameraDestination.current
@@ -303,6 +325,7 @@ export function MountainSanctuary({ onReturn }: Props) {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       keepsakeLight.current = null
+      constellationLayer.current = null
       scene.traverse(object => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry.dispose()
@@ -372,9 +395,11 @@ export function MountainSanctuary({ onReturn }: Props) {
         <p className="max-w-xl font-display text-2xl leading-snug text-[#fff0db] sm:text-4xl">No more miles to cover.<br /><em className="text-[#e7c99a]">Just a sky big enough to hold everything.</em></p>
         <p className="max-w-lg text-xs leading-relaxed text-[#d5d9e2] sm:text-sm">Take your time. Look around. This little world is yours to wander in.</p>
         <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
+          <button onClick={() => { const next = !showConstellations; setShowConstellations(next); if (constellationLayer.current) constellationLayer.current.visible = next }} className="rounded-full border border-[#b9c9e4]/45 bg-[#17243a]/65 px-5 py-3 text-[10px] tracking-[.13em] text-[#e8edfa] backdrop-blur-md hover:bg-[#263852]">{showConstellations ? 'HIDE CONSTELLATIONS' : 'TRACE THE CONSTELLATIONS ✧'}</button>
           <button onClick={() => setKeptLight(value => { const next = !value; if (keepsakeLight.current) keepsakeLight.current.intensity = next ? 5 : 0; return next })} className="rounded-full border border-[#e6d0a8]/65 bg-[#d4ad72]/20 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/35">{keptLight ? 'YOUR LIGHT IS HERE ✦' : 'LEAVE A LITTLE LIGHT ✦'}</button>
           <button onClick={() => setShowWords(value => !value)} className="rounded-full border border-white/25 bg-[#0a1422]/55 px-5 py-3 text-[10px] tracking-[.13em] text-[#f0e8db] backdrop-blur-md hover:bg-[#17253a]">{showWords ? 'HIDE THE NOTE' : 'A LITTLE NOTE'}</button>
         </div>
+        {showConstellations && <p className="max-w-md text-[10px] tracking-[.16em] text-[#d9c69f]">ORION · LYRA · CASSIOPEIA — three old patterns, waiting in the same night sky.</p>}
         {(keptLight || showWords) && <p className="max-w-md text-xs leading-relaxed text-[#f1d9ad] motion-safe:animate-[arrive_.7s_both]">{keptLight ? 'A small light, kept here beneath the same endless sky.' : 'If the world ever feels too loud, remember there is a quiet place waiting beneath the stars.'}</p>}
         {nearbySpot && (
           <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#e6d0a8]/45 bg-[#09111e]/90 p-4 text-left shadow-lg backdrop-blur-md">
