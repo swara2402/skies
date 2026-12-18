@@ -176,7 +176,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(64, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(isMobile ? 68 : 62, 1, 0.08, 650)
     const renderer = new THREE.WebGLRenderer({
       antialias: !isMobile,
       powerPreference: 'high-performance',
@@ -311,7 +311,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           ? 0
           : Math.sin(now * 0.018) * 0.0025 + telemetry.boundaryBump * 0.012
       camera.position.set(0, shake, 0)
-      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, cur.skyView ? -1.16 + cur.skyLook.pitch : -0.10, 2.8, rawDelta)
+      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, cur.skyView ? -1.16 + cur.skyLook.pitch : -0.055, 2.8, rawDelta)
       cockpit.cameraMount.rotation.y = THREE.MathUtils.damp(cockpit.cameraMount.rotation.y, cur.skyView ? cur.skyLook.yaw : 0, 2.8, rawDelta)
 
       // Dashboard glow: illuminates on start, dims when parked at final overlook
