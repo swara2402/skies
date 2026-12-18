@@ -22,7 +22,7 @@ export class CockpitModel {
   constructor() {
     // Natural right-hand-drive eye point: close to the windshield, near the car centreline,
     // and level enough to keep the road horizon straight ahead.
-    this.cameraMount.position.set(0.18, 1.34, 0.34)
+    this.cameraMount.position.set(0, 1.42, 0)
     this.cameraMount.rotation.x = -0.025
     this.group.add(this.cameraMount)
 
@@ -90,11 +90,12 @@ export class CockpitModel {
 
     // Roof header & rear-view mirror
     const header = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 0.25), darkTrimMat)
-    header.position.set(0, 1.56, -0.30)
+    // Keep the roof header above the driver's sightline instead of across the windshield.
+    header.position.set(0, 1.98, -0.30)
     this.group.add(header)
 
     const rearMirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.065, 0.04), darkTrimMat)
-    rearMirror.position.set(0, 1.46, -0.38)
+    rearMirror.position.set(0, 1.78, -0.38)
     this.group.add(rearMirror)
 
     // Steering wheel assembly (RHD)
