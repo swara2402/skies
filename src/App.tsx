@@ -3,6 +3,7 @@ import { defaults, type Memory } from './defaults'
 import { load, save, useMedia } from './storage'
 import { Observatory } from './astronomy/Observatory'
 import { AstralRealm } from './astronomy/AstralRealm'
+import { MountainSanctuary } from './astronomy/MountainSanctuary'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -82,6 +83,7 @@ export default function App() {
   const [panel, setPanel] = useState<Panel | null>(null)
   const [observatoryReturnPanel, setObservatoryReturnPanel] = useState<Panel | null>(null)
   const [immersiveSky, setImmersiveSky] = useState(false)
+  const [mountainSanctuary, setMountainSanctuary] = useState(false)
   const [returnToSkyView, setReturnToSkyView] = useState(false)
   const [selectedSkyTarget, setSelectedSkyTarget] = useState('pleiades')
   const [skyLook, setSkyLook] = useState({ yaw: 0, pitch: 0 })
@@ -109,7 +111,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
 
   const minimal = reduced || staticDrive
-  const paused = panel !== null || immersiveSky
+  const paused = panel !== null || immersiveSky || mountainSanctuary
   const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
   const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
   const voiceNoteIndex = playlist.findIndex(t => t.kind === 'Voice note')
@@ -301,8 +303,10 @@ export default function App() {
         skyLook={skyLook}
       />
 
+      {mountainSanctuary && <MountainSanctuary onReturn={() => setMountainSanctuary(false)} />}
+
       {/* Top HUD */}
-      {!immersiveSky && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
+      {!immersiveSky && !mountainSanctuary && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
         <div className="pointer-events-auto flex items-center gap-3">
           <div className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/45 bg-[#080c16]/80 text-gold">
             <Icon name="star" size={22} />
@@ -450,7 +454,7 @@ export default function App() {
       )}
 
       {/* Bottom Driving Telemetry Bar */}
-      {!immersiveSky && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
+      {!immersiveSky && !mountainSanctuary && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
         {!started && (
           <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
             <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
@@ -547,7 +551,7 @@ export default function App() {
       />
 
       {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && (
+      {panel && !mountainSanctuary && (
         <Dialog
           title={
             {
@@ -783,6 +787,11 @@ export default function App() {
               <div>
                 <Writing text={content.letter} />
                 <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
+              </div>
+              <div className="rounded-2xl border border-[#d9bc8e]/35 bg-[linear-gradient(135deg,#17253a,#0b1322)] p-5">
+                <p className="text-[10px] font-bold tracking-[.24em] text-[#e5c58f]">BEYOND THE FINAL VIEWPOINT</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#e6e1d8]">The road brought you here. Now step out into a different kind of place: an open mountain sanctuary beneath an enormous night sky. The drive will wait right here.</p>
+                <button className={solid + ' mt-4'} onClick={() => setMountainSanctuary(true)}>Step into the mountain sky <Icon name="arrow" size={15} /></button>
               </div>
               {voiceNoteIndex >= 0 && (
                 <div className="rounded-2xl border border-[#d9bc8e]/30 bg-[linear-gradient(135deg,#1b1a25,#111a29)] p-5">

@@ -1,0 +1,259 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import * as THREE from 'three'
+
+type Props = { onReturn: () => void }
+
+/**
+ * A separate world reached only after parking at the final mountain overlook.
+ * The scene is intentionally self-contained so the driving world remains paused
+ * and can be resumed exactly where the journey ended.
+ */
+export function MountainSanctuary({ onReturn }: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null)
+  const look = useRef({ yaw: 0, pitch: 0 })
+  const [keptLight, setKeptLight] = useState(false)
+  const [showWords, setShowWords] = useState(false)
+
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color('#07101e')
+    scene.fog = new THREE.FogExp2('#101a2b', 0.0019)
+    const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 1400)
+    camera.position.set(0, 7, 28)
+    const renderer = new THREE.WebGLRenderer({ antialias: window.innerWidth > 700, powerPreference: 'high-performance' })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.25 : 1.6))
+    renderer.setSize(el.clientWidth, el.clientHeight)
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.28
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    el.appendChild(renderer.domElement)
+
+    scene.add(new THREE.HemisphereLight('#b9d2f4', '#101521', 1.15))
+    const moonLight = new THREE.DirectionalLight('#d8e4ff', 1.35)
+    moonLight.position.set(-70, 100, 35)
+    scene.add(moonLight)
+    const horizonGlow = new THREE.PointLight('#d8b887', 95, 260, 1.7)
+    horizonGlow.position.set(0, 18, -145)
+    scene.add(horizonGlow)
+
+    const world = new THREE.Group()
+    scene.add(world)
+
+    // Vast mountain silhouettes: overlapping ridges create a deep open horizon.
+    const ridgeSets = [
+      { x: -185, z: -125, w: 105, h: 92, color: '#26354c' },
+      { x: 165, z: -145, w: 120, h: 108, color: '#26354c' },
+      { x: -315, z: -255, w: 165, h: 132, color: '#17283e' },
+      { x: 285, z: -285, w: 180, h: 145, color: '#17283e' },
+      { x: -90, z: -360, w: 210, h: 160, color: '#111f34' },
+      { x: 145, z: -410, w: 240, h: 175, color: '#111f34' },
+      { x: 0, z: -570, w: 310, h: 205, color: '#0c192c' },
+    ]
+    ridgeSets.forEach((r, i) => {
+      const mountain = new THREE.Mesh(
+        new THREE.ConeGeometry(r.w, r.h, i % 2 ? 7 : 6),
+        new THREE.MeshStandardMaterial({ color: r.color, roughness: 1, flatShading: true }),
+      )
+      mountain.position.set(r.x, r.h * 0.36 - 4, r.z)
+      mountain.rotation.y = i * 0.41
+      world.add(mountain)
+    })
+
+    // A calm alpine lake catches the moonlight without a costly reflection pass.
+    const lake = new THREE.Mesh(
+      new THREE.PlaneGeometry(680, 360),
+      new THREE.MeshStandardMaterial({ color: '#101f32', metalness: 0.72, roughness: 0.19, emissive: '#14283d', emissiveIntensity: 0.24 }),
+    )
+    lake.rotation.x = -Math.PI / 2
+    lake.position.set(0, -1.2, -205)
+    world.add(lake)
+    const shore = new THREE.Mesh(
+      new THREE.RingGeometry(82, 118, 96),
+      new THREE.MeshStandardMaterial({ color: '#354052', roughness: 0.96, flatShading: true }),
+    )
+    shore.rotation.x = -Math.PI / 2
+    shore.position.set(0, -1.05, -175)
+    world.add(shore)
+
+    // A quiet path of warm lights leads toward the water and the distant sky.
+    const pathMat = new THREE.MeshStandardMaterial({ color: '#b89a70', roughness: 0.85, emissive: '#8d673c', emissiveIntensity: 0.12 })
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(13, 115), pathMat)
+    path.rotation.x = -Math.PI / 2
+    path.position.set(0, -0.92, -68)
+    world.add(path)
+    for (let i = 0; i < 18; i++) {
+      const z = -16 - i * 5.2
+      for (const side of [-1, 1]) {
+        const lamp = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 8, 8),
+          new THREE.MeshBasicMaterial({ color: '#f5d7a2' }),
+        )
+        lamp.position.set(side * (7.4 + (i % 3) * 0.45), -0.35, z)
+        world.add(lamp)
+      }
+    }
+
+    // Sparse pine silhouettes frame the view while keeping the sky completely open.
+    const treeTrunk = new THREE.CylinderGeometry(0.16, 0.22, 2.6, 6)
+    const treeCrown = new THREE.ConeGeometry(1.7, 5.8, 7)
+    const trunkMat = new THREE.MeshStandardMaterial({ color: '#211d1b', roughness: 1 })
+    const crownMat = new THREE.MeshStandardMaterial({ color: '#142a29', roughness: 1 })
+    for (let i = 0; i < 30; i++) {
+      const side = i % 2 ? 1 : -1
+      const x = side * (17 + (i % 5) * 7)
+      const z = -8 - Math.floor(i / 2) * 13
+      const scale = 0.75 + (i % 4) * 0.18
+      const trunk = new THREE.Mesh(treeTrunk, trunkMat)
+      trunk.position.set(x, 0.3 + scale, z)
+      trunk.scale.setScalar(scale)
+      const crown = new THREE.Mesh(treeCrown, crownMat)
+      crown.position.set(x, 2.5 + scale, z)
+      crown.scale.setScalar(scale)
+      world.add(trunk, crown)
+    }
+
+    // A huge pearl moon and soft halo anchor the mountain horizon.
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(11, 48, 32),
+      new THREE.MeshStandardMaterial({ color: '#f2e6d0', roughness: 0.88, emissive: '#b9a27e', emissiveIntensity: 0.3 }),
+    )
+    moon.position.set(34, 43, -250)
+    world.add(moon)
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(17, 0.18, 8, 128),
+      new THREE.MeshBasicMaterial({ color: '#e8d0a6', transparent: true, opacity: 0.58 }),
+    )
+    halo.position.copy(moon.position)
+    world.add(halo)
+
+    // A subtle celestial ring floats above the far ridge: a threshold, not a palace.
+    const gate = new THREE.Mesh(
+      new THREE.TorusGeometry(29, 0.12, 8, 160),
+      new THREE.MeshBasicMaterial({ color: '#d9c39d', transparent: true, opacity: 0.5 }),
+    )
+    gate.position.set(-8, 31, -175)
+    gate.rotation.x = 0.18
+    world.add(gate)
+
+    const starCount = window.innerWidth < 700 ? 1500 : 2800
+    const starPositions = new Float32Array(starCount * 3)
+    const starColors = new Float32Array(starCount * 3)
+    const pearl = new THREE.Color('#e4edff')
+    const gold = new THREE.Color('#f3d7a7')
+    const blue = new THREE.Color('#a9c7f2')
+    for (let i = 0; i < starCount; i++) {
+      const radius = 150 + Math.random() * 520
+      const theta = Math.random() * Math.PI * 2
+      const phi = Math.random() * 1.15
+      starPositions[i * 3] = Math.cos(theta) * Math.sin(phi) * radius
+      starPositions[i * 3 + 1] = Math.cos(phi) * radius * 0.72 + 12
+      starPositions[i * 3 + 2] = -Math.sin(theta) * Math.sin(phi) * radius - 80
+      const c = i % 13 === 0 ? gold : i % 5 === 0 ? blue : pearl
+      starColors[i * 3] = c.r
+      starColors[i * 3 + 1] = c.g
+      starColors[i * 3 + 2] = c.b
+    }
+    const starsGeometry = new THREE.BufferGeometry()
+    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3))
+    starsGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3))
+    const stars = new THREE.Points(starsGeometry, new THREE.PointsMaterial({
+      size: 1.05, vertexColors: true, transparent: true, opacity: 0.94, depthWrite: false, sizeAttenuation: true,
+    }))
+    world.add(stars)
+
+    const dustCount = 100
+    const dustPositions = new Float32Array(dustCount * 3)
+    for (let i = 0; i < dustCount; i++) {
+      dustPositions[i * 3] = (Math.random() - 0.5) * 65
+      dustPositions[i * 3 + 1] = Math.random() * 18
+      dustPositions[i * 3 + 2] = -Math.random() * 100
+    }
+    const dustGeometry = new THREE.BufferGeometry()
+    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3))
+    const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({
+      color: '#e8d7b8', size: 1.5, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false,
+    }))
+    world.add(dust)
+
+    const resize = () => {
+      if (!el.clientWidth || !el.clientHeight) return
+      camera.aspect = el.clientWidth / el.clientHeight
+      camera.updateProjectionMatrix()
+      renderer.setSize(el.clientWidth, el.clientHeight)
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(el)
+    let raf = 0
+    const clock = new THREE.Clock()
+    const animate = () => {
+      raf = requestAnimationFrame(animate)
+      const t = clock.getElapsedTime()
+      stars.rotation.y += 0.000035
+      gate.rotation.z = Math.sin(t * 0.12) * 0.025
+      dust.position.y = Math.sin(t * 0.2) * 0.4
+      camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, look.current.yaw, 3.2, 1 / 60)
+      camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, look.current.pitch, 3.2, 1 / 60)
+      renderer.render(scene, camera)
+    }
+    animate()
+
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      scene.traverse(object => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
+          object.geometry.dispose()
+          const materials = Array.isArray(object.material) ? object.material : [object.material]
+          materials.forEach(material => material.dispose())
+        }
+      })
+      renderer.dispose()
+      renderer.domElement.remove()
+    }
+  }, [])
+
+  function pointerDown(event: PointerEvent<HTMLDivElement>) {
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  function pointerMove(event: PointerEvent<HTMLDivElement>) {
+    const p = drag.current
+    if (!p || p.id !== event.pointerId) return
+    const dx = event.clientX - p.x
+    const dy = event.clientY - p.y
+    drag.current = { ...p, x: event.clientX, y: event.clientY }
+    look.current = {
+      yaw: THREE.MathUtils.clamp(look.current.yaw - dx * 0.0025, -0.85, 0.85),
+      pitch: THREE.MathUtils.clamp(look.current.pitch + dy * 0.0018, -0.28, 0.28),
+    }
+  }
+
+  return (
+    <section className="absolute inset-0 z-50 overflow-hidden bg-[#07101e]" aria-label="The mountain sanctuary beyond the road">
+      <div ref={host} className="absolute inset-0 touch-none" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }} />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#050a16a8_0%,transparent_24%,transparent_62%,#050914d9_100%)]" />
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-5 pt-6 sm:px-10 sm:pt-9">
+        <div className="rounded-full border border-[#e6d0a8]/30 bg-[#09111e]/55 px-5 py-3 backdrop-blur-md">
+          <p className="text-[9px] tracking-[.34em] text-[#e5c99c]">THE ROAD ENDS. THE SKY DOESN'T.</p>
+          <h1 className="mt-1 font-display text-2xl text-[#fff1dc] sm:text-4xl">The Mountain Sanctuary</h1>
+        </div>
+        <button type="button" onClick={onReturn} className="pointer-events-auto rounded-full border border-[#e6d0a8]/45 bg-[#09111e]/75 px-4 py-3 text-[10px] tracking-[.14em] text-[#f4e8d5] backdrop-blur-md hover:bg-[#1c293b]">RETURN TO THE CAR</button>
+      </header>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-5 pb-7 text-center">
+        <p className="text-[9px] tracking-[.32em] text-[#e5c99c]">SOMEWHERE ABOVE THE NOISE</p>
+        <p className="max-w-xl font-display text-2xl leading-snug text-[#fff0db] sm:text-4xl">No more miles to cover.<br /><em className="text-[#e7c99a]">Just a sky big enough to hold everything.</em></p>
+        <p className="max-w-lg text-xs leading-relaxed text-[#d5d9e2] sm:text-sm">Take your time. Look around. This little world is yours to wander in.</p>
+        <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
+          <button onClick={() => setKeptLight(value => !value)} className="rounded-full border border-[#e6d0a8]/65 bg-[#d4ad72]/20 px-5 py-3 text-[10px] tracking-[.13em] text-[#fff0d5] backdrop-blur-md hover:bg-[#d4ad72]/35">{keptLight ? 'YOUR LIGHT IS HERE ✦' : 'LEAVE A LITTLE LIGHT ✦'}</button>
+          <button onClick={() => setShowWords(value => !value)} className="rounded-full border border-white/25 bg-[#0a1422]/55 px-5 py-3 text-[10px] tracking-[.13em] text-[#f0e8db] backdrop-blur-md hover:bg-[#17253a]">{showWords ? 'HIDE THE NOTE' : 'A LITTLE NOTE'}</button>
+        </div>
+        {(keptLight || showWords) && <p className="max-w-md text-xs leading-relaxed text-[#f1d9ad] motion-safe:animate-[arrive_.7s_both]">{keptLight ? 'A small light, kept here beneath the same endless sky.' : 'If the world ever feels too loud, remember there is a quiet place waiting beneath the stars.'}</p>}
+        <p className="text-[9px] text-[#aeb8c8]">Drag anywhere to look around · The journey is paused safely</p>
+      </div>
+    </section>
+  )
+}
