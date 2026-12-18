@@ -98,6 +98,7 @@ export default function App() {
   const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
   const [showOpeningNote, setShowOpeningNote] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
+  const [eclipsePassed, setEclipsePassed] = useState(false)
 
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [staticDrive, setStaticDrive] = useState(savedProgress.staticDrive)
@@ -179,6 +180,7 @@ export default function App() {
   const openMilestone = useCallback((m: MilestoneDef) => {
     driveRef.current?.beginMilestone(m.id)
     setExploringMilestone(m)
+    if (m.contentType === 'eclipse') setEclipsePassed(false)
     if (m.contentType === 'memories') {
       setPanel('memories')
     } else if (m.contentType === 'city') {
@@ -798,9 +800,25 @@ export default function App() {
           )}
           {panel === 'eclipse' && (
             <div className="grid gap-3">
-              <CelestialScene kind="eclipse" />
-              <Writing text={content.accountability} />
-              <p className="text-xs leading-relaxed text-mist">The eclipse is temporary. The light is not destroyed. This chapter holds both the honest acknowledgement of mistakes and the apology that follows.</p>
+              <CelestialScene kind="eclipse" eclipsePassed={eclipsePassed} />
+              <p className="text-xs font-bold tracking-[.2em] text-gold">
+                {eclipsePassed ? "I'M SORRY" : 'MY MISTAKES'}
+              </p>
+              <Writing text={eclipsePassed ? content.accountability : content.reflections} />
+              {!eclipsePassed ? (
+                <button className={solid} onClick={() => setEclipsePassed(true)}>
+                  Continue to my apology <Icon name="arrow" size={15} />
+                </button>
+              ) : (
+                <button className={glass} onClick={() => setEclipsePassed(false)}>
+                  Revisit what I need to acknowledge
+                </button>
+              )}
+              <p className="text-xs leading-relaxed text-mist">
+                {eclipsePassed
+                  ? 'As the shadow passes, the light returns. An apology cannot erase what happened, but it can make room for honesty and change.'
+                  : 'As the shadow moves across the light, take responsibility for what happened and what you wish you had handled differently.'}
+              </p>
             </div>
           )}
           {panel === 'wishes' && (
