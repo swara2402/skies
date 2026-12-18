@@ -20,9 +20,10 @@ export class CockpitModel {
   private rainDrops: { x: number; y: number; r: number; v: number }[] = []
 
   constructor() {
-    // Driver eye position inside cockpit (RHD slightly right of center, angled gently down toward road & dash)
-    this.cameraMount.position.set(0.26, 1.24, 0.20)
-    this.cameraMount.rotation.x = -0.10
+    // Natural right-hand-drive eye point: close to the windshield, near the car centreline,
+    // and level enough to keep the road horizon straight ahead.
+    this.cameraMount.position.set(0.18, 1.34, 0.34)
+    this.cameraMount.rotation.x = -0.025
     this.group.add(this.cameraMount)
 
     const trimMat = new THREE.MeshStandardMaterial({ color: '#0d1118', roughness: 0.72, metalness: 0.12 })
