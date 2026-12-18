@@ -80,7 +80,7 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
     emissive: '#d6a45a',
     emissiveIntensity: 0.9,
   })
-  const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.3, 0.45), winMat, buildingCount)
+  const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.3, 0.08), winMat, buildingCount * 4)
 
   for (let i = 0; i < buildingCount; i++) {
     const dist = 16 + (i % 48) * 10
@@ -105,10 +105,20 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
     dummy.updateMatrix()
     buildings.setMatrixAt(i, dummy.matrix)
 
-    dummy.position.set(bx - right.x * side * (w * 0.38), baseY + h * 0.65, bz - right.z * side * (d * 0.38))
-    dummy.scale.set(1, 1, 1)
-    dummy.updateMatrix()
-    windows.setMatrixAt(i, dummy.matrix)
+    // A few lit floors on the road-facing facade make the city read as
+    // inhabited architecture instead of a row of dark placeholder blocks.
+    for (let floor = 0; floor < 4; floor++) {
+      const windowY = baseY + h * (0.24 + floor * 0.17)
+      dummy.position.set(
+        bx - right.x * side * (w * 0.38),
+        windowY,
+        bz - right.z * side * (d * 0.38),
+      )
+      dummy.scale.set(1, 1, 1)
+      dummy.rotation.y = Math.atan2(tan.x, tan.z)
+      dummy.updateMatrix()
+      windows.setMatrixAt(i * 4 + floor, dummy.matrix)
+    }
   }
   buildings.instanceMatrix.needsUpdate = true
   windows.instanceMatrix.needsUpdate = true
