@@ -343,7 +343,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         // the road drift into a screen corner.
         const roadQuery = roadNetwork.queryPosition(vehicle.position, telemetry.roadId)
         const activeSpline = roadNetwork.roads.get(telemetry.roadId) ?? roadNetwork.mainRoad
-        const lookAhead = THREE.MathUtils.clamp(24 + Math.abs(vehicle.speed) * 1.1, 24, 38)
+        const lookAhead = THREE.MathUtils.clamp(58 + Math.abs(vehicle.speed) * 0.35, 58, 76)
         const lookAheadDist = Math.min(activeSpline.length, roadQuery.sample.dist + lookAhead)
         const lookAheadPoint = activeSpline.curve.getPointAt(lookAheadDist / activeSpline.length)
         cameraAim.position.copy(cockpit.cameraMount.position)
