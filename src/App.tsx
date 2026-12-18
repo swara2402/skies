@@ -3,7 +3,6 @@ import { defaults, type Memory } from './defaults'
 import { load, save, useMedia } from './storage'
 import { Observatory } from './astronomy/Observatory'
 import { AstralRealm } from './astronomy/AstralRealm'
-import { SKY_TARGETS } from './astronomy/catalog'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -86,7 +85,6 @@ export default function App() {
   const [returnToSkyView, setReturnToSkyView] = useState(false)
   const [selectedSkyTarget, setSelectedSkyTarget] = useState('pleiades')
   const [skyLook, setSkyLook] = useState({ yaw: 0, pitch: 0 })
-  const skyPointer = useRef<{ id: number; x: number; y: number } | null>(null)
   const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
   const [showOpeningNote, setShowOpeningNote] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
