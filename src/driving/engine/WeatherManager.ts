@@ -14,6 +14,7 @@ export interface WeatherState {
 
 export class WeatherManager {
   readonly rainPoints: THREE.Points
+  readonly mistPoints: THREE.Points
   readonly current: WeatherState = {
     skyColor: new THREE.Color('#071020'),
     fogColor: new THREE.Color('#0b1526'),
@@ -25,6 +26,7 @@ export class WeatherManager {
     roadWetness: 0.1,
   }
   private rainMat: THREE.PointsMaterial
+  private mistMat: THREE.PointsMaterial
   private cA = new THREE.Color()
   private cB = new THREE.Color()
 
@@ -47,6 +49,30 @@ export class WeatherManager {
     })
     this.rainPoints = new THREE.Points(geo, this.rainMat)
     this.rainPoints.visible = false
+
+    // A low, camera-following bank of soft particles gives mist a visible
+    // presence near the road while keeping the effect inexpensive on mobile.
+    const mistCount = isMobile ? 110 : 220
+    const mistPositions = new Float32Array(mistCount * 3)
+    for (let i = 0; i < mistCount; i++) {
+      mistPositions[i * 3] = (Math.random() - 0.5) * 76
+      mistPositions[i * 3 + 1] = -2.8 + Math.random() * 7.5
+      mistPositions[i * 3 + 2] = (Math.random() - 0.5) * 92
+    }
+    const mistGeo = new THREE.BufferGeometry()
+    mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPositions, 3))
+    this.mistMat = new THREE.PointsMaterial({
+      color: '#b9c8d9',
+      size: isMobile ? 7.5 : 10.5,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      sizeAttenuation: true,
+      fog: false,
+    })
+    this.mistPoints = new THREE.Points(mistGeo, this.mistMat)
+    this.mistPoints.frustumCulled = false
+    this.mistPoints.visible = false
   }
 
   update(
@@ -82,6 +108,14 @@ export class WeatherManager {
     }
 
     moonLight.intensity = this.current.moonIntensity
+
+    // Mist is strongest around the forest and thins as the mountain sky clears.
+    this.mistMat.opacity = THREE.MathUtils.clamp(this.current.mistIntensity * 0.13, 0, 0.085)
+    this.mistPoints.visible = this.current.mistIntensity > 0.025
+    if (this.mistPoints.visible) {
+      this.mistPoints.position.set(cameraPos.x, cameraPos.y - 1.4, cameraPos.z - 10)
+      if (!reducedMotion) this.mistPoints.rotation.y += delta * 0.006
+    }
 
     for (const mat of roadMaterials) {
       mat.roughness = THREE.MathUtils.lerp(0.82, 0.24, this.current.roadWetness)
