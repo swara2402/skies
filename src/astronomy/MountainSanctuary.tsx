@@ -16,6 +16,7 @@ export function MountainSanctuary({ onReturn }: Props) {
   const keepsakeLight = useRef<THREE.PointLight | null>(null)
   const cameraDestination = useRef<{ x: number; y: number; z: number; yaw: number; pitch: number } | null>(null)
   const constellationLayer = useRef<THREE.Group | null>(null)
+  const telescopeZoom = useRef(false)
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
   const [revealed, setRevealed] = useState(false)
@@ -251,6 +252,27 @@ export function MountainSanctuary({ onReturn }: Props) {
     }))
     world.add(dust)
 
+    // Shooting stars travel on independent, gentle arcs across the open sky.
+    const shootingStars: Array<{ streak: THREE.Line; head: THREE.Mesh; phase: number; speed: number }> = []
+    for (let i = 0; i < 3; i++) {
+      const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-9, 4, 0)])
+      const streak = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: '#fff0d5', transparent: true, opacity: 0 }))
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), new THREE.MeshBasicMaterial({ color: '#fff4df', transparent: true, opacity: 0 }))
+      world.add(streak, head)
+      shootingStars.push({ streak, head, phase: i * 0.38, speed: 0.00022 + i * 0.000035 })
+    }
+
+    // Thin, translucent highlights drift over the lake like broken moonlight.
+    const shimmerMaterials: THREE.MeshBasicMaterial[] = []
+    for (let i = 0; i < 9; i++) {
+      const material = new THREE.MeshBasicMaterial({ color: '#c6d9ed', transparent: true, opacity: 0.08, depthWrite: false })
+      const glint = new THREE.Mesh(new THREE.PlaneGeometry(5 + (i % 4) * 2.4, 0.075), material)
+      glint.rotation.x = -Math.PI / 2
+      glint.position.set(Math.sin(i * 1.7) * (3 + i * 1.8), -1.16, -145 - i * 5.5)
+      world.add(glint)
+      shimmerMaterials.push(material)
+    }
+
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) event.preventDefault()
@@ -285,6 +307,20 @@ export function MountainSanctuary({ onReturn }: Props) {
       const delta = Math.min(clock.getDelta(), 0.05)
       const t = clock.elapsedTime
       stars.rotation.y += 0.000035
+      camera.fov = THREE.MathUtils.damp(camera.fov, telescopeZoom.current ? 31 : 58, 2.2, delta)
+      camera.updateProjectionMatrix()
+      shootingStars.forEach((item, index) => {
+        const phase = (t * item.speed + item.phase) % 1
+        const x = -92 + phase * 190
+        const y = 88 - phase * 48 + Math.sin(phase * Math.PI) * 10
+        const z = -235 - index * 34
+        item.streak.position.set(x, y, z)
+        item.head.position.set(x, y, z)
+        const visible = phase > 0.12 && phase < 0.88 ? Math.min(1, (phase - 0.12) * 5, (0.88 - phase) * 5) : 0
+        ;(item.streak.material as THREE.LineBasicMaterial).opacity = visible * 0.82
+        ;(item.head.material as THREE.MeshBasicMaterial).opacity = visible
+      })
+      shimmerMaterials.forEach((material, index) => { material.opacity = 0.035 + (Math.sin(t * 0.65 + index * 1.3) + 1) * 0.055 })
       moon.position.x = 34 + Math.sin(t * 0.025) * 1.8
       halo.position.x = moon.position.x
       if (constellationLayer.current) constellationLayer.current.rotation.y = Math.sin(t * 0.035) * 0.012
@@ -341,11 +377,14 @@ export function MountainSanctuary({ onReturn }: Props) {
   function exploreSpot() {
     if (nearbySpot === 'telescope') {
       cameraDestination.current = { x: 13, y: 4.2, z: -68, yaw: 0.02, pitch: -0.12 }
-      setDiscoveryMessage('The telescope is lined up with the moonlit ridge. Take a slow look across the stars. The whole sky is yours.')
+      telescopeZoom.current = true
+      setDiscoveryMessage('The telescope is lined up with the moonlit ridge. The view is drawing closer. Take your time with the stars.')
     } else if (nearbySpot === 'lakeside') {
+      telescopeZoom.current = false
       cameraDestination.current = { x: -11, y: 2.1, z: -98, yaw: 0, pitch: -0.02 }
       setDiscoveryMessage('Take a seat by the water. The lake holds the moonlight so gently; stay here as long as you like.')
     } else if (nearbySpot === 'stargazing hill') {
+      telescopeZoom.current = false
       cameraDestination.current = { x: 36, y: 5, z: -88, yaw: 0.02, pitch: 0.12 }
       setDiscoveryMessage('You made it to the quiet hill. Look up: the mountains are small beneath this enormous sky.')
     }
@@ -353,6 +392,7 @@ export function MountainSanctuary({ onReturn }: Props) {
 
   function returnToCar() {
     if (exiting) return
+    telescopeZoom.current = false
     setExiting(true)
     window.setTimeout(onReturn, 700)
   }
