@@ -463,47 +463,158 @@ export default function App() {
       {/* Bottom Driving Telemetry Bar */}
       {!immersiveSky && !mountainSanctuary && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
         {!started && (
-          <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist">
-            <span>W A S D or Arrow Keys · ENTER to explore · ESC to pause</span>
-            <span className="text-gold/75">Pull into the glowing gold bays and brake to a complete stop</span>
+          <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
+            <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
+            <span className="sm:hidden">Use touch pedals &amp; steering to drive along the route</span>
           </div>
         )}
-        <div className="flex items-end justify-between gap-3 border-t border-white/10 pt-3 text-xs text-mist sm:pt-4">
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline">A LITTLE UNIVERSE OF US</span>
-            <span className="sm:hidden">SKIES</span>
+        <div className="pointer-events-auto flex items-center justify-between gap-3 border-t border-[#c0c8d9]/20 bg-[#070b18]/55 pt-2 backdrop-blur-xs sm:pt-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <span
+              className={`size-2 shrink-0 rounded-full ${
+                !started || !hud.engineOn
+                  ? 'bg-[#8d96a6]'
+                  : hud.hint?.canExplore
+                    ? 'animate-[indicator_1.15s_infinite] bg-gold shadow-[0_0_9px_#edb968]'
+                    : 'bg-gold shadow-[0_0_9px_#edb968]'
+              }`}
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-bold tracking-[.12em] text-gold sm:text-sm">
+                {!started
+                  ? 'ENGINE IDLE'
+                  : !hud.engineOn
+                    ? 'ENGINE OFF'
+                    : hud.hint?.canExplore
+                      ? 'PARKED'
+                      : hud.speedKmh > 1
+                        ? 'ON THE ROAD'
+                        : 'STOPPED'}
+              </p>
+              <p className="truncate text-xs text-mist sm:text-sm">{hud.regionSub}</p>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <span>{hud.speedKmh} KM/H</span>
-            <span>{hud.gear}</span>
-            <span>{hud.headlightsOn ? 'LIGHTS ON' : 'LIGHTS OFF'}</span>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {started && (
+              <button
+                type="button"
+                aria-label={hud.headlightsOn ? 'Turn headlights off' : 'Turn headlights on'}
+                aria-pressed={hud.headlightsOn}
+                onClick={() => driveRef.current?.toggleHeadlights()}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-colors ${
+                  hud.headlightsOn
+                    ? 'border-gold/55 bg-gold/15 text-gold'
+                    : 'border-white/20 bg-[#080d17]/80 text-mist'
+                }`}
+              >
+                <Icon name="light" size={14} />
+                <span className="hidden sm:inline">Lights</span>
+              </button>
+            )}
+            <div className="flex items-center gap-2 font-mono text-xs text-mist sm:text-sm">
+              <Icon name={started ? 'pin' : 'star'} size={15} />
+              <span>
+                {started
+                  ? `${hud.gear} · ${hud.speedKmh} km/h`
+                  : 'MIDNIGHT'}
+              </span>
+            </div>
           </div>
         </div>
       </footer>}
 
-      {panel && (
+      {immersiveSky && (
+        <AstralRealm
+          title={exploringMilestone?.title ?? 'THE GOLDEN QUIET'}
+          onExit={returnToObservatory}
+          onObservatory={() => openSkyTarget(selectedSkyTarget)}
+          onLookChange={setSkyLook}
+        />
+      )}
+
+      {/* HTMLAudioElements for Owner's Radio & Ambient Tracks (never autoplayed) */}
+      <audio
+        ref={player}
+        src={trackUrl || undefined}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => {
+          if (trackUrl) setAudioError('The recording is unavailable or unsupported on this device.')
+        }}
+      />
+      <audio
+        ref={atmosphere}
+        src={ambientUrl || undefined}
+        preload="none"
+        loop
+        onPlay={() => setAmbience(true)}
+        onPause={() => setAmbience(false)}
+        onError={() => {
+          if (ambientUrl) setAudioError('The ambient recording is unavailable or unsupported on this device.')
+        }}
+      />
+
+      {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
+      {panel && !mountainSanctuary && (
         <Dialog
-          title={panel === 'route' ? 'The Road Ahead' : panel === 'pause' ? 'Take a Breath' : panel === 'editor' ? 'Owner Studio' : panel === 'radio' ? 'Car Stereo' : panel === 'memory' ? memory?.title || 'A Memory' : panel === 'side_memory' ? 'A Small Detour' : panel === 'city' ? 'The City Edge' : panel === 'memories' ? 'Little Moments' : panel === 'reflection' ? 'A Quiet Reflection' : panel === 'accountability' ? 'What I Understand Now' : panel === 'future' ? 'The Road We Could Take' : panel === 'letter' ? 'Under the Same Sky' : 'The Sky Above Us'}
-          label={panelLabels[panel] || (panel === 'route' ? 'JOURNEY ATLAS' : 'A LITTLE UNIVERSE OF US')}
+          title={
+            {
+              route: 'The route & milestones',
+              pause: 'Drive paused',
+              editor: 'Private studio',
+              radio: 'Midnight radio',
+              memories: exploringMilestone?.title || 'Things I Remember',
+              city: exploringMilestone?.title || 'Do You Remember?',
+              accountability: exploringMilestone?.title || 'What I Understand Now',
+              memory: memory?.title || 'A roadside memory',
+              side_memory: memory?.title || 'The Harbor Detour',
+              reflection: exploringMilestone?.title || 'What I Understand Now',
+              future: exploringMilestone?.title || 'Roads We Could Take',
+              letter: 'Under the Same Sky',
+              star: content.constellationName || 'Our constellation',
+            }[panel]
+          }
+          label={
+            panel === 'memory'
+              ? memory?.date || 'A PASSING MEMORY'
+              : exploringMilestone?.subtitle || panelLabels[panel] || 'THE LONG WAY'
+          }
           onClose={closePanel}
           fallback={main.current}
-          wide={panel === 'editor' || panel === 'route' || panel === 'star'}
+          wide={panel === 'editor' || panel === 'letter' || panel === 'star'}
         >
           {panel === 'pause' && (
             <div className="grid gap-3">
-              <p className="text-sm leading-relaxed text-mist">
-                The road can wait. Take a moment, then continue when you are ready.
-              </p>
               <button className={solid} onClick={closePanel}>
-                Continue driving <Icon name="arrow" />
+                Resume driving
               </button>
               <button className={glass} onClick={() => setPanel('radio')}>
-                Open the car stereo
+                Audio &amp; car radio
               </button>
-              <button className={glass} onClick={() => setConfirmRestart(true)}>
-                Restart the journey
+              <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-4 text-sm">
+                <input
+                  className="size-5 accent-gold"
+                  type="checkbox"
+                  checked={minimal}
+                  disabled={reduced}
+                  onChange={e => {
+                    setStaticDrive(e.target.checked)
+                    saveProgress({ ...loadProgress(), staticDrive: e.target.checked })
+                  }}
+                />
+                {reduced ? 'Reduced motion is active via system settings' : 'Reduced motion (reduce camera sway & rain particles)'}
+              </label>
+              <button className={glass} onClick={() => { setStarted(false); setPanel(null) }}>
+                Return to opening
               </button>
-              {confirmRestart && (
+              {!confirmRestart ? (
+                <button className={glass} onClick={() => setConfirmRestart(true)}>
+                  Restart journey
+                </button>
+              ) : (
                 <div className="grid gap-2 rounded-xl border border-gold/40 bg-[#101829] p-3 text-sm">
                   <p className="text-ivory">Reset your driving position and milestone progress?</p>
                   <div className="flex gap-2">
@@ -917,7 +1028,7 @@ function Dialog({
             ref={titleRef}
             tabIndex={-1}
             id="dialog-title"
-            className="font-display text-4xl leading-[.95] font-medium wrap-break-word outline-none sm:text-5xl"
+            className="font-display text-4xl leading-[.95] wrap-break-word outline-none sm:text-5xl"
           >
             {title}
           </h2>
