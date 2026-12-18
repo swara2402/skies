@@ -93,22 +93,27 @@ export class VehicleController {
       } else {
         this.speed -= Math.sign(this.speed) * this.handbrakeRate * dt
       }
-    } else if (input.throttle) {
-      if (this.speed < -0.2) {
-        this.speed += this.brakeRate * dt
-      } else {
-        this.speed = Math.min(this.maxForwardSpeed, this.speed + this.accelRate * dt)
-      }
     } else if (input.brake) {
-      // The brake pedal must bring the car to a complete stop, never silently
-      // turn into reverse. Reverse is a separate, deliberate input (R / REV).
+      // Brake always brings the car to a complete stop in either direction.
       if (this.speed > 0) {
         this.speed = Math.max(0, this.speed - this.brakeRate * dt)
       } else if (this.speed < 0) {
         this.speed = Math.min(0, this.speed + this.brakeRate * dt)
       }
-    } else if (input.reverseToggle && Math.abs(this.speed) < 0.6) {
-      this.speed = Math.max(-this.maxReverseSpeed, this.speed - this.accelRate * 0.55 * dt)
+    } else if (input.throttle) {
+      if (input.reverseToggle) {
+        // Reverse gear: first settle any forward movement, then accelerate backward.
+        if (this.speed > 0) {
+          this.speed = Math.max(0, this.speed - this.brakeRate * dt)
+        } else {
+          this.speed = Math.max(-this.maxReverseSpeed, this.speed - this.accelRate * dt)
+        }
+      } else if (this.speed < 0) {
+        // Selecting Drive while reversing first brings the car to a stop.
+        this.speed = Math.min(0, this.speed + this.brakeRate * dt)
+      } else {
+        this.speed = Math.min(this.maxForwardSpeed, this.speed + this.accelRate * dt)
+      }
     } else {
       // Natural rolling resistance
       if (Math.abs(this.speed) < 0.12) {
@@ -176,7 +181,9 @@ export class VehicleController {
     this.bodyRoll = THREE.MathUtils.damp(this.bodyRoll, targetRoll, 8, dt)
 
     // Gear & RPM calculation
-    if (Math.abs(this.speed) < 0.1 && !input.throttle && !input.brake) {
+    if (input.reverseToggle) {
+      this.gear = 'R'
+    } else if (Math.abs(this.speed) < 0.1) {
       this.gear = 'N'
     } else if (this.speed < -0.1) {
       this.gear = 'R'
