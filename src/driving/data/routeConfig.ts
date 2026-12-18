@@ -73,20 +73,20 @@ export const MAIN_ROUTE_POINTS: Vec3Tuple[] = [
 ]
 
 export const ROUTE_REGIONS: RouteRegion[] = [
-  { id: 'start', name: 'The car is waiting', region: 'Quiet residential street', startDist: 0, endDist: 165 },
-  { id: 'city', name: 'Leaving the city', region: 'Downtown & flyover', startDist: 165, endDist: 485 },
-  { id: 'bridge', name: 'The bridge', region: 'Elevated crossing', startDist: 485, endDist: 780 },
-  { id: 'memory_lane', name: 'Memory Lane', region: 'The quiet back roads', startDist: 780, endDist: 1065 },
-  { id: 'forest', name: 'The quiet stretch', region: 'Forest highway', startDist: 1065, endDist: 1365 },
-  { id: 'mountain', name: 'Roads we could take', region: 'The mountain pass', startDist: 1365, endDist: 1715 },
-  { id: 'overlook', name: 'Somewhere under the same stars', region: 'The mountain overlook', startDist: 1715, endDist: 2200 },
+  { id: 'start', name: 'The Starting Point', region: 'Beginning of the road', startDist: 0, endDist: 165 },
+  { id: 'city', name: 'The City Edge', region: 'City streets', startDist: 165, endDist: 485 },
+  { id: 'bridge', name: 'The Bridge', region: 'Elevated crossing', startDist: 485, endDist: 780 },
+  { id: 'memory_lane', name: 'The Quiet Road', region: 'Winding back road', startDist: 780, endDist: 1065 },
+  { id: 'forest', name: 'The Forest Road', region: 'Tree-lined highway', startDist: 1065, endDist: 1365 },
+  { id: 'mountain', name: 'The Mountain Climb', region: 'Mountain pass', startDist: 1365, endDist: 1715 },
+  { id: 'overlook', name: 'The Final Viewpoint', region: 'Mountain overlook', startDist: 1715, endDist: 2200 },
 ]
 
 export const SIDE_ROADS: SideRoadDef[] = [
   {
     id: 'harbor_detour',
-    name: 'Harbor Overlook',
-    subtitle: 'Optional side road · City edge',
+    name: 'Scenic City Detour',
+    subtitle: 'Optional scenic road · City edge',
     forkMainDist: 295,
     rejoinMainDist: 445,
     forkDirection: 'right',
@@ -100,8 +100,8 @@ export const SIDE_ROADS: SideRoadDef[] = [
   },
   {
     id: 'star_clearing',
-    name: 'Star-Viewing Clearing',
-    subtitle: 'Optional side road · Mountain ridge',
+    name: 'Scenic Ridge Detour',
+    subtitle: 'Optional scenic road · Mountain ridge',
     forkMainDist: 1545,
     rejoinMainDist: 1685,
     forkDirection: 'left',
