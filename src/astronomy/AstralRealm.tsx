@@ -221,7 +221,7 @@ export function AstralRealm({ title = 'THE GOLDEN QUIET', onExit, onObservatory,
           <p className="text-[10px] tracking-[.34em] text-[#e9c98d]">A PLACE BETWEEN STARS</p>
           <h2 className="mt-1 font-display text-xl text-[#fff0d7] sm:text-2xl">{title}</h2>
         </div>
-        <button type="button" onClick={onExit} className="pointer-events-auto rounded-full border border-[#e8c98f]/45 bg-[#17131c]/75 px-5 py-3 text-xs tracking-[.16em] text-[#f4e5cc] backdrop-blur-md hover:bg-[#302333]">RETURN TO THE CAR</button>
+        <button type="button" onClick={onExit} className="pointer-events-auto rounded-full border border-[#e8c98f]/45 bg-[#17131c]/75 px-5 py-3 text-xs tracking-[.16em] text-[#f4e5cc] backdrop-blur-md hover:bg-[#302333]">BACK TO THE OBSERVATORY</button>
       </header>
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-5 pb-7 text-center">
         <p className="text-[10px] tracking-[.28em] text-[#e9c98d]">A DIFFERENT UNIVERSE · GOLDEN LIGHT · INFINITE QUIET</p>
