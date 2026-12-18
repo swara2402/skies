@@ -21,7 +21,7 @@ export class CockpitModel {
 
   constructor() {
     // Driver eye position inside cockpit (RHD slightly right of center, angled gently down toward road & dash)
-    this.cameraMount.position.set(0.26, 1.18, 0.16)
+    this.cameraMount.position.set(0.26, 1.24, 0.20)
     this.cameraMount.rotation.x = -0.10
     this.group.add(this.cameraMount)
 
