@@ -338,39 +338,11 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           'YXZ',
         )
       } else {
-        // Aim down the centre of the active road. This corrects saved/stale car
-        // headings and keeps the lane centred through bends instead of letting
-        // the road drift into a screen corner.
-        const roadQuery = roadNetwork.queryPosition(vehicle.position, telemetry.roadId)
-        const activeSpline = roadNetwork.roads.get(telemetry.roadId) ?? roadNetwork.mainRoad
-
-        // Use a shorter, speed-sensitive preview so tight bends do not pull the
-        // camera toward a distant chord across the inside of the curve.
-        const lookAhead = THREE.MathUtils.clamp(10 + Math.abs(vehicle.speed) * 0.48, 10, 20)
-        const lookAheadDist = Math.min(activeSpline.length, roadQuery.sample.dist + lookAhead)
-        const lookAheadT = lookAheadDist / activeSpline.length
-        const lookAheadPoint = activeSpline.curve.getPointAt(lookAheadT)
-        const futureTangent = activeSpline.curve.getTangentAt(lookAheadT).normalize()
-
-        // Keep the driver's view aligned with the car, while gently anticipating
-        // the road's next direction. Never swing the view sideways to chase a
-        // far-away spline point when entering a turn.
-        const carForward = new THREE.Vector3(-Math.sin(vehicle.heading), 0, -Math.cos(vehicle.heading))
-        const roadForward = new THREE.Vector3(futureTangent.x, 0, futureTangent.z).normalize()
-        if (roadForward.dot(carForward) < 0) roadForward.negate()
-        const turnAngle = Math.acos(THREE.MathUtils.clamp(carForward.dot(roadForward), -1, 1))
-        const anticipation = THREE.MathUtils.clamp(0.12 + turnAngle * 0.22, 0.12, 0.28)
-        const aimDirection = carForward.lerp(roadForward, anticipation).normalize()
-        const aimPoint = cockpit.cameraMount.position.clone().addScaledVector(aimDirection, 24)
-        // A small amount of road elevation anticipation helps on climbs without
-        // pitching the camera down into the bonnet or rolling the horizon.
-        aimPoint.y = THREE.MathUtils.lerp(
-          cockpit.cameraMount.position.y,
-          lookAheadPoint.y + 1.2,
-          0.28,
-        )
-        cameraAim.position.copy(cockpit.cameraMount.position)
-        cameraAim.lookAt(aimPoint)
+        // True driver-eye view: aim with the vehicle, not a future road-spline point.
+        // Chasing a look-ahead point yaws the windshield view sideways on bends.
+        // Keep the horizon level and allow only a tiny road-grade pitch.
+        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.18, -0.06, 0.06)
+        cameraAim.rotation.set(roadGradePitch, vehicle.heading, 0, 'YXZ')
       }
 
       cockpit.cameraMount.quaternion.slerp(
