@@ -207,7 +207,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.add(starrySky.group)
 
     const weather = new WeatherManager(isMobile)
-    scene.add(weather.rainPoints)
+    scene.add(weather.rainPoints, weather.mistPoints)
 
     // Vehicle & Cockpit
     const vehicle = new VehicleController(roadNetwork)
