@@ -446,6 +446,9 @@ export function MountainSanctuary({ onReturn }: Props) {
       }
       const thirdPerson = cameraMode.current === 'third'
       characters.visible = thirdPerson
+      blanket.visible = thirdPerson && moment.current !== 'walk'
+      blanket.position.set((playerX + followX) * 0.5, 0.035, (playerZ + followZ) * 0.5)
+      blanket.rotation.y = yaw
       if (thirdPerson) {
         const desiredX = playerX - Math.sin(yaw) * 8
         const desiredY = moment.current === 'stargaze' ? 5.2 : 4.2
