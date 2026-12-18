@@ -8,6 +8,7 @@ export class StarrySky {
   private shootingMat: THREE.LineBasicMaterial
   private nextShootIn = 2.2
   private auroraUniforms: { time: { value: number }; visibility: { value: number } } | null = null
+  private auroraGroup: THREE.Group | null = null
   private shootingStars: { line: THREE.Line; material: THREE.LineBasicMaterial; progress: number; speed: number; start: THREE.Vector3; drift: THREE.Vector3 }[] = []
 
   private landmarks: { id: string; revealAt: number; group: THREE.Group; label: THREE.Sprite }[] = []
@@ -65,6 +66,7 @@ export class StarrySky {
     // Layered northern lights: broad translucent veils with animated vertical
     // curtains. These sit in the distant sky, not as a flat image on the screen.
     const aurora = new THREE.Group()
+    this.auroraGroup = aurora
     this.auroraUniforms = { time: { value: 0 }, visibility: { value: 1 } }
     const auroraVertex = `
       varying vec2 vUv;
@@ -239,8 +241,11 @@ export class StarrySky {
     }
   }
 
-  update(delta: number, centerPos: THREE.Vector3, visibility: number, reducedMotion: boolean, mainDist = 0, discoveredObjects: string[] = []) {
+  update(delta: number, centerPos: THREE.Vector3, visibility: number, reducedMotion: boolean, mainDist = 0, discoveredObjects: string[] = [], routeHeading = 0) {
     this.group.position.set(centerPos.x, centerPos.y - 20, centerPos.z)
+    // Keep the aurora curtains symmetrically distributed relative to the route,
+    // not fixed to world north while the road bends beneath the car.
+    if (this.auroraGroup) this.auroraGroup.rotation.y = routeHeading
     this.starMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.95, 0.08, 0.95)
     this.milkyMaterial.opacity = THREE.MathUtils.clamp(visibility * 0.34, 0.0, 0.34)
     if (this.auroraUniforms) { this.auroraUniforms.time.value += reducedMotion ? 0 : delta; this.auroraUniforms.visibility.value = THREE.MathUtils.clamp(visibility, 0, 1) }
