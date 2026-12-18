@@ -145,7 +145,9 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
       : (i / (treeCount * 3) - forestShare) / (1 - forestShare)
     const dist = inForest
       ? 1035 + localT * 360
-      : 780 + localT * 285 + (localT * 315)
+      : localT < 0.45
+        ? 780 + (localT / 0.45) * 255
+        : 1405 + ((localT - 0.45) / 0.55) * 275
     const t = THREE.MathUtils.clamp(dist / main.length, 0, 1)
     const pt = main.curve.getPointAt(t)
     const tan = main.curve.getTangentAt(t).normalize()
