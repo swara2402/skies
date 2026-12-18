@@ -176,7 +176,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(isMobile ? 66 : 64, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(isMobile ? 64 : 62, 1, 0.08, 650)
     // Separate aim rig: the driving view targets the actual road centreline ahead,
     // not a potentially stale steering/body heading.
     const cameraAim = new THREE.Camera()
@@ -325,9 +325,9 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       cockpit.cameraMount.position.set(
         // Seated driver eye point: stay on the centreline, behind the steering wheel
         // and dashboard rather than floating ahead of the cockpit.
-        vehicle.position.x - forwardX * 0.52,
-        vehicle.position.y + 1.36,
-        vehicle.position.z - forwardZ * 0.52,
+        vehicle.position.x - forwardX * 0.16,
+        vehicle.position.y + 1.18,
+        vehicle.position.z - forwardZ * 0.16,
       )
 
       if (cur.skyView) {
@@ -345,7 +345,16 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         // pitch left the horizon at the bottom of the screen and wasted most of
         // the view on sky. Keep the horizon level while bringing the road into view.
         const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
-        cameraAim.rotation.set(-0.13 + roadGradePitch, vehicle.heading, 0, 'YXZ')
+        // A small, damped road-tangent correction keeps the lane in front of the
+        // driver on bends without letting the camera orbit independently of the car.
+        const roadSample = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
+        const roadHeading = Math.atan2(-roadSample.tangent.x, -roadSample.tangent.z)
+        const headingError = Math.atan2(
+          Math.sin(roadHeading - vehicle.heading),
+          Math.cos(roadHeading - vehicle.heading),
+        )
+        const driverHeading = vehicle.heading + THREE.MathUtils.clamp(headingError, -0.24, 0.24) * 0.42
+        cameraAim.rotation.set(-0.205 + roadGradePitch, driverHeading, 0, 'YXZ')
       }
 
       // Smooth, critically damped-feeling response: quick enough to stay behind
