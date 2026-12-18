@@ -126,33 +126,42 @@ export function buildWorldEnvironment(network: RoadNetwork, isMobile: boolean): 
   windows.instanceMatrix.needsUpdate = true
   world.add(buildings, windows)
 
-  // 3. Trees along Memory Lane, Forest Highway & Mountain Pass (780m to 1680m)
-  const treeCount = isMobile ? 200 : 340
+  // 3. Layered tree line: dense, enclosing forest first; trees thin out
+  // through the climb so the mountain sky is gradually revealed.
+  const treeCount = isMobile ? 250 : 420
   const trunkGeo = new THREE.CylinderGeometry(0.14, 0.22, 2.2, 6)
   const trunkMat = new THREE.MeshStandardMaterial({ color: '#241b14', roughness: 0.95 })
   const crownGeo = new THREE.ConeGeometry(1.7, 5.4, 7)
   const crownMat = new THREE.MeshStandardMaterial({ color: '#263c35', roughness: 0.92 })
-
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount)
   const crowns = new THREE.InstancedMesh(crownGeo, crownMat, treeCount)
 
   let placed = 0
-  for (let i = 0; i < treeCount * 2 && placed < treeCount; i++) {
-    const dist = 780 + (i / (treeCount * 2)) * 900
+  for (let i = 0; i < treeCount * 3 && placed < treeCount; i++) {
+    const forestShare = 0.72
+    const inForest = i / (treeCount * 3) < forestShare
+    const localT = inForest
+      ? (i / (treeCount * 3)) / forestShare
+      : (i / (treeCount * 3) - forestShare) / (1 - forestShare)
+    const dist = inForest
+      ? 1035 + localT * 360
+      : 780 + localT * 285 + (localT * 315)
     const t = THREE.MathUtils.clamp(dist / main.length, 0, 1)
     const pt = main.curve.getPointAt(t)
     const tan = main.curve.getTangentAt(t).normalize()
     const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize()
     const side = i % 2 === 0 ? 1 : -1
-    const lateral = 9.5 + ((i * 17) % 24)
+    const lateral = (inForest ? 10.5 : 13.5) + ((i * 17) % (inForest ? 25 : 28))
     const tx = pt.x + right.x * side * lateral
     const tz = pt.z + right.z * side * lateral
 
-    // Ensure tree is not inside any road or parking bay
+    // Keep every trunk outside the drivable road and parking envelopes.
     const q = network.queryPosition(new THREE.Vector3(tx, pt.y, tz))
-    if (Math.abs(q.lateralOffset) < q.maxLateral + 2.2) continue
+    if (Math.abs(q.lateralOffset) < q.maxLateral + 2.4) continue
 
-    const scale = 0.8 + ((i * 13) % 7) * 0.14
+    const baseScale = 0.78 + ((i * 13) % 7) * 0.13
+    const forestFactor = inForest ? 1.22 : THREE.MathUtils.lerp(1.0, 0.68, localT)
+    const scale = baseScale * forestFactor
     dummy.position.set(tx, pt.y + 1.0 * scale, tz)
     dummy.scale.set(scale, scale, scale)
     dummy.rotation.set(0, (i * 0.7) % Math.PI, 0)
