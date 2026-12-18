@@ -311,8 +311,11 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
           ? 0
           : Math.sin(now * 0.018) * 0.0025 + telemetry.boundaryBump * 0.012
       camera.position.set(0, shake, 0)
-      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, cur.skyView ? -1.16 + cur.skyLook.pitch : -0.055, 2.8, rawDelta)
-      cockpit.cameraMount.rotation.y = THREE.MathUtils.damp(cockpit.cameraMount.rotation.y, cur.skyView ? cur.skyLook.yaw : 0, 2.8, rawDelta)
+      cockpit.cameraMount.rotation.x = THREE.MathUtils.damp(cockpit.cameraMount.rotation.x, cur.skyView ? -1.16 + cur.skyLook.pitch : -0.025, 3.8, rawDelta)
+      cockpit.cameraMount.rotation.y = THREE.MathUtils.damp(cockpit.cameraMount.rotation.y, cur.skyView ? cur.skyLook.yaw : 0, 3.8, rawDelta)
+      // Keep the driver's horizon composed when the chassis leans through a bend.
+      // The car still has physical body roll; the camera gently counter-rotates it.
+      cockpit.cameraMount.rotation.z = THREE.MathUtils.damp(cockpit.cameraMount.rotation.z, cur.skyView ? 0 : -vehicle.bodyRoll * 0.7, 4.5, rawDelta)
 
       // Dashboard glow: illuminates on start, dims when parked at final overlook
       const atFinalParked =
