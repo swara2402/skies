@@ -1,9 +1,9 @@
 # SKIES — Gameplay Completion Audit
 
 **Repository:** `swara2402/skies`  
-**Branch:** `complete/skies-story-and-gameplay`  
+**Branch:** `main`  
 **Scope:** source-level implementation review and targeted completion changes  
-**Runtime status:** Browser gameplay has not been executed in this audit environment.
+**Runtime status:** Production build and GitHub Pages deployment are successful. Interactive browser/device playtesting has not been executed from this environment.
 
 ## Changes in this completion pass
 
@@ -17,6 +17,15 @@
 - Corrected route-direction lookahead on optional side roads so the direction preview uses progress along the active branch.
 - Added final-arrival behavior: when the vehicle is inside the final overlook bay and stationary, the engine switches off before the closing letter is opened.
 - Preserved existing IndexedDB media, local content storage, editor, import/export, audio controls, and checkpoint format.
+
+## Sanctuary completion additions (main)
+
+- Added the separate, walkable Mountain Sanctuary as the post-drive destination; returning fades back to the parked final-letter scene without restarting the drive.
+- Added telescope, lakeside bench and ridge lookout discovery points with smooth camera viewpoints and authored scene messages.
+- Added desktop keyboard and mobile directional walking controls, keepsake light, note reveal and a cinematic entrance/exit.
+- Added animated Orion, Lyra and Cassiopeia line patterns, an optional constellation reveal, slow moon drift, shooting-star trails and animated lake highlights.
+- Added a telescope approach zoom with a control to widen the view again.
+- Preserved the main road scene while the sanctuary is active; the driving simulation remains paused.
 
 ## Acceptance matrix
 
@@ -39,7 +48,7 @@
 | Existing media and backup data | PASS (source) | Existing media store and backup pipeline preserved; new accountability field defaults when old backups are loaded. |
 | Three.js resource cleanup | PARTIAL | Cleanup path exists; runtime/WebGL resource behavior not exercised. |
 | Empty-road environment | PASS (source) | Environment builder contains road, buildings, trees and lighting; no traffic simulation added. |
-| Visual quality and mobile performance | NOT TESTED | Requires actual desktop and mobile browser inspection. |
+| Mountain Sanctuary entry/return | PASS (source) | Final letter opens the separate scene; return restores the still-open letter and paused drive. Runtime transition needs browser test. |\n| Walkable sanctuary discoveries | PASS (source) | Telescope, lakeside bench and ridge lookout are proximity-triggered; camera destinations are eased. Runtime collision/reachability needs browser test. |\n| Animated sky effects | PASS (source) | Constellation toggle, moon drift, shooting-star trails and lake shimmer are present. Visual quality needs browser test. |\n| Visual quality and mobile performance | NOT TESTED | Requires actual desktop and mobile browser inspection.
 
 ## Important limitations
 
@@ -50,10 +59,10 @@ A successful TypeScript/build workflow is not proof of a fully playable experien
 3. Verify each parking bay is reachable from the road and the prompt appears only at the correct location.
 4. Confirm that each story panel pauses simulation and resumes at the same world position.
 5. Verify the final engine shutdown, star reveal and letter sequence.
-6. Inspect WebGL console output and mobile frame rate on a real device.
+6. Inspect WebGL console output and mobile frame rate on a real device.\n7. Verify telescope zoom and widen-view behavior, constellation visibility, shooting-star timing and lake shimmer.\n8. Test the full sanctuary walk on a narrow mobile viewport, including pointer cancellation and return-to-car fade.
 
 ## Verdict
 
 **NOT YET VERIFIED AS GAMEPLAY READY.**
 
-The source-level story and interaction gaps identified in the previous audit have been addressed in this branch. Runtime gameplay remains unverified and must not be represented as passed until manually tested.
+The source-level story, sanctuary and interaction work is implemented on `main`, and the current production build and deployment workflows pass. The project is **implementation-complete for this pass, but not runtime-verified**: a real desktop/mobile playthrough is still required before claiming gameplay-ready.
