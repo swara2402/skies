@@ -5,6 +5,7 @@ import { Observatory } from './astronomy/Observatory'
 import { AstralRealm } from './astronomy/AstralRealm'
 import { MountainSanctuary } from './astronomy/MountainSanctuary'
 import { HiddenWorlds } from './portals/HiddenWorlds'
+import { CelestialScene } from './chapters/CelestialScene'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -43,7 +44,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#b6becf]/25 bg-[#080d17]/85 px-4 text-sm text-ivory transition-colors hover:border-gold/65 hover:bg-[#141925]'
 const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
 
-type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory'
+type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory' | 'aurora' | 'moon' | 'eclipse' | 'wishes' | 'possibility'
 
 const panelLabels: Partial<Record<Panel, string>> = {
   radio: 'CAR STEREO',
@@ -54,6 +55,11 @@ const panelLabels: Partial<Record<Panel, string>> = {
   side_memory: 'THE HARBOR DETOUR',
   city: 'THE CITY · SHARED MOMENTS',
   accountability: 'THE FOREST · WHAT I UNDERSTAND NOW',
+  aurora: 'CONSTELLATIONS · UNDER THE AURORA',
+  moon: 'MOONLIGHT · THE WAY I SEE YOU',
+  eclipse: 'THE ECLIPSE · TAKING RESPONSIBILITY',
+  wishes: 'SHOOTING STARS · MY PROMISE',
+  possibility: 'A NEW HORIZON · THE POSSIBILITY OF US',
 }
 
 const initialHUD: DrivingHUDState = {
@@ -187,6 +193,16 @@ export default function App() {
       setPanel('future')
     } else if (m.contentType === 'letter') {
       setPanel('letter')
+    } else if (m.contentType === 'aurora') {
+      setPanel('aurora')
+    } else if (m.contentType === 'moon') {
+      setPanel('moon')
+    } else if (m.contentType === 'eclipse') {
+      setPanel('eclipse')
+    } else if (m.contentType === 'wishes') {
+      setPanel('wishes')
+    } else if (m.contentType === 'possibility') {
+      setPanel('possibility')
     } else if (m.contentType === 'side_memory') {
       setMemory(content.memories[1] ?? content.memories[0] ?? null)
       setPanel('side_memory')
@@ -569,6 +585,11 @@ export default function App() {
               memories: exploringMilestone?.title || 'Things I Remember',
               city: exploringMilestone?.title || 'Do You Remember?',
               accountability: exploringMilestone?.title || 'What I Understand Now',
+              aurora: exploringMilestone?.title || 'What Makes Us Special',
+              moon: exploringMilestone?.title || 'How I See You',
+              eclipse: exploringMilestone?.title || "My Mistakes & I'm Sorry",
+              wishes: exploringMilestone?.title || 'My Promise',
+              possibility: exploringMilestone?.title || 'The Possibility of Us',
               memory: memory?.title || 'A roadside memory',
               side_memory: memory?.title || 'The Harbor Detour',
               reflection: exploringMilestone?.title || 'What I Understand Now',
@@ -762,6 +783,41 @@ export default function App() {
             </div>
           )}
 
+          {panel === 'aurora' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="aurora" />
+              <Writing text={content.reflections} />
+              <p className="text-xs leading-relaxed text-mist">A real aurora can appear in the same night sky as bright constellations. The sky stays still here: the stars form their patterns while the aurora rests behind them.</p>
+            </div>
+          )}
+          {panel === 'moon' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="moon" />
+              <p className="text-sm leading-relaxed text-ivory">A quiet moonlit space for the things you admire about him — the qualities, details and little things you want him to know you see.</p>
+            </div>
+          )}
+          {panel === 'eclipse' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="eclipse" />
+              <Writing text={content.accountability} />
+              <p className="text-xs leading-relaxed text-mist">The eclipse is temporary. The light is not destroyed. This chapter holds both the honest acknowledgement of mistakes and the apology that follows.</p>
+            </div>
+          )}
+          {panel === 'wishes' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="wishes" />
+              <Writing text={content.future} />
+              <p className="text-xs leading-relaxed text-mist">Shooting stars have long inspired wishes. Here, each wish is paired with a promise you intend to support through your actions.</p>
+            </div>
+          )}
+          {panel === 'possibility' && (
+            <div className="grid gap-4">
+              <CelestialScene kind="possibility" />
+              <Writing text={content.letter} />
+              <p className="mt-2 text-center font-display text-3xl italic text-gold">Should we start again?</p>
+              <p className="text-center text-xs leading-relaxed text-mist">An invitation, with room for an honest answer.</p>
+            </div>
+          )}
           {panel === 'reflection' && (
             <div className="grid gap-4">
               <Writing text={content.reflections} />
