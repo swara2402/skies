@@ -14,11 +14,13 @@ export function MountainSanctuary({ onReturn }: Props) {
   const look = useRef({ yaw: 0, pitch: 0 })
   const move = useRef({ forward: false, backward: false, left: false, right: false })
   const keepsakeLight = useRef<THREE.PointLight | null>(null)
+  const cameraDestination = useRef<{ x: number; y: number; z: number; yaw: number; pitch: number } | null>(null)
   const [keptLight, setKeptLight] = useState(false)
   const [showWords, setShowWords] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [nearbySpot, setNearbySpot] = useState<string | null>(null)
   const [discoveryMessage, setDiscoveryMessage] = useState('')
+  const [exiting, setExiting] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setRevealed(true), 1800)
@@ -266,8 +268,17 @@ export function MountainSanctuary({ onReturn }: Props) {
       stars.rotation.y += 0.000035
       gate.rotation.z = Math.sin(t * 0.12) * 0.025
       dust.position.y = Math.sin(t * 0.2) * 0.4
-      camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, look.current.yaw, 3.2, 1 / 60)
-      camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, look.current.pitch, 3.2, 1 / 60)
+      const destination = cameraDestination.current
+      if (destination) {
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, destination.x, 1.8, delta)
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, destination.y, 1.8, delta)
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, destination.z, 1.8, delta)
+        look.current.yaw = THREE.MathUtils.damp(look.current.yaw, destination.yaw, 1.8, delta)
+        look.current.pitch = THREE.MathUtils.damp(look.current.pitch, destination.pitch, 1.8, delta)
+        if (Math.abs(camera.position.x - destination.x) + Math.abs(camera.position.y - destination.y) + Math.abs(camera.position.z - destination.z) < 0.08) cameraDestination.current = null
+      }
+      camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, look.current.yaw, 3.2, delta)
+      camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, look.current.pitch, 3.2, delta)
       if (t < 2.8) camera.position.z = THREE.MathUtils.damp(camera.position.z, 46, 1.35, delta)
       const speed = 13 * delta
       const forward = Number(move.current.forward) - Number(move.current.backward)
@@ -305,9 +316,22 @@ export function MountainSanctuary({ onReturn }: Props) {
   }, [])
 
   function exploreSpot() {
-    if (nearbySpot === 'telescope') { look.current = { yaw: 0.1, pitch: -0.12 }; setDiscoveryMessage('Through the telescope, the stars feel close enough to keep. Look toward the moon and choose any constellation you like.') }
-    else if (nearbySpot === 'lakeside') setDiscoveryMessage('A little place to sit beside the water. Moonlight stretches across the lake, and for a moment there is nowhere else to be.')
-    else if (nearbySpot === 'stargazing hill') setDiscoveryMessage('You found the quiet hill above the lake. The trees fall away here, leaving the whole night sky open.')
+    if (nearbySpot === 'telescope') {
+      cameraDestination.current = { x: 13, y: 4.2, z: -68, yaw: 0.02, pitch: -0.12 }
+      setDiscoveryMessage('The telescope is lined up with the moonlit ridge. Take a slow look across the stars. The whole sky is yours.')
+    } else if (nearbySpot === 'lakeside') {
+      cameraDestination.current = { x: -11, y: 2.1, z: -98, yaw: 0, pitch: -0.02 }
+      setDiscoveryMessage('Take a seat by the water. The lake holds the moonlight so gently; stay here as long as you like.')
+    } else if (nearbySpot === 'stargazing hill') {
+      cameraDestination.current = { x: 36, y: 5, z: -88, yaw: 0.02, pitch: 0.12 }
+      setDiscoveryMessage('You made it to the quiet hill. Look up: the mountains are small beneath this enormous sky.')
+    }
+  }
+
+  function returnToCar() {
+    if (exiting) return
+    setExiting(true)
+    window.setTimeout(onReturn, 700)
   }
 
   function setMovement(direction: 'forward' | 'backward' | 'left' | 'right', active: boolean) {
@@ -335,12 +359,13 @@ export function MountainSanctuary({ onReturn }: Props) {
       <div ref={host} className="absolute inset-0 touch-none" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }} />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#050a16a8_0%,transparent_24%,transparent_62%,#050914d9_100%)]" />
       <div className={`pointer-events-none absolute inset-0 z-10 bg-[#030711] transition-opacity duration-[1800ms] ${revealed ? 'opacity-0' : 'opacity-100'}`} />
+      <div className={`pointer-events-none absolute inset-0 z-[60] bg-[#030711] transition-opacity duration-700 ${exiting ? 'opacity-100' : 'opacity-0'}`} />
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-5 pt-6 sm:px-10 sm:pt-9">
         <div className="rounded-full border border-[#e6d0a8]/30 bg-[#09111e]/55 px-5 py-3 backdrop-blur-md">
           <p className="text-[9px] tracking-[.34em] text-[#e5c99c]">THE ROAD ENDS. THE SKY DOESN'T.</p>
           <h1 className="mt-1 font-display text-2xl text-[#fff1dc] sm:text-4xl">The Mountain Sanctuary</h1>
         </div>
-        <button type="button" onClick={onReturn} className="pointer-events-auto rounded-full border border-[#e6d0a8]/45 bg-[#09111e]/75 px-4 py-3 text-[10px] tracking-[.14em] text-[#f4e8d5] backdrop-blur-md hover:bg-[#1c293b]">RETURN TO THE CAR</button>
+        <button type="button" onClick={returnToCar} className="pointer-events-auto rounded-full border border-[#e6d0a8]/45 bg-[#09111e]/75 px-4 py-3 text-[10px] tracking-[.14em] text-[#f4e8d5] backdrop-blur-md hover:bg-[#1c293b]">RETURN TO THE CAR</button>
       </header>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-5 pb-7 text-center">
         <p className="text-[9px] tracking-[.32em] text-[#e5c99c]">SOMEWHERE ABOVE THE NOISE</p>
