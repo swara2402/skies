@@ -176,7 +176,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
     scene.background = new THREE.Color('#101d35')
     scene.fog = new THREE.FogExp2('#172640', 0.00225)
 
-    const camera = new THREE.PerspectiveCamera(isMobile ? 64 : 62, 1, 0.08, 650)
+    const camera = new THREE.PerspectiveCamera(56, 1, 0.08, 650)
     // Separate aim rig: the driving view targets the actual road centreline ahead,
     // not a potentially stale steering/body heading.
     const cameraAim = new THREE.Camera()
@@ -325,7 +325,7 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
       // appear to slide sideways and causes visible micro-jumps on curves.
       cockpit.cameraMount.position.set(
         vehicle.position.x,
-        vehicle.position.y + 1.18,
+        vehicle.position.y + 1.42,
         vehicle.position.z,
       )
 
@@ -342,16 +342,25 @@ export const DrivingExperience = forwardRef<DrivingHandle, Props>(function Drivi
         // the damped quaternion below prevents abrupt camera snaps on bends.
         const roadFrame = roadNetwork.queryPosition(vehicle.position, vehicle.activeRoadId).sample
         const roadHeading = Math.atan2(-roadFrame.tangent.x, -roadFrame.tangent.z)
-        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.025, 0.025)
-        cameraAim.rotation.set(-0.19 + roadGradePitch, roadHeading, 0, 'YXZ')
+        const roadGradePitch = THREE.MathUtils.clamp(vehicle.roadPitch * 0.10, -0.018, 0.018)
+        // Match the reference project's restrained, long sightline framing while
+        // keeping the camera at the driver's eye point inside the cockpit.
+        cameraAim.rotation.set(-0.075 + roadGradePitch, roadHeading, 0, 'YXZ')
       }
 
       // Smooth, critically damped-feeling response: quick enough to stay behind
       // the steering, restrained enough not to whip the horizon across the screen.
       cockpit.cameraMount.quaternion.slerp(
         cameraAim.quaternion,
-        1 - Math.exp(-9 * rawDelta),
+        1 - Math.exp(-6.5 * rawDelta),
       )
+
+      // Use the reference drive's restrained 56–63° field of view, widening
+      // gently with speed instead of the previous permanently wide cockpit view.
+      const speedNorm = THREE.MathUtils.clamp(telemetry.speedKmh / 100, 0, 1)
+      const targetFov = 56 + speedNorm * 7
+      camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 4, rawDelta)
+      camera.updateProjectionMatrix()
 
       // Dashboard glow: illuminates on start, dims when parked at final overlook
       const atFinalParked =
