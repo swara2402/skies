@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMedia, type } from '../storage'
+import { useMedia } from '../storage'
 import type { Memory } from '../defaults'
 
 const positions = [
