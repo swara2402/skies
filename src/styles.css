@@ -60,3 +60,24 @@
     }
   }
 }
+@keyframes storybookPageForward {
+  0% { transform: perspective(1800px) rotateY(0deg); }
+  100% { transform: perspective(1800px) rotateY(-180deg); }
+}
+@keyframes storybookPageBackward {
+  0% { transform: perspective(1800px) rotateY(-180deg); }
+  100% { transform: perspective(1800px) rotateY(0deg); }
+}
+.storybook-turn {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform-origin: left center;
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(.42, 0, .22, 1);
+  animation-fill-mode: both;
+}
+.storybook-turn-next { animation-name: storybookPageForward; }
+.storybook-turn-previous {
+  transform-origin: right center;
+  animation-name: storybookPageBackward;
+}
