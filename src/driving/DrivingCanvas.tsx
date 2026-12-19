@@ -51,6 +51,10 @@ export function DrivingCanvas({ clock, content, scene, time, minimal }: Props) {
     road.receiveShadow = true
     scene3d.add(road)
 
+    // A subtle dashed centre divider makes the route's true alignment visible.
+    const centreDivider = makeCentreDivider(curve)
+    scene3d.add(centreDivider)
+
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(600, 600),
       new THREE.MeshStandardMaterial({ color: '#10171c', roughness: 1 }),
@@ -178,13 +182,15 @@ export function DrivingCanvas({ clock, content, scene, time, minimal }: Props) {
       const targetTurn = (keys.has('a') || keys.has('arrowleft') ? -1 : 0) + (keys.has('d') || keys.has('arrowright') ? 1 : 0)
       steeringAmount = THREE.MathUtils.damp(steeringAmount, targetTurn, 7, delta)
 
-      const positionOffset = right.multiplyScalar(steeringAmount * 1.25)
-      const cameraPosition = point.clone().add(positionOffset).add(worldUp.clone().multiplyScalar(1.65)).add(ahead.clone().multiplyScalar(-0.2))
+      // Keep the driver's eye exactly over the road centreline. Steering only
+      // animates the wheel/car response; it must never pull the camera sideways
+      // or make the view look away from the centre divider on bends.
+      const cameraPosition = point.clone().add(worldUp.clone().multiplyScalar(1.65)).add(ahead.clone().multiplyScalar(-0.2))
       camera.position.lerp(cameraPosition, 1 - Math.pow(0.001, delta))
-      const lookTarget = point.clone().add(ahead.multiplyScalar(12)).add(worldUp.multiplyScalar(1.2)).add(right.multiplyScalar(steeringAmount * 2.2))
+      const lookTarget = point.clone().add(ahead.clone().multiplyScalar(12)).add(worldUp.clone().multiplyScalar(1.2))
       camera.lookAt(lookTarget)
 
-      vehicle.position.copy(point).add(positionOffset.clone().multiplyScalar(-0.65)).add(worldUp.clone().multiplyScalar(-0.05))
+      vehicle.position.copy(point).add(worldUp.clone().multiplyScalar(-0.05))
       vehicle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), ahead)
       vehicle.rotateZ(-steeringAmount * 0.035)
 
@@ -286,6 +292,25 @@ function makeRoad(curve: THREE.CatmullRomCurve3) {
   return new THREE.Mesh(
     geometry,
     new THREE.MeshStandardMaterial({ color: '#15191d', roughness: 0.82, metalness: 0.05 }),
+  )
+}
+
+function makeCentreDivider(curve: THREE.CatmullRomCurve3) {
+  const points: THREE.Vector3[] = []
+  const samples = 520
+  const dashEvery = 18
+  const dashLength = 8
+  for (let i = 0; i < samples; i++) {
+    const t = i / samples
+    if (i % dashEvery >= dashLength) continue
+    const point = curve.getPointAt(t)
+    point.y += 0.075
+    points.push(point)
+  }
+  const geometry = new THREE.BufferGeometry().setFromPoints(points)
+  return new THREE.Line(
+    geometry,
+    new THREE.LineBasicMaterial({ color: '#c7bda8', transparent: true, opacity: 0.72 }),
   )
 }
 
