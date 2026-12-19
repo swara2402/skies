@@ -82,35 +82,4 @@ export const ROUTE_REGIONS: RouteRegion[] = [
   { id: 'overlook', name: 'The Final Viewpoint', region: 'Mountain overlook', startDist: 1715, endDist: 2200 },
 ]
 
-export const SIDE_ROADS: SideRoadDef[] = [
-  {
-    id: 'harbor_detour',
-    name: 'Scenic City Detour',
-    subtitle: 'Optional scenic road · City edge',
-    forkMainDist: 295,
-    rejoinMainDist: 445,
-    forkDirection: 'right',
-    halfWidth: 3.2,
-    midPoints: [
-      [44, 1.1, -325],
-      [58, 1.3, -365],
-      [50, 1.8, -405],
-      [30, 2.4, -430],
-    ],
-  },
-  {
-    id: 'star_clearing',
-    name: 'Scenic Ridge Detour',
-    subtitle: 'Optional scenic road · Mountain ridge',
-    forkMainDist: 1545,
-    rejoinMainDist: 1685,
-    forkDirection: 'left',
-    halfWidth: 3.2,
-    midPoints: [
-      [4, 34.5, -1580],
-      [-22, 37.5, -1610],
-      [-34, 41.0, -1645],
-      [-26, 44.0, -1680],
-    ],
-  },
-]
+export const SIDE_ROADS: SideRoadDef[] = []
