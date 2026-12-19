@@ -585,10 +585,25 @@ export default function App() {
 
       {panel === 'aurora' && <AuroraBondChapter message={content.special} onClose={closePanel} />}
 
+      {/* Each later destination is a standalone full-screen world, not a Dialog child. */}
+      {panel === 'moon' && <MoonChapter message={content.admiration} onClose={closePanel} />}
+      {panel === 'eclipse' && (
+        <EclipseChapter
+          reflections={content.reflections}
+          accountability={content.accountability}
+          eclipsePassed={eclipsePassed}
+          onContinue={() => setEclipsePassed(true)}
+          onRevisit={() => setEclipsePassed(false)}
+          onClose={closePanel}
+        />
+      )}
+      {panel === 'wishes' && <PromiseChapter message={content.future} onClose={closePanel} />}
+      {panel === 'possibility' && <PossibilityChapter message={content.letter} onClose={closePanel} />}
+
       {panel === 'city' && <Storybook opening={content.opening} story={content.city} onClose={closePanel} />}
 
       {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && panel !== 'memories' && panel !== 'city' && panel !== 'aurora' && !mountainSanctuary && (
+      {panel && !['memories', 'city', 'aurora', 'moon', 'eclipse', 'wishes', 'possibility'].includes(panel) && !mountainSanctuary && (
         <Dialog
           title={
             {
@@ -761,26 +776,7 @@ export default function App() {
             </div>
           )}
 
-          {panel === 'moon' && (
-            <MoonChapter message={content.admiration} onClose={closePanel} />
-          )}
-          {panel === 'eclipse' && (
-            <EclipseChapter
-              reflections={content.reflections}
-              accountability={content.accountability}
-              eclipsePassed={eclipsePassed}
-              onContinue={() => setEclipsePassed(true)}
-              onRevisit={() => setEclipsePassed(false)}
-              onClose={closePanel}
-            />
-          )}
-          {panel === 'wishes' && (
-            <PromiseChapter message={content.future} onClose={closePanel} />
-          )}
-          {panel === 'possibility' && (
-            <PossibilityChapter message={content.letter} onClose={closePanel} />
-          )}
-          {panel === 'reflection' && (
+{panel === 'reflection' && (
             <div className="grid gap-4">
               <Writing text={content.reflections} />
               <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
