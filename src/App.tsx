@@ -6,6 +6,8 @@ import { AstralRealm } from './astronomy/AstralRealm'
 import { MountainSanctuary } from './astronomy/MountainSanctuary'
 import { HiddenWorlds } from './portals/HiddenWorlds'
 import { CelestialScene } from './chapters/CelestialScene'
+import { Storybook } from './chapters/Storybook'
+import { MemoryStarfield } from './chapters/MemoryStarfield'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -327,7 +329,7 @@ export default function App() {
       {hiddenWorldsOpen && <HiddenWorlds onClose={() => setHiddenWorldsOpen(false)} />}
 
       {/* Top HUD */}
-      {!immersiveSky && !mountainSanctuary && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
+      {!immersiveSky && !mountainSanctuary && panel !== 'memories' && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
         <div className="pointer-events-auto flex items-center gap-3">
           <div className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/45 bg-[#080c16]/80 text-gold">
             <Icon name="star" size={22} />
@@ -479,7 +481,7 @@ export default function App() {
       )}
 
       {/* Bottom Driving Telemetry Bar */}
-      {!immersiveSky && !mountainSanctuary && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
+      {!immersiveSky && !mountainSanctuary && panel !== 'memories' && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
         {!started && (
           <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
             <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
@@ -575,8 +577,10 @@ export default function App() {
         }}
       />
 
+      {panel === 'memories' && <MemoryStarfield memories={content.memories} onClose={closePanel} />}
+
       {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && !mountainSanctuary && (
+      {panel && panel !== 'memories' && !mountainSanctuary && (
         <Dialog
           title={
             {
@@ -707,43 +711,10 @@ export default function App() {
           {panel === 'editor' && <Editor content={content} onSave={setContent} />}
 
           {panel === 'city' && (
-            <div className="grid gap-4">
-              <Writing text={content.city} />
-              <p className="text-xs font-bold tracking-[.18em] text-gold">LITTLE MOMENTS, KEPT CLOSE</p>
-              {content.memories.length ? content.memories.map(item => (
-                <button key={item.id} className={`${glass} justify-start`} onClick={() => { setMemory(item); setPanel('memory') }}>
-                  {item.title || 'Untitled memory'}{item.date && <span className="text-mist"> · {item.date}</span>}
-                </button>
-              )) : <p className="text-sm text-mist">Add your photographs and memories in the private studio.</p>}
-              <div className="mt-3 rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
-                <p className="text-[10px] font-bold tracking-[.2em] text-gold">FIRST LIGHT · A SMALL SCIENCE NOTE</p>
-                <p className="mt-2 text-sm leading-relaxed text-ivory">Light does not arrive instantly. When we look at a distant star, we see the light that left it earlier. A light-year measures the distance that light travels in one year — not an amount of time.</p>
-                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up at the sky <Icon name="arrow" size={14} /></button>
-              </div>
-            </div>
+            <Storybook opening={content.opening} story={content.city} />
           )}
 
-          {panel === 'memories' && (
-            <div className="grid gap-2">
-              {content.memories.length ? (
-                content.memories.map(item => (
-                  <button
-                    key={item.id}
-                    className={glass}
-                    onClick={() => {
-                      setMemory(item)
-                      setPanel('memory')
-                    }}
-                  >
-                    {item.title || 'Untitled memory'}
-                    {item.date && <span className="text-mist"> · {item.date}</span>}
-                  </button>
-                ))
-              ) : (
-                <p>No memories have been added.</p>
-              )}
-            </div>
-          )}
+
 
           {(panel === 'memory' || panel === 'side_memory') && memory && (
             <>
