@@ -22,7 +22,20 @@
   0%, 100% { opacity: .9; }
   50% { opacity: .28; }
 }
-
+@keyframes bookPageIn {
+  from { opacity: 0; transform: perspective(900px) rotateY(-9deg) translateX(12px); }
+  to { opacity: 1; transform: perspective(900px) rotateY(0) translateX(0); }
+}
+@keyframes storybookTwinkle {
+  from { opacity: .16; transform: scale(.7); }
+  to { opacity: .82; transform: scale(1.25); }
+}
+.storybook-star {
+  animation-name: storybookTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
