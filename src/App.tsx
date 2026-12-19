@@ -33,7 +33,7 @@ import { audioEngine } from './utils/audioEngine';
 
 export default function App() {
   const reducedMotion = useReducedMotion();
-  const { story, updateStory, resetStory, importStoryJson, storageWarning } = useStoryStore();
+  const { story, updateStory } = useStoryStore();
 
   const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
   const [lastVisitedChapterId, setLastVisitedChapterId] = useState<ChapterId | null>(null);
@@ -456,7 +456,7 @@ export default function App() {
           data={story.chapter2}
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -476,7 +476,7 @@ export default function App() {
           }
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -485,7 +485,7 @@ export default function App() {
           data={story.chapter4}
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -494,7 +494,7 @@ export default function App() {
           data={story.chapter5}
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -504,7 +504,7 @@ export default function App() {
           reducedMotion={reducedMotion}
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -523,7 +523,7 @@ export default function App() {
           }
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
