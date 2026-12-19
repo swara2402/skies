@@ -4,6 +4,10 @@ import { load, save, useMedia } from './storage'
 import { Observatory } from './astronomy/Observatory'
 import { AstralRealm } from './astronomy/AstralRealm'
 import { MountainSanctuary } from './astronomy/MountainSanctuary'
+import { HiddenWorlds } from './portals/HiddenWorlds'
+import { CelestialScene } from './chapters/CelestialScene'
+import { Storybook } from './chapters/Storybook'
+import { MemoryStarfield } from './chapters/MemoryStarfield'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -42,7 +46,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#b6becf]/25 bg-[#080d17]/85 px-4 text-sm text-ivory transition-colors hover:border-gold/65 hover:bg-[#141925]'
 const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
 
-type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory'
+type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory' | 'aurora' | 'moon' | 'eclipse' | 'wishes' | 'possibility'
 
 const panelLabels: Partial<Record<Panel, string>> = {
   radio: 'CAR STEREO',
@@ -53,6 +57,11 @@ const panelLabels: Partial<Record<Panel, string>> = {
   side_memory: 'THE HARBOR DETOUR',
   city: 'THE CITY · SHARED MOMENTS',
   accountability: 'THE FOREST · WHAT I UNDERSTAND NOW',
+  aurora: 'CONSTELLATIONS · UNDER THE AURORA',
+  moon: 'MOONLIGHT · THE WAY I SEE YOU',
+  eclipse: 'THE ECLIPSE · TAKING RESPONSIBILITY',
+  wishes: 'SHOOTING STARS · MY PROMISE',
+  possibility: 'A NEW HORIZON · THE POSSIBILITY OF US',
 }
 
 const initialHUD: DrivingHUDState = {
@@ -69,8 +78,8 @@ const initialHUD: DrivingHUDState = {
   direction: {
     arrow: '↑',
     instruction: 'Follow the road ahead',
-    nextDestination: 'Things I Remember',
-    distanceToNext: 685,
+    nextDestination: 'Where It All Began',
+    distanceToNext: 365,
   },
   hint: null,
   milestoneStatuses: [],
@@ -84,12 +93,14 @@ export default function App() {
   const [observatoryReturnPanel, setObservatoryReturnPanel] = useState<Panel | null>(null)
   const [immersiveSky, setImmersiveSky] = useState(false)
   const [mountainSanctuary, setMountainSanctuary] = useState(false)
+  const [hiddenWorldsOpen, setHiddenWorldsOpen] = useState(false)
   const [returnToSkyView, setReturnToSkyView] = useState(false)
   const [selectedSkyTarget, setSelectedSkyTarget] = useState('pleiades')
   const [skyLook, setSkyLook] = useState({ yaw: 0, pitch: 0 })
   const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
   const [showOpeningNote, setShowOpeningNote] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
+  const [eclipsePassed, setEclipsePassed] = useState(false)
 
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [staticDrive, setStaticDrive] = useState(savedProgress.staticDrive)
@@ -111,7 +122,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
 
   const minimal = reduced || staticDrive
-  const paused = panel !== null || immersiveSky || mountainSanctuary
+  const paused = panel !== null || immersiveSky || mountainSanctuary || hiddenWorldsOpen
   const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
   const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
   const voiceNoteIndex = playlist.findIndex(t => t.kind === 'Voice note')
@@ -171,6 +182,7 @@ export default function App() {
   const openMilestone = useCallback((m: MilestoneDef) => {
     driveRef.current?.beginMilestone(m.id)
     setExploringMilestone(m)
+    if (m.contentType === 'eclipse') setEclipsePassed(false)
     if (m.contentType === 'memories') {
       setPanel('memories')
     } else if (m.contentType === 'city') {
@@ -185,6 +197,16 @@ export default function App() {
       setPanel('future')
     } else if (m.contentType === 'letter') {
       setPanel('letter')
+    } else if (m.contentType === 'aurora') {
+      setPanel('aurora')
+    } else if (m.contentType === 'moon') {
+      setPanel('moon')
+    } else if (m.contentType === 'eclipse') {
+      setPanel('eclipse')
+    } else if (m.contentType === 'wishes') {
+      setPanel('wishes')
+    } else if (m.contentType === 'possibility') {
+      setPanel('possibility')
     } else if (m.contentType === 'side_memory') {
       setMemory(content.memories[1] ?? content.memories[0] ?? null)
       setPanel('side_memory')
@@ -304,9 +326,10 @@ export default function App() {
       />
 
       {mountainSanctuary && <MountainSanctuary onReturn={() => setMountainSanctuary(false)} />}
+      {hiddenWorldsOpen && <HiddenWorlds onClose={() => setHiddenWorldsOpen(false)} />}
 
       {/* Top HUD */}
-      {!immersiveSky && !mountainSanctuary && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
+      {!immersiveSky && !mountainSanctuary && panel !== 'memories' && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
         <div className="pointer-events-auto flex items-center gap-3">
           <div className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/45 bg-[#080c16]/80 text-gold">
             <Icon name="star" size={22} />
@@ -322,6 +345,10 @@ export default function App() {
           <button className={`${glass} px-0 sm:px-4`} aria-label="Car radio" onClick={() => setPanel('radio')}>
             <Icon name={muted ? 'muted' : 'sound'} />
             <span className="hidden sm:inline">Radio</span>
+          </button>
+          <button className={`${glass} px-0 sm:px-4`} aria-label="Hidden worlds" onClick={() => setHiddenWorldsOpen(true)}>
+            <Icon name="star" />
+            <span className="hidden sm:inline">Worlds</span>
           </button>
           <button className={`${glass} px-0 sm:px-4`} aria-label="Route and milestones" onClick={() => setPanel('route')}>
             <Icon name="route" />
@@ -454,7 +481,7 @@ export default function App() {
       )}
 
       {/* Bottom Driving Telemetry Bar */}
-      {!immersiveSky && !mountainSanctuary && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
+      {!immersiveSky && !mountainSanctuary && panel !== 'memories' && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
         {!started && (
           <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
             <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
@@ -550,8 +577,10 @@ export default function App() {
         }}
       />
 
+      {panel === 'memories' && <MemoryStarfield memories={content.memories} onClose={closePanel} />}
+
       {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && !mountainSanctuary && (
+      {panel && panel !== 'memories' && !mountainSanctuary && (
         <Dialog
           title={
             {
@@ -562,6 +591,11 @@ export default function App() {
               memories: exploringMilestone?.title || 'Things I Remember',
               city: exploringMilestone?.title || 'Do You Remember?',
               accountability: exploringMilestone?.title || 'What I Understand Now',
+              aurora: exploringMilestone?.title || 'What Makes Us Special',
+              moon: exploringMilestone?.title || 'How I See You',
+              eclipse: exploringMilestone?.title || "My Mistakes & I'm Sorry",
+              wishes: exploringMilestone?.title || 'My Promise',
+              possibility: exploringMilestone?.title || 'The Possibility of Us',
               memory: memory?.title || 'A roadside memory',
               side_memory: memory?.title || 'The Harbor Detour',
               reflection: exploringMilestone?.title || 'What I Understand Now',
@@ -577,7 +611,7 @@ export default function App() {
           }
           onClose={closePanel}
           fallback={main.current}
-          wide={panel === 'editor' || panel === 'letter' || panel === 'star'}
+          wide={panel === 'editor' || panel === 'letter' || panel === 'star' || panel === 'city'}
         >
           {panel === 'pause' && (
             <div className="grid gap-3">
@@ -677,43 +711,10 @@ export default function App() {
           {panel === 'editor' && <Editor content={content} onSave={setContent} />}
 
           {panel === 'city' && (
-            <div className="grid gap-4">
-              <Writing text={content.city} />
-              <p className="text-xs font-bold tracking-[.18em] text-gold">LITTLE MOMENTS, KEPT CLOSE</p>
-              {content.memories.length ? content.memories.map(item => (
-                <button key={item.id} className={`${glass} justify-start`} onClick={() => { setMemory(item); setPanel('memory') }}>
-                  {item.title || 'Untitled memory'}{item.date && <span className="text-mist"> · {item.date}</span>}
-                </button>
-              )) : <p className="text-sm text-mist">Add your photographs and memories in the private studio.</p>}
-              <div className="mt-3 rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
-                <p className="text-[10px] font-bold tracking-[.2em] text-gold">FIRST LIGHT · A SMALL SCIENCE NOTE</p>
-                <p className="mt-2 text-sm leading-relaxed text-ivory">Light does not arrive instantly. When we look at a distant star, we see the light that left it earlier. A light-year measures the distance that light travels in one year — not an amount of time.</p>
-                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up at the sky <Icon name="arrow" size={14} /></button>
-              </div>
-            </div>
+            <Storybook opening={content.opening} story={content.city} />
           )}
 
-          {panel === 'memories' && (
-            <div className="grid gap-2">
-              {content.memories.length ? (
-                content.memories.map(item => (
-                  <button
-                    key={item.id}
-                    className={glass}
-                    onClick={() => {
-                      setMemory(item)
-                      setPanel('memory')
-                    }}
-                  >
-                    {item.title || 'Untitled memory'}
-                    {item.date && <span className="text-mist"> · {item.date}</span>}
-                  </button>
-                ))
-              ) : (
-                <p>No memories have been added.</p>
-              )}
-            </div>
-          )}
+
 
           {(panel === 'memory' || panel === 'side_memory') && memory && (
             <>
@@ -755,6 +756,58 @@ export default function App() {
             </div>
           )}
 
+          {panel === 'aurora' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="aurora" />
+              <Writing text={content.special} />
+              <p className="text-xs leading-relaxed text-mist">A real aurora can appear in the same night sky as bright constellations. The sky stays still here: the stars form their patterns while the aurora rests behind them.</p>
+            </div>
+          )}
+          {panel === 'moon' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="moon" />
+              <Writing text={content.admiration} />
+              <p className="text-xs leading-relaxed text-mist">A quiet moonlit space for the qualities, details and little things you want him to know you see.</p>
+            </div>
+          )}
+          {panel === 'eclipse' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="eclipse" eclipsePassed={eclipsePassed} />
+              <p className="text-xs font-bold tracking-[.2em] text-gold">
+                {eclipsePassed ? "I'M SORRY" : 'MY MISTAKES'}
+              </p>
+              <Writing text={eclipsePassed ? content.accountability : content.reflections} />
+              {!eclipsePassed ? (
+                <button className={solid} onClick={() => setEclipsePassed(true)}>
+                  Continue to my apology <Icon name="arrow" size={15} />
+                </button>
+              ) : (
+                <button className={glass} onClick={() => setEclipsePassed(false)}>
+                  Revisit what I need to acknowledge
+                </button>
+              )}
+              <p className="text-xs leading-relaxed text-mist">
+                {eclipsePassed
+                  ? 'As the shadow passes, the light returns. An apology cannot erase what happened, but it can make room for honesty and change.'
+                  : 'As the shadow moves across the light, take responsibility for what happened and what you wish you had handled differently.'}
+              </p>
+            </div>
+          )}
+          {panel === 'wishes' && (
+            <div className="grid gap-3">
+              <CelestialScene kind="wishes" />
+              <Writing text={content.future} />
+              <p className="text-xs leading-relaxed text-mist">Shooting stars have long inspired wishes. Here, each wish is paired with a promise you intend to support through your actions.</p>
+            </div>
+          )}
+          {panel === 'possibility' && (
+            <div className="grid gap-4">
+              <CelestialScene kind="possibility" />
+              <Writing text={content.letter} />
+              <p className="mt-2 text-center font-display text-3xl italic text-gold">Should we start again?</p>
+              <p className="text-center text-xs leading-relaxed text-mist">An invitation, with room for an honest answer.</p>
+            </div>
+          )}
           {panel === 'reflection' && (
             <div className="grid gap-4">
               <Writing text={content.reflections} />
