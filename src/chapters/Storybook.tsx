@@ -8,6 +8,7 @@ export function Storybook({ opening, story }: { opening: string; story: string }
   const [page, setPage] = useState(-1)
   const atCover = page === -1
   const atEnd = page === pages.length - 1
+  const currentPage = pages[Math.max(0, page)]
 
   return (
     <section className="mx-auto grid w-full max-w-2xl gap-4" aria-label="A book about where it all began">
@@ -34,9 +35,9 @@ export function Storybook({ opening, story }: { opening: string; story: string }
             ) : (
               <div key={page} className="animate-[bookPageIn_.55s_ease-out]">
                 <p className="text-[9px] font-bold tracking-[.22em] text-[#92744d]">PAGE {page + 1}</p>
-                <h3 className="mt-3 font-serif text-xl leading-tight sm:text-2xl">{pages[page].heading}</h3>
+                <h3 className="mt-3 font-serif text-xl leading-tight sm:text-2xl">{currentPage.heading}</h3>
                 <div className="my-4 h-px w-10 bg-[#b99b6a]" />
-                <p className="whitespace-pre-wrap font-serif text-sm leading-7 text-[#4b3a2b] sm:text-base">{pages[page].body || 'Your own words for this page can be added in the private studio.'}</p>
+                <p className="whitespace-pre-wrap font-serif text-sm leading-7 text-[#4b3a2b] sm:text-base">{currentPage.body || 'Your own words for this page can be added in the private studio.'}</p>
               </div>
             )}
             <span className="absolute bottom-4 right-5 font-serif text-xs italic text-[#92744d]">{atCover ? '✧' : page + 1}</span>
