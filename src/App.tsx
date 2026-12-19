@@ -579,8 +579,10 @@ export default function App() {
 
       {panel === 'memories' && <MemoryStarfield memories={content.memories} onClose={closePanel} />}
 
+      {panel === 'city' && <Storybook opening={content.opening} story={content.city} onClose={closePanel} />}
+
       {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && panel !== 'memories' && !mountainSanctuary && (
+      {panel && panel !== 'memories' && panel !== 'city' && !mountainSanctuary && (
         <Dialog
           title={
             {
@@ -710,9 +712,6 @@ export default function App() {
 
           {panel === 'editor' && <Editor content={content} onSave={setContent} />}
 
-          {panel === 'city' && (
-            <Storybook opening={content.opening} story={content.city} />
-          )}
 
 
 
