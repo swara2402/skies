@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, PenLine, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, VolumeX } from 'lucide-react';
 import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
 
@@ -6,7 +6,6 @@ interface ChapterChromeProps {
   chapterId: ChapterId;
   onReturnToRoad: () => void;
   onSelectChapter: (id: ChapterId) => void;
-  onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
   tone?: 'dark' | 'soft';
@@ -16,7 +15,6 @@ export function ChapterChrome({
   chapterId,
   onReturnToRoad,
   onSelectChapter,
-  onOpenEditor,
   audioOn,
   onToggleAudio,
   tone = 'dark',
@@ -49,18 +47,8 @@ export function ChapterChrome({
         <span className="truncate font-medium text-[#eef4ff]/90">{meta.title}</span>
       </div>
 
-      {/* Right: Editor, sound, chapter stepping */}
+      {/* Right: Sound and chapter stepping */}
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenEditor}
-          aria-label="Edit chapter text"
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${surfaceBtn}`}
-        >
-          <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Edit</span>
-        </button>
-
         <button
           type="button"
           onClick={onToggleAudio}
