@@ -42,7 +42,7 @@ export function validate(value: unknown): Content {
     constellationName: text(o.constellationName, defaults.constellationName, 80),
     constellationLinks,
     discoveredObjects: [...new Set(discoveredObjects as string[])],
-    opening: text(o.opening, defaults.opening, 500), city: text(o.city, defaults.city, 500),
+    opening: text(o.opening, defaults.opening, 500), city: text(o.city, defaults.city, 500), special: text(o.special, defaults.special), admiration: text(o.admiration, defaults.admiration),
     reflections: text(o.reflections, defaults.reflections), accountability: text(o.accountability, defaults.accountability), future: text(o.future, defaults.future),
     letter: text(o.letter, defaults.letter), signature: text(o.signature, defaults.signature, 500),
     rain: o.rain === true, background: mediaKey(o.background), overlook: mediaKey(o.overlook),
