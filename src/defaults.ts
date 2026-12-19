@@ -4,14 +4,15 @@ export type Track = { id: string; title: string; artist: string; kind: 'Song' | 
 export type ConstellationLink = { from: string; to: string }
 export type Content = {
   constellationName: string; constellationLinks: ConstellationLink[]; discoveredObjects: string[]
-  opening: string; city: string; reflections: string; accountability: string; future: string; letter: string; signature: string
+  opening: string; city: string; special: string; admiration: string; reflections: string; accountability: string; future: string; letter: string; signature: string
   memories: Memory[]; stars: Star[]; tracks: Track[]; background: string; overlook: string; rain: boolean
 }
 
 export const defaults: Content = {
   constellationName: 'A Little Universe of Us', constellationLinks: [], discoveredObjects: [],
-  opening: 'I made you a little place among the stars. No rush, no expectations. Just take the long way with me for a while.',
+  opening: 'Every story has a first page. Turn these pages slowly and revisit where it all began.',
   city: 'Do you remember how the smallest things became stories? A conversation that ran late, a joke that made no sense to anyone else, a familiar street, a song we did not want to turn off. I still keep those ordinary moments close. They mattered because they were ours.',
+  special: '', admiration: '',
   reflections: 'Some moments stay with us because they were beautiful. Others stay because they leave us thinking. I have replayed conversations, remembered little details, and wished I had understood more in the moment. I cannot go back, but I can be honest about what I learned.',
   accountability: 'I have thought about the moments when I could have handled things better. There were times I should have listened more carefully, been more patient, or asked what you needed instead of assuming I knew. I am sorry for the ways my actions may have hurt you. Good intentions do not erase that. I cannot rewrite those moments, and I do not expect this to fix anything. I can only take responsibility, learn from it, and let that learning show in how I treat people.',
   future: 'If we ever want to take another road together, I\'d like to go slowly. To ask instead of assume. To make room for disagreement without making each other smaller.\n\nAnd if things do change, I want that to show in what I do, not just in what I say.',
