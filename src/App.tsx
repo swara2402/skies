@@ -11,6 +11,7 @@ import { MemoryStarfield } from './chapters/MemoryStarfield'
 import { AuroraBondChapter } from './chapters/AuroraBondChapter'
 import { MoonChapter } from './chapters/MoonChapter'
 import { EclipseChapter } from './chapters/EclipseChapter'
+import { PromiseChapter } from './chapters/PromiseChapter'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -774,11 +775,7 @@ export default function App() {
             />
           )}
           {panel === 'wishes' && (
-            <div className="grid gap-3">
-              <CelestialScene kind="wishes" />
-              <Writing text={content.future} />
-              <p className="text-xs leading-relaxed text-mist">Shooting stars have long inspired wishes. Here, each wish is paired with a promise you intend to support through your actions.</p>
-            </div>
+            <PromiseChapter message={content.future} onClose={closePanel} />
           )}
           {panel === 'possibility' && (
             <div className="grid gap-4">
