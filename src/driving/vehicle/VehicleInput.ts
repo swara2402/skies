@@ -70,14 +70,14 @@ export class VehicleInput {
     }
     const reverseHeld = this.keys.has('s')
     return {
-      // W drives forward; S selects reverse and applies throttle while held.
+      // W/Up selects Drive; S selects Reverse. Both apply throttle while held.
       throttle: this.keys.has('w') || this.keys.has('arrowup') || reverseHeld || this.touch.throttle,
       // Down Arrow remains the keyboard brake; Space is the handbrake.
       brake: this.keys.has('arrowdown') || this.touch.brake,
       steerLeft: this.keys.has('a') || this.keys.has('arrowleft') || this.touch.steerLeft,
       steerRight: this.keys.has('d') || this.keys.has('arrowright') || this.touch.steerRight,
       handbrake: this.keys.has(' ') || this.touch.handbrake,
-      reverseToggle: reverseHeld || this.reverseSelected || this.touch.reverseToggle,
+      reverseToggle: this.reverseSelected || reverseHeld || this.touch.reverseToggle,
     }
   }
 
@@ -86,6 +86,10 @@ export class VehicleInput {
     if (target && target.closest('input, textarea, select')) return
 
     const key = e.key.toLowerCase()
+    // Direction keys also select a latched gear, so reverse remains selected
+    // after S is released and can be driven with the accelerator if desired.
+    if (this.enabled && (key === 's')) this.reverseSelected = true
+    if (this.enabled && (key === 'w' || key === 'arrowup')) this.reverseSelected = false
     if (key === 'escape') {
       e.preventDefault()
       this.onPauseCallback?.()
