@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { RoadNetwork, type RoadSpline } from './RoadNetwork'
-import { SIDE_ROADS } from '../data/routeConfig'
 
 export interface RoadBuildResult {
   group: THREE.Group
@@ -177,28 +176,6 @@ export function buildRoadMeshes(network: RoadNetwork): RoadBuildResult {
     warnBoard.position.copy(warnPt).addScaledVector(warnRight, warnSide * (bayRoad.halfWidth + 2.2))
     warnBoard.rotation.y = Math.atan2(-warnTan.x, -warnTan.z)
     group.add(warnBoard)
-  }
-
-  // Side road fork direction boards (~28m before fork & at fork)
-  for (const side of SIDE_ROADS) {
-    for (const offset of [-28, 0]) {
-      const t = THREE.MathUtils.clamp((side.forkMainDist + offset) / network.mainRoad.length, 0, 1)
-      const pt = network.mainRoad.curve.getPointAt(t)
-      const tangent = network.mainRoad.curve.getTangentAt(t).normalize()
-      const right = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(0, 1, 0)).normalize()
-      const dir = side.forkDirection === 'right' ? 1 : -1
-
-      const signBoard = createDirectionBoard(
-        side.name.toUpperCase(),
-        offset < 0 ? `OPTIONAL DETOUR · ${side.forkDirection.toUpperCase()} IN 28m` : 'OPTIONAL SIDE ROAD',
-        side.forkDirection === 'left' ? '↖' : '↗',
-        3.5,
-        1.35,
-      )
-      signBoard.position.copy(pt).addScaledVector(right, dir * 6.0)
-      signBoard.rotation.y = Math.atan2(-tangent.x, -tangent.z)
-      group.add(signBoard)
-    }
   }
 
   // Route region welcome boards
