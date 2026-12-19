@@ -12,6 +12,7 @@ import { AuroraBondChapter } from './chapters/AuroraBondChapter'
 import { MoonChapter } from './chapters/MoonChapter'
 import { EclipseChapter } from './chapters/EclipseChapter'
 import { PromiseChapter } from './chapters/PromiseChapter'
+import { PossibilityChapter } from './chapters/PossibilityChapter'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -778,12 +779,7 @@ export default function App() {
             <PromiseChapter message={content.future} onClose={closePanel} />
           )}
           {panel === 'possibility' && (
-            <div className="grid gap-4">
-              <CelestialScene kind="possibility" />
-              <Writing text={content.letter} />
-              <p className="mt-2 text-center font-display text-3xl italic text-gold">Should we start again?</p>
-              <p className="text-center text-xs leading-relaxed text-mist">An invitation, with room for an honest answer.</p>
-            </div>
+            <PossibilityChapter message={content.letter} onClose={closePanel} />
           )}
           {panel === 'reflection' && (
             <div className="grid gap-4">
