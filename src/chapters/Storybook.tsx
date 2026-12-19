@@ -77,7 +77,7 @@ export function Storybook({ opening, story, onClose }: StorybookProps) {
           <p className="mb-5 text-center text-[10px] tracking-[.3em] text-[#d9b878]">TURN BACK THROUGH THE BEGINNING</p>
           <div className="relative w-full max-w-6xl rounded-[1.5rem] border border-[#81552e] bg-[linear-gradient(90deg,#24150c,#6a4325_5%,#3a2416_50%,#6a4325_95%,#1e120b)] p-2 shadow-[0_28px_90px_#000,0_0_55px_#d69b4a22] sm:p-4">
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-7 rounded-b-[1.3rem] bg-[#130b07]/90" />
-            <div className="relative grid min-h-[52vh] grid-cols-1 overflow-hidden rounded-lg border border-[#8e6b42] bg-[#d9bd8b] shadow-inner sm:min-h-[60vh] sm:grid-cols-2">
+            <div className="storybook-spread relative grid min-h-[52vh] grid-cols-1 overflow-hidden rounded-lg border border-[#8e6b42] bg-[#d9bd8b] shadow-inner sm:min-h-[60vh] sm:grid-cols-2">
               <article className="relative flex min-h-[22vh] flex-col justify-center border-b border-[#8c6a43]/35 bg-[linear-gradient(90deg,#b99768_0%,#e8d2a5_13%,#f1e2bd_100%)] px-5 py-7 text-[#4b3522] shadow-[inset_-12px_0_22px_#8d6b4230] sm:min-h-0 sm:border-b-0 sm:border-r sm:px-10 sm:py-12">
                 <div className="pointer-events-none absolute inset-2 border border-[#9d7950]/15" />
                 <span className="relative text-[8px] font-semibold tracking-[.24em] text-[#98764d] sm:text-[10px]">SKIES · A LITTLE UNIVERSE</span>
@@ -103,13 +103,13 @@ export function Storybook({ opening, story, onClose }: StorybookProps) {
                 <div
                   key={`${page}-${targetPage}`}
                   onAnimationEnd={finishFlip}
-                  className={`storybook-turn absolute inset-y-0 right-0 z-20 flex w-full flex-col justify-center overflow-hidden border-l border-[#9b7a50]/50 bg-[linear-gradient(100deg,#d1b384,#f6e9c9_18%,#f0dfb9)] px-5 py-8 text-[#493522] shadow-[-18px_8px_28px_#38231355] sm:w-1/2 sm:px-10 sm:py-12 ${flip === 'next' ? 'storybook-turn-next' : 'storybook-turn-previous'}`}
+                  className={`storybook-turn absolute inset-y-0 right-0 z-20 flex w-full flex-col justify-center overflow-hidden border-l border-[#9b7a50]/50 px-5 py-8 text-[#493522] sm:w-1/2 sm:px-10 sm:py-12 ${flip === 'next' ? 'storybook-turn-next' : 'storybook-turn-previous'}`}
                   aria-hidden="true"
                 >
                   <span className="text-[9px] font-bold tracking-[.22em] text-[#98764d]">PAGE {page + 1}</span>
                   <h3 className="mt-4 font-serif text-xl sm:text-3xl">{current.heading}</h3>
                   <div className="my-5 h-px w-12 bg-[#b99b6a]" />
-                  <p className="whitespace-pre-wrap font-serif text-sm leading-7 sm:text-lg sm:leading-9">{body || 'Your own words for this page can be added in the private studio.'}</p>
+                  <p className="whitespace-pre-wrap font-serif text-sm leading-7 sm:text-lg sm:leading-9">{(pages[targetPage].getBody(opening, story)) || 'Your own words for this page can be added in the private studio.'}</p>
                 </div>
               )}
             </div>
