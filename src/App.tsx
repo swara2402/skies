@@ -9,6 +9,7 @@ import { CelestialScene } from './chapters/CelestialScene'
 import { Storybook } from './chapters/Storybook'
 import { MemoryStarfield } from './chapters/MemoryStarfield'
 import { AuroraBondChapter } from './chapters/AuroraBondChapter'
+import { MoonChapter } from './chapters/MoonChapter'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -759,11 +760,7 @@ export default function App() {
           )}
 
           {panel === 'moon' && (
-            <div className="grid gap-3">
-              <CelestialScene kind="moon" />
-              <Writing text={content.admiration} />
-              <p className="text-xs leading-relaxed text-mist">A quiet moonlit space for the qualities, details and little things you want him to know you see.</p>
-            </div>
+            <MoonChapter message={content.admiration} onClose={closePanel} />
           )}
           {panel === 'eclipse' && (
             <div className="grid gap-3">
