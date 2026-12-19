@@ -178,7 +178,6 @@ export function DrivingCanvas({ clock, content, scene, time, minimal }: Props) {
       const point = curve.getPointAt(progress)
       const ahead = curve.getTangentAt(THREE.MathUtils.clamp(progress + 0.006, 0, 1)).normalize()
       const worldUp = new THREE.Vector3(0, 1, 0)
-      const right = new THREE.Vector3().crossVectors(ahead, worldUp).normalize()
       const targetTurn = (keys.has('a') || keys.has('arrowleft') ? -1 : 0) + (keys.has('d') || keys.has('arrowright') ? 1 : 0)
       steeringAmount = THREE.MathUtils.damp(steeringAmount, targetTurn, 7, delta)
 
@@ -297,18 +296,18 @@ function makeRoad(curve: THREE.CatmullRomCurve3) {
 
 function makeCentreDivider(curve: THREE.CatmullRomCurve3) {
   const points: THREE.Vector3[] = []
-  const samples = 520
-  const dashEvery = 18
-  const dashLength = 8
-  for (let i = 0; i < samples; i++) {
-    const t = i / samples
-    if (i % dashEvery >= dashLength) continue
-    const point = curve.getPointAt(t)
-    point.y += 0.075
-    points.push(point)
+  const dashCount = 28
+  for (let i = 0; i < dashCount; i++) {
+    const startT = 0.015 + i * 0.034
+    const endT = startT + 0.014
+    const start = curve.getPointAt(Math.min(startT, 0.99))
+    const end = curve.getPointAt(Math.min(endT, 0.995))
+    start.y += 0.075
+    end.y += 0.075
+    points.push(start, end)
   }
   const geometry = new THREE.BufferGeometry().setFromPoints(points)
-  return new THREE.Line(
+  return new THREE.LineSegments(
     geometry,
     new THREE.LineBasicMaterial({ color: '#c7bda8', transparent: true, opacity: 0.72 }),
   )
