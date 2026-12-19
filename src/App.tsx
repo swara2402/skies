@@ -10,6 +10,7 @@ import { Storybook } from './chapters/Storybook'
 import { MemoryStarfield } from './chapters/MemoryStarfield'
 import { AuroraBondChapter } from './chapters/AuroraBondChapter'
 import { MoonChapter } from './chapters/MoonChapter'
+import { EclipseChapter } from './chapters/EclipseChapter'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -763,27 +764,14 @@ export default function App() {
             <MoonChapter message={content.admiration} onClose={closePanel} />
           )}
           {panel === 'eclipse' && (
-            <div className="grid gap-3">
-              <CelestialScene kind="eclipse" eclipsePassed={eclipsePassed} />
-              <p className="text-xs font-bold tracking-[.2em] text-gold">
-                {eclipsePassed ? "I'M SORRY" : 'MY MISTAKES'}
-              </p>
-              <Writing text={eclipsePassed ? content.accountability : content.reflections} />
-              {!eclipsePassed ? (
-                <button className={solid} onClick={() => setEclipsePassed(true)}>
-                  Continue to my apology <Icon name="arrow" size={15} />
-                </button>
-              ) : (
-                <button className={glass} onClick={() => setEclipsePassed(false)}>
-                  Revisit what I need to acknowledge
-                </button>
-              )}
-              <p className="text-xs leading-relaxed text-mist">
-                {eclipsePassed
-                  ? 'As the shadow passes, the light returns. An apology cannot erase what happened, but it can make room for honesty and change.'
-                  : 'As the shadow moves across the light, take responsibility for what happened and what you wish you had handled differently.'}
-              </p>
-            </div>
+            <EclipseChapter
+              reflections={content.reflections}
+              accountability={content.accountability}
+              eclipsePassed={eclipsePassed}
+              onContinue={() => setEclipsePassed(true)}
+              onRevisit={() => setEclipsePassed(false)}
+              onClose={closePanel}
+            />
           )}
           {panel === 'wishes' && (
             <div className="grid gap-3">
