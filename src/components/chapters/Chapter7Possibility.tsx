@@ -1,0 +1,423 @@
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, MailOpen, RotateCcw } from 'lucide-react';
+import { FINAL_RESPONSE_OPTIONS } from '../../data/defaultStory';
+import type { ChapterId, SkiesStoryData } from '../../types/story';
+import { ChapterChrome } from './ChapterChrome';
+
+interface Chapter7PossibilityProps {
+  data: SkiesStoryData['chapter7'];
+  onUpdateResponse: (choice: 'talk' | 'time' | 'slowly' | null, note: string) => void;
+  onReturnToRoad: () => void;
+  onSelectChapter: (id: ChapterId) => void;
+  onOpenEditor: () => void;
+  audioOn: boolean;
+  onToggleAudio: () => void;
+}
+
+type EnvelopeStage = 'sealed' | 'unsealing' | 'flap' | 'sliding' | 'reading';
+
+export function Chapter7Possibility({
+  data,
+  onUpdateResponse,
+  onReturnToRoad,
+  onSelectChapter,
+  onOpenEditor,
+  audioOn,
+  onToggleAudio,
+}: Chapter7PossibilityProps) {
+  const [stage, setStage] = useState<EnvelopeStage>('sealed');
+  const [showQuestion, setShowQuestion] = useState(false);
+  const [replyDraft, setReplyDraft] = useState(data.personalReply);
+  const timersRef = useRef<number[]>([]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    setReplyDraft(data.personalReply);
+  }, [data.personalReply]);
+
+  useEffect(() => {
+    return () => clearTimers();
+  }, []);
+
+  const openEnvelope = () => {
+    if (stage !== 'sealed') return;
+    clearTimers();
+    setStage('unsealing');
+    timersRef.current.push(
+      window.setTimeout(() => setStage('flap'), 420),
+      window.setTimeout(() => setStage('sliding'), 1120),
+      window.setTimeout(() => setStage('reading'), 1950),
+      window.setTimeout(() => setShowQuestion(true), 3250),
+    );
+  };
+
+  const foldLetterBack = () => {
+    clearTimers();
+    setShowQuestion(false);
+    setStage('sealed');
+  };
+
+  const selectedOption = FINAL_RESPONSE_OPTIONS.find((opt) => opt.id === data.selectedResponse) ?? null;
+
+  const isSealBroken = stage !== 'sealed';
+  const isFlapOpen = stage === 'flap' || stage === 'sliding' || stage === 'reading';
+  const isLetterSliding = stage === 'sliding';
+  const isReading = stage === 'reading';
+
+  return (
+    <section
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(ellipse at 50% 24%, rgba(199, 186, 255, 0.2), transparent 56%), radial-gradient(ellipse at 50% 88%, rgba(123, 232, 203, 0.08), transparent 48%), linear-gradient(180deg, #040611 0%, #0a1024 58%, #060916 100%)',
+      }}
+      aria-label="Chapter 7: The Possibility of Us"
+    >
+      {/* Gentle luminous star dust */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-68"
+        style={{
+          backgroundImage:
+            'radial-gradient(1.4px 1.4px at 18% 18%, #f2efff, transparent), radial-gradient(1px 1px at 32% 30%, #ffffff, transparent), radial-gradient(1.5px 1.5px at 74% 16%, #e4dcff, transparent), radial-gradient(1.2px 1.2px at 84% 42%, #ffffff, transparent), radial-gradient(1px 1px at 24% 72%, #d8e6ff, transparent), radial-gradient(1.4px 1.4px at 68% 76%, #f0ebff, transparent), radial-gradient(1px 1px at 50% 10%, #ffffff, transparent)',
+        }}
+      />
+
+      <ChapterChrome
+        chapterId={7}
+        onReturnToRoad={onReturnToRoad}
+        onSelectChapter={onSelectChapter}
+        onOpenEditor={onOpenEditor}
+        audioOn={audioOn}
+        onToggleAudio={onToggleAudio}
+      />
+
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-8 pb-10 pt-2 overflow-y-auto quiet-scroll">
+        <div className={`mb-6 text-center transition-all duration-700 ${isReading ? 'mb-5' : 'mb-8'} animate-rise-fade`}>
+          <p className="text-[11px] tracking-[0.2em] text-[#d5caff]/82 uppercase">Chapter VII</p>
+          <h1 className="font-display mt-1.5 text-3xl sm:text-5xl font-medium tracking-tight text-[#f7f4ff]">
+            The Possibility of Us
+          </h1>
+        </div>
+
+        {!isReading ? (
+          /* Real 3D Sealed Envelope → Wax Seal Lift → Top Flap Hinge → Letter Sliding Out */
+          <div className="flex flex-col items-center" style={{ perspective: '1600px' }}>
+            <div
+              onClick={openEnvelope}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openEnvelope();
+                }
+              }}
+              aria-label="Break seal and open the final letter"
+              className={`group relative h-[228px] w-[320px] sm:h-[268px] sm:w-[416px] select-none transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                stage === 'sealed' ? 'cursor-pointer hover:-translate-y-1.5' : 'cursor-default'
+              } ${isLetterSliding ? 'translate-y-16 scale-95 opacity-95' : ''}`}
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              {/* Soft grounded envelope shadow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-7 inset-x-6 h-10 rounded-full bg-black/65 blur-xl"
+              />
+
+              {/* Envelope interior back body (darkened linen lining revealed when flap lifts) */}
+              <div
+                className="absolute inset-0 rounded-lg border border-[#c9b99f]/35 shadow-[0_30px_80px_rgba(0,0,0,0.68)]"
+                style={{
+                  background: 'linear-gradient(180deg, #b8a890 0%, #cfc1ab 48%, #ded3c0 100%)',
+                }}
+              >
+                {/* Delicate inner patterned pocket liner */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-[1px] rounded-lg"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(46, 39, 68, 0.28) 0%, rgba(164, 146, 118, 0.14) 55%, transparent 100%)',
+                  }}
+                />
+              </div>
+
+              {/* Real cream folded letter sheet tucked inside the pocket, sliding upward! */}
+              <div
+                className="absolute left-[6%] right-[6%] rounded-md border border-[#d6c8b0]/65 px-6 py-6 shadow-[0_14px_40px_rgba(0,0,0,0.38)] transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  background: 'linear-gradient(180deg, #fbf6ea 0%, #f3ead7 58%, #e9dec7 100%)',
+                  height: '86%',
+                  bottom: isLetterSliding ? '72%' : isFlapOpen ? '18%' : '6%',
+                  transform: isLetterSliding ? 'scale(1.04) translateZ(12px)' : 'scale(0.98)',
+                  opacity: isFlapOpen ? 1 : 0.96,
+                  zIndex: isLetterSliding ? 25 : 8,
+                }}
+              >
+                <p className="font-display text-lg italic text-[#2a2f42]">{data.greeting}</p>
+                <div className="mt-2 h-px w-10 bg-[#c2b299]/65" />
+                <p className="mt-3 text-xs leading-relaxed text-[#464c5f] line-clamp-3">
+                  {data.paragraphs[0]}
+                </p>
+                {/* Subtle horizontal fold crease line */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[#baa98f]/45 to-transparent"
+                />
+              </div>
+
+              {/* Front Envelope Side & Bottom Pocket Flaps */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-lg"
+              >
+                {/* Left triangle flap */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(135deg, #ebe2d2 0%, #d8cbb7 100%)',
+                    clipPath: 'polygon(0 0, 52% 52%, 0 100%)',
+                  }}
+                />
+                {/* Right triangle flap */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(225deg, #ebe2d2 0%, #d3c5b0 100%)',
+                    clipPath: 'polygon(100% 0, 48% 52%, 100% 100%)',
+                  }}
+                />
+                {/* Bottom overlapping V-pocket flap */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(0deg, #ede5d6 0%, #e1d6c3 78%, #d4c6b0 100%)',
+                    clipPath: 'polygon(0 100%, 50% 45%, 100% 100%)',
+                    filter: 'drop-shadow(0 -2px 6px rgba(48,38,24,0.16))',
+                  }}
+                />
+              </div>
+
+              {/* Real 3D Hinged Top Triangular Flap */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 origin-top transition-transform duration-700 ease-[cubic-bezier(0.645,0.045,0.355,1)]"
+                style={{
+                  height: '58%',
+                  transformStyle: 'preserve-3d',
+                  transform: isFlapOpen ? 'rotateX(176deg)' : 'rotateX(0deg)',
+                  zIndex: isFlapOpen ? 4 : 30,
+                }}
+              >
+                {/* Outer top face */}
+                <div
+                  className="book-face absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(180deg, #f3ece0 0%, #dfd4c1 86%, #d2c3ac 100%)',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    filter: 'drop-shadow(0 6px 10px rgba(32,24,14,0.22))',
+                  }}
+                />
+                {/* Inner back face visible once hinged open */}
+                <div
+                  className="book-face book-face-back absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(0deg, #c2b298 0%, #9b8a70 100%)',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                  }}
+                />
+              </div>
+
+              {/* Embossed Wax Seal stamped at the flap point */}
+              <div
+                className={`absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#d6c2ea]/65 shadow-[0_8px_24px_rgba(16,11,34,0.52),inset_0_2px_4px_rgba(255,255,255,0.25)] transition-all duration-500 ease-out ${
+                  isSealBroken
+                    ? 'scale-125 -translate-y-10 opacity-0 pointer-events-none'
+                    : 'group-hover:scale-105'
+                }`}
+                style={{
+                  background:
+                    'radial-gradient(circle at 35% 30%, #52457e 0%, #342956 58%, #1d1633 100%)',
+                }}
+              >
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-[#c8b4e0]/35">
+                  <span className="font-display text-lg font-medium tracking-wider text-[#f3ecff]">
+                    {data.envelopeSeal}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={openEnvelope}
+              disabled={stage !== 'sealed'}
+              className={`mt-10 inline-flex items-center gap-2 rounded-full border border-[#dfd3ff]/28 bg-[#0b1024]/75 px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-[#f2edff] transition-all duration-300 ${
+                stage === 'sealed'
+                  ? 'hover:border-[#dfd3ff]/60 hover:bg-[#141d3c]/90 cursor-pointer'
+                  : 'opacity-50 pointer-events-none'
+              }`}
+            >
+              <MailOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {stage === 'sealed'
+                  ? 'Break the seal & open letter'
+                  : stage === 'unsealing'
+                    ? 'Breaking seal…'
+                    : stage === 'flap'
+                      ? 'Opening envelope…'
+                      : 'Unfolding letter…'}
+              </span>
+            </button>
+          </div>
+        ) : (
+          /* Fully Unfolded Handmade Letter with Optional Real Photo Enclosure & Paced Question */
+          <div className="w-full max-w-2xl space-y-6 animate-blur-in">
+            <article className="storybook-letter-paper relative rounded-2xl px-7 py-9 sm:px-12 sm:py-12 shadow-[0_40px_100px_rgba(0,0,0,0.68)] border border-[#e3d7c3]/50">
+              {/* Subtle realistic paper fold crease lines */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-1/3 h-px bg-gradient-to-r from-transparent via-[#bba98e]/32 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-2/3 h-px bg-gradient-to-r from-transparent via-[#bba98e]/28 to-transparent"
+              />
+
+              <p className="font-display text-2xl sm:text-3xl italic text-[#23283a]">{data.greeting}</p>
+              <div className="mt-4 h-px w-12 bg-[#c5b69f]/70" />
+
+              <div className="mt-6 space-y-4 text-[15px] leading-[1.9] text-[#2c3344]">
+                {data.paragraphs.map((p, idx) => (
+                  <p
+                    key={idx}
+                    className="animate-rise-fade whitespace-pre-line"
+                    style={{ animationDelay: `${160 + idx * 220}ms` }}
+                  >
+                    {p}
+                  </p>
+                ))}
+              </div>
+
+              {/* Optional Tucked Photograph Enclosure with Description */}
+              <div className="mt-7 animate-rise-fade" style={{ animationDelay: '780ms' }}>
+                {data.photoDataUrl ? (
+                  <figure className="mx-auto max-w-xs rotate-[-1deg] rounded-sm bg-[#fffdf8] p-2.5 pb-4 shadow-[0_10px_28px_rgba(40,30,18,0.22)] border border-[#dfd2bc]/65">
+                    <img
+                      src={data.photoDataUrl}
+                      alt={data.photoCaption || 'Letter enclosure'}
+                      className="max-h-56 w-full object-cover rounded-[2px]"
+                    />
+                    {data.photoCaption && (
+                      <figcaption className="mt-2.5 text-center font-display text-base italic text-[#3d352a]">
+                        {data.photoCaption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenEditor}
+                    className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-dashed border-[#a6957b]/55 bg-[#efe6d6]/55 px-4 py-3 text-left transition-colors hover:bg-[#e8dcc6]/70 cursor-pointer"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#a6957b]/45 text-[#69563c]">
+                      <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs leading-snug text-[#4e402e]">
+                      <strong className="font-medium text-[#2d2419]">Add a tucked photo &amp; description</strong>
+                      <span className="block text-[11px] text-[#6d5c46]">Optional image slot in Story Editor</span>
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <p
+                className="font-display mt-8 text-xl italic text-[#2a3145] animate-rise-fade"
+                style={{ animationDelay: '960ms' }}
+              >
+                {data.closingLine}
+              </p>
+            </article>
+
+            {/* Carefully Paced Final Question */}
+            <div
+              className={`rounded-2xl border border-[#d6c9ff]/22 bg-[#0b1026]/86 px-6 py-8 sm:px-10 text-center transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                showQuestion ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+              }`}
+            >
+              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#f8f5ff] [text-wrap:balance]">
+                {data.question}
+              </h2>
+              <p className="mx-auto mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#c6c3e2]/85">
+                {data.reassurance}
+              </p>
+
+              <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                {FINAL_RESPONSE_OPTIONS.map((opt) => {
+                  const chosen = data.selectedResponse === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onUpdateResponse(opt.id, replyDraft)}
+                      className={`w-full sm:w-auto rounded-full px-5 py-2.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                        chosen
+                          ? 'border border-[#d8ceff]/65 bg-[#c7baff]/22 text-white shadow-[0_0_24px_rgba(199,186,255,0.2)]'
+                          : 'border border-white/16 bg-white/4 text-[#e4e2f5] hover:border-white/32 hover:bg-white/10'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedOption && (
+                <div className="mt-6 pt-5 border-t border-white/10 animate-rise-fade">
+                  <p className="text-sm text-[#e8e3ff]">{selectedOption.gentleReply}</p>
+                  <label className="mt-4 block text-left">
+                    <span className="sr-only">Optional note</span>
+                    <textarea
+                      value={replyDraft}
+                      onChange={(e) => {
+                        setReplyDraft(e.target.value);
+                        onUpdateResponse(data.selectedResponse, e.target.value);
+                      }}
+                      rows={2}
+                      placeholder="Leave an optional thought here (saved only on this device)..."
+                      className="w-full resize-none rounded-xl border border-white/14 bg-[#060918]/75 px-4 py-3 text-sm text-[#eef4ff] placeholder:text-[#8f9ec0]/70 focus:border-[#c7baff]/50 focus:outline-none"
+                    />
+                  </label>
+                </div>
+              )}
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#aebad6]/80">
+                <button
+                  type="button"
+                  onClick={foldLetterBack}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Fold &amp; re-seal letter
+                </button>
+                <span aria-hidden="true" className="opacity-40">·</span>
+                <button
+                  type="button"
+                  onClick={onReturnToRoad}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Return to the Arctic road
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

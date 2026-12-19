@@ -1,1057 +1,564 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { defaults, type Memory } from './defaults'
-import { load, save, useMedia } from './storage'
-import { Observatory } from './astronomy/Observatory'
-import { AstralRealm } from './astronomy/AstralRealm'
-import { MountainSanctuary } from './astronomy/MountainSanctuary'
-import { HiddenWorlds } from './portals/HiddenWorlds'
-import { Storybook } from './chapters/Storybook'
-import { MemoryStarfield } from './chapters/MemoryStarfield'
-import { AuroraBondChapter } from './chapters/AuroraBondChapter'
-import { MoonChapter } from './chapters/MoonChapter'
-import { EclipseChapter } from './chapters/EclipseChapter'
-import { PromiseChapter } from './chapters/PromiseChapter'
-import { PossibilityChapter } from './chapters/PossibilityChapter'
-import { Editor } from './Editor'
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  DrivingExperience,
-  type DrivingHUDState,
-  type DrivingHandle,
-} from './driving/DrivingExperience'
-import { MobileControls } from './driving/ui/MobileControls'
-import type { MilestoneDef } from './driving/data/milestoneConfig'
-import { clearProgress, loadProgress, saveProgress } from './driving/storage/progressStorage'
-
-const icons: Record<string, ReactNode> = {
-  star: <><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/><path d="M21 3v4m-2-2h4M4 18v4m-2-2h4"/></>,
-  sound: <><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.8 7.8 0 0 1 0 11"/></>,
-  muted: <><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 10 4 4m0-4-4 4"/></>,
-  route: <><circle cx="5" cy="17" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 17h10a2.5 2.5 0 0 0 0-5H7a2.5 2.5 0 0 1 0-5h10"/></>,
-  arrow: <path d="M3 12h17m-6-6 6 6-6 6"/>,
-  play: <path d="m8 5 12 7-12 7Z"/>,
-  pause: <><path d="M9 5v14M15 5v14"/></>,
-  close: <path d="m6 6 12 12M18 6 6 18"/>,
-  next: <><path d="m5 6 10 6-10 6zM18 6v12"/></>,
-  prev: <><path d="m19 6-10 6 10 6zM6 6v12"/></>,
-  pin: <><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></>,
-  lock: <><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></>,
-  memory: <><path d="M7 21V5l10-2v15l-10 3Z"/><path d="m10 10 4-.8m-4 4 4-.8"/></>,
-  light: <><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></>,
-}
-
-function Icon({ name, size = 18 }: { name: string; size?: number }) {
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
-      {icons[name]}
-    </svg>
-  )
-}
-
-const glass = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#b6becf]/25 bg-[#080d17]/85 px-4 text-sm text-ivory transition-colors hover:border-gold/65 hover:bg-[#141925]'
-const solid = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full border border-[#ecce9b] bg-[#e9c791] px-6 text-sm font-bold text-[#271b13] shadow-[0_3px_32px_#e4a96332] transition-colors hover:bg-[#f4dcb5]'
-
-type Panel = 'route' | 'pause' | 'editor' | 'radio' | 'memories' | 'memory' | 'city' | 'reflection' | 'accountability' | 'future' | 'letter' | 'star' | 'side_memory' | 'aurora' | 'moon' | 'eclipse' | 'wishes' | 'possibility'
-
-const panelLabels: Partial<Record<Panel, string>> = {
-  radio: 'CAR STEREO',
-  pause: 'DRIVE PAUSED',
-  editor: 'THIS BROWSER ONLY',
-  letter: 'A LETTER FOR YOU',
-  star: 'LITTLE THINGS ABOUT YOU',
-  side_memory: 'THE HARBOR DETOUR',
-  city: 'THE CITY · SHARED MOMENTS',
-  accountability: 'THE FOREST · WHAT I UNDERSTAND NOW',
-  aurora: 'CONSTELLATIONS · UNDER THE AURORA',
-  moon: 'MOONLIGHT · THE WAY I SEE YOU',
-  eclipse: 'THE ECLIPSE · TAKING RESPONSIBILITY',
-  wishes: 'SHOOTING STARS · MY PROMISE',
-  possibility: 'A NEW HORIZON · THE POSSIBILITY OF US',
-}
-
-const initialHUD: DrivingHUDState = {
-  speedKmh: 0,
-  gear: 'P',
-  headlightsOn: true,
-  engineOn: false,
-  regionName: 'The car is waiting',
-  regionSub: 'Quiet residential street',
-  mainDist: 0,
-  totalDist: 1885,
-  activeRoadId: 'main',
-  sideRoadName: null,
-  direction: {
-    arrow: '↑',
-    instruction: 'Follow the road ahead',
-    nextDestination: 'Where It All Began',
-    distanceToNext: 365,
-  },
-  hint: null,
-  milestoneStatuses: [],
-}
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Compass,
+  PenLine,
+  Play,
+  Square,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { ArcticRoadScene } from './components/ArcticRoadScene';
+import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
+import { Chapter2Memories } from './components/chapters/Chapter2Memories';
+import { Chapter3Constellations } from './components/chapters/Chapter3Constellations';
+import { Chapter4Moon } from './components/chapters/Chapter4Moon';
+import { Chapter5Eclipse } from './components/chapters/Chapter5Eclipse';
+import { Chapter6Promises } from './components/chapters/Chapter6Promises';
+import { Chapter7Possibility } from './components/chapters/Chapter7Possibility';
+import { StoryEditorDrawer } from './components/StoryEditorDrawer';
+import { TransitionCurtain } from './components/TransitionCurtain';
+import { CHAPTERS } from './data/defaultStory';
+import { useReducedMotion } from './hooks/useReducedMotion';
+import { useStoryStore } from './hooks/useStoryStore';
+import type { ChapterId, ChapterMeta } from './types/story';
+import { audioEngine } from './utils/audioEngine';
 
 export default function App() {
-  const [content, setContent] = useState(load)
-  const [savedProgress] = useState(loadProgress)
-  const [started, setStarted] = useState(false)
-  const [panel, setPanel] = useState<Panel | null>(null)
-  const [observatoryReturnPanel, setObservatoryReturnPanel] = useState<Panel | null>(null)
-  const [immersiveSky, setImmersiveSky] = useState(false)
-  const [mountainSanctuary, setMountainSanctuary] = useState(false)
-  const [hiddenWorldsOpen, setHiddenWorldsOpen] = useState(false)
-  const [returnToSkyView, setReturnToSkyView] = useState(false)
-  const [selectedSkyTarget, setSelectedSkyTarget] = useState('pleiades')
-  const [skyLook, setSkyLook] = useState({ yaw: 0, pitch: 0 })
-  const [exploringMilestone, setExploringMilestone] = useState<MilestoneDef | null>(null)
-  const [showOpeningNote, setShowOpeningNote] = useState(false)
-  const [confirmRestart, setConfirmRestart] = useState(false)
-  const [eclipsePassed, setEclipsePassed] = useState(false)
+  const reducedMotion = useReducedMotion();
+  const { story, updateStory, resetStory, importStoryJson, storageWarning } = useStoryStore();
 
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [staticDrive, setStaticDrive] = useState(savedProgress.staticDrive)
-  const [hud, setHud] = useState<DrivingHUDState>(initialHUD)
+  const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
+  const [lastVisitedChapterId, setLastVisitedChapterId] = useState<ChapterId | null>(null);
+  const [roadProgress, setRoadProgress] = useState<number>(0.025);
+  const [targetProgress, setTargetProgress] = useState<number | null>(null);
+  const [nearbyChapter, setNearbyChapter] = useState<ChapterMeta | null>(null);
+  const [isParkedAtStop, setIsParkedAtStop] = useState<boolean>(false);
+  const [introVisible, setIntroVisible] = useState<boolean>(true);
+  const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
+  const [autoCruise, setAutoCruise] = useState<boolean>(false);
+  const [audioOn, setAudioOn] = useState<boolean>(false);
+  const [editorOpen, setEditorOpen] = useState<boolean>(false);
 
-  const [memory, setMemory] = useState<Memory | null>(null)
-
-  const [trackIndex, setTrackIndex] = useState(0)
-  const [ambientIndex, setAmbientIndex] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [ambience, setAmbience] = useState(false)
-  const [volume, setVolume] = useState(savedProgress.volume)
-  const [muted, setMuted] = useState(savedProgress.muted)
-  const [audioError, setAudioError] = useState('')
-
-  const driveRef = useRef<DrivingHandle>(null)
-  const player = useRef<HTMLAudioElement>(null)
-  const atmosphere = useRef<HTMLAudioElement>(null)
-  const main = useRef<HTMLElement>(null)
-
-  const minimal = reduced || staticDrive
-  const paused = panel !== null || immersiveSky || mountainSanctuary || hiddenWorldsOpen
-  const playlist = content.tracks.filter(t => t.kind !== 'Ambient')
-  const ambientTracks = content.tracks.filter(t => t.kind === 'Ambient')
-  const voiceNoteIndex = playlist.findIndex(t => t.kind === 'Voice note')
-  const track = playlist[trackIndex] ?? playlist[0]
-  const ambient = ambientTracks[ambientIndex] ?? ambientTracks[0]
-  const trackUrl = useMedia(track?.media ?? '')
-  const ambientUrl = useMedia(ambient?.media ?? '')
+  // Transition coordinator prevents flicker & rapid double clicks
+  const [transition, setTransition] = useState<{
+    active: boolean;
+    styleType: ChapterMeta['transitionStyle'] | 'road-return';
+    label?: string;
+  }>({ active: false, styleType: 'midnight-still' });
+  const transitionLockRef = useRef<boolean>(false);
+  const roadProgressRef = useRef<number>(0.025);
+  const driveInputRef = useRef({ forward: 0, steer: 0, autoCruise: false });
 
   useEffect(() => {
-    const mq = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(mq.matches)
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
-  }, [])
+    roadProgressRef.current = roadProgress;
+  }, [roadProgress]);
 
   useEffect(() => {
-    for (const element of [player.current, atmosphere.current]) {
-      if (element) {
-        element.volume = volume
-        element.muted = muted
+    driveInputRef.current.autoCruise = autoCruise;
+  }, [autoCruise]);
+
+  useEffect(() => {
+    return () => {
+      audioEngine.stop();
+    };
+  }, []);
+
+  const toggleAudio = useCallback(() => {
+    const next = audioEngine.toggle();
+    setAudioOn(next);
+  }, []);
+
+  const navigateToChapter = useCallback(
+    (id: ChapterId) => {
+      if (transitionLockRef.current) return;
+      const meta = CHAPTERS.find((c) => c.id === id);
+      if (!meta) return;
+
+      transitionLockRef.current = true;
+      setIntroVisible(false);
+      setAutoCruise(false);
+      driveInputRef.current.forward = 0;
+      driveInputRef.current.steer = 0;
+      audioEngine.playSoftChime(392 + id * 42);
+
+      // Update saved road position to the destination stop so returning to road lands parked right there
+      setLastVisitedChapterId(id);
+      setRoadProgress(meta.roadStop);
+      roadProgressRef.current = meta.roadStop;
+
+      if (reducedMotion) {
+        setActiveChapter(id);
+        transitionLockRef.current = false;
+        return;
       }
-    }
-  }, [volume, muted, trackUrl, ambientUrl])
 
+      setTransition({
+        active: true,
+        styleType: meta.transitionStyle,
+        label: meta.title,
+      });
+
+      window.setTimeout(() => {
+        setActiveChapter(id);
+      }, 360);
+
+      window.setTimeout(() => {
+        setTransition((prev) => ({ ...prev, active: false }));
+        transitionLockRef.current = false;
+      }, 810);
+    },
+    [reducedMotion],
+  );
+
+  const returnToRoad = useCallback(() => {
+    if (transitionLockRef.current) return;
+    transitionLockRef.current = true;
+    audioEngine.playSoftChime(329.63);
+
+    if (reducedMotion) {
+      setActiveChapter(null);
+      transitionLockRef.current = false;
+      return;
+    }
+
+    setTransition({
+      active: true,
+      styleType: 'road-return',
+      label: 'Back on the road',
+    });
+
+    window.setTimeout(() => {
+      setActiveChapter(null);
+    }, 360);
+
+    window.setTimeout(() => {
+      setTransition((prev) => ({ ...prev, active: false }));
+      transitionLockRef.current = false;
+    }, 810);
+  }, [reducedMotion]);
+
+  const handleStopClick = useCallback(
+    (chapter: ChapterMeta) => {
+      setIntroVisible(false);
+      // If already parked right next to this stop, enter immediately; otherwise glide to it!
+      if (Math.abs(roadProgressRef.current - chapter.roadStop) < 0.032) {
+        navigateToChapter(chapter.id);
+      } else {
+        setAutoCruise(false);
+        setTargetProgress(chapter.roadStop);
+      }
+    },
+    [navigateToChapter],
+  );
+
+  const handleBeginJourney = useCallback(() => {
+    setIntroVisible(false);
+    setTargetProgress(CHAPTERS[0].roadStop);
+  }, []);
+
+  // Keyboard shortcut 'H' toggles Cinema/Zen HUD collapse on the road screen
   useEffect(() => {
-    player.current?.pause()
-    setPlaying(false)
-    setAudioError('')
-  }, [track?.id])
+    const onKey = (e: KeyboardEvent) => {
+      if (activeChapter !== null || editorOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'h' || e.key === 'H') {
+        setHudCollapsed((v) => !v);
+      }
+      if (introVisible && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) {
+        setIntroVisible(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeChapter, editorOpen, introVisible]);
 
-  useEffect(() => {
-    atmosphere.current?.pause()
-    setAmbience(false)
-  }, [ambient?.id])
-
-  useEffect(() => {
-    if (!showOpeningNote) return
-    const t = window.setTimeout(() => setShowOpeningNote(false), 6800)
-    return () => window.clearTimeout(t)
-  }, [showOpeningNote])
-
-  const startDrive = useCallback((fresh = false) => {
-    if (fresh) {
-      clearProgress()
-      driveRef.current?.restartJourney()
-    } else {
-      driveRef.current?.startEngine()
-    }
-    setStarted(true)
-    setPanel(null)
-    setExploringMilestone(null)
-    setConfirmRestart(false)
-    setShowOpeningNote(true)
-    main.current?.focus()
-  }, [])
-
-  const openMilestone = useCallback((m: MilestoneDef) => {
-    driveRef.current?.beginMilestone(m.id)
-    setExploringMilestone(m)
-    if (m.contentType === 'eclipse') setEclipsePassed(false)
-    if (m.contentType === 'memories') {
-      setPanel('memories')
-    } else if (m.contentType === 'city') {
-      setPanel('city')
-    } else if (m.contentType === 'accountability') {
-      setPanel('accountability')
-    } else if (m.contentType === 'constellations') {
-      setPanel('star')
-    } else if (m.contentType === 'reflection') {
-      setPanel('reflection')
-    } else if (m.contentType === 'future') {
-      setPanel('future')
-    } else if (m.contentType === 'letter') {
-      setPanel('letter')
-    } else if (m.contentType === 'aurora') {
-      setPanel('aurora')
-    } else if (m.contentType === 'moon') {
-      setPanel('moon')
-    } else if (m.contentType === 'eclipse') {
-      setPanel('eclipse')
-    } else if (m.contentType === 'wishes') {
-      setPanel('wishes')
-    } else if (m.contentType === 'possibility') {
-      setPanel('possibility')
-    } else if (m.contentType === 'side_memory') {
-      setMemory(content.memories[1] ?? content.memories[0] ?? null)
-      setPanel('side_memory')
-    }
-  }, [content.memories])
-
-  const enterImmersiveSky = useCallback(() => {
-    if (panel && panel !== 'star') setObservatoryReturnPanel(panel)
-    setPanel(null)
-    setImmersiveSky(true)
-    setSkyLook({ yaw: 0, pitch: 0 })
-  }, [panel])
-
-  const openSkyTarget = useCallback((targetId: string) => {
-    setSelectedSkyTarget(targetId)
-    setReturnToSkyView(true)
-    setImmersiveSky(false)
-    setPanel('star')
-  }, [])
-
-  const returnToImmersiveSky = useCallback(() => {
-    setPanel(null)
-    setImmersiveSky(true)
-    setReturnToSkyView(false)
-  }, [])
-
-  const returnToObservatory = useCallback(() => {
-    setImmersiveSky(false)
-    setPanel('star')
-  }, [])
-
-  const openObservatory = useCallback(() => {
-    if (panel && panel !== 'star') setObservatoryReturnPanel(panel)
-    setPanel('star')
-  }, [panel])
-
-  const returnFromObservatory = useCallback(() => {
-    if (returnToSkyView) {
-      returnToImmersiveSky()
-      return
-    }
-    if (observatoryReturnPanel) {
-      setPanel(observatoryReturnPanel)
-      setObservatoryReturnPanel(null)
-    } else {
-      setPanel(null)
-    }
-  }, [observatoryReturnPanel, returnToSkyView, returnToImmersiveSky])
-
-  const closePanel = useCallback(() => {
-    if (panel === 'star' && returnToSkyView) {
-      returnToImmersiveSky()
-      return
-    }
-    if (panel === 'star' && observatoryReturnPanel) {
-      setPanel(observatoryReturnPanel)
-      setObservatoryReturnPanel(null)
-      return
-    }
-    if (exploringMilestone) {
-      driveRef.current?.endMilestone(exploringMilestone.id)
-      setExploringMilestone(null)
-    }
-    setPanel(null)
-    setConfirmRestart(false)
-    main.current?.focus()
-  }, [exploringMilestone, panel, observatoryReturnPanel, returnToSkyView, returnToImmersiveSky])
-
-  const handlePauseToggle = useCallback(() => {
-    if (!started) return
-    if (panel) {
-      closePanel()
-    } else {
-      setPanel('pause')
-    }
-  }, [started, panel, closePanel])
-
-  function playAudio(element: HTMLAudioElement | null, url: string, ambientMode = false) {
-    if (!element || !url) return
-    if (!element.paused) {
-      element.pause()
-      return
-    }
-    setAudioError('')
-    element.play().catch(() =>
-      setAudioError(
-        ambientMode
-          ? 'This ambient file could not be played.'
-          : 'This recording could not be played. Try another file.',
-      ),
-    )
-  }
-
-  const hasSavedDrive = savedProgress.started && savedProgress.mainDist > 12
+  // Press-and-hold mobile/mouse driving & steering helpers
+  const setForwardHold = (val: number) => {
+    setIntroVisible(false);
+    setTargetProgress(null);
+    setAutoCruise(false);
+    driveInputRef.current.forward = val;
+  };
+  const setSteerHold = (val: number) => {
+    setIntroVisible(false);
+    driveInputRef.current.steer = val;
+  };
 
   return (
-    <main
-      ref={main}
-      tabIndex={-1}
-      aria-label="Skies — A Little Universe of Us"
-      className="relative isolate h-dvh min-h-[280px] w-full overflow-hidden bg-[#070b18] text-ivory outline-none"
-    >
-      <DrivingExperience
-        ref={driveRef}
-        content={content}
-        started={started}
-        paused={paused}
-        exploringId={exploringMilestone?.id ?? null}
-        reducedMotion={minimal}
-        muted={muted}
-        volume={volume}
-        onHUDUpdate={setHud}
-        onPauseToggle={handlePauseToggle}
-        onOpenMilestone={openMilestone}
-        skyView={immersiveSky}
-        skyLook={skyLook}
-      />
+    <main className="relative h-full w-full overflow-hidden bg-[#040814] text-[#eef4ff]">
+      {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
+      {activeChapter === null ? (
+        <div className="relative h-full w-full">
+          <ArcticRoadScene
+            initialProgress={roadProgress}
+            initialParkedChapterId={lastVisitedChapterId}
+            targetProgress={targetProgress}
+            onClearTarget={() => setTargetProgress(null)}
+            onProgressChange={setRoadProgress}
+            onNearbyChapterChange={(ch, parked) => {
+              setNearbyChapter(ch);
+              setIsParkedAtStop(parked);
+            }}
+            onEnterChapter={navigateToChapter}
+            driveInputRef={driveInputRef}
+            reducedMotion={reducedMotion}
+            isTransitioning={transition.active}
+          />
 
-      {mountainSanctuary && <MountainSanctuary onReturn={() => setMountainSanctuary(false)} />}
-      {hiddenWorldsOpen && <HiddenWorlds onClose={() => setHiddenWorldsOpen(false)} />}
-
-      {/* Top HUD */}
-      {!immersiveSky && !mountainSanctuary && panel !== 'memories' && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-9 sm:pt-7 lg:px-12">
-        <div className="pointer-events-auto flex items-center gap-3">
-          <div className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/45 bg-[#080c16]/80 text-gold">
-            <Icon name="star" size={22} />
-          </div>
-          <div>
-            <p className="text-sm font-bold tracking-[.28em]">SKIES</p>
-            <p className="hidden text-sm text-mist min-[390px]:block">
-              {started ? hud.regionName : 'A little universe of us'}
-            </p>
-          </div>
-        </div>
-        <div className="pointer-events-auto flex shrink-0 gap-2 sm:gap-3">
-          <button className={`${glass} px-0 sm:px-4`} aria-label="Car radio" onClick={() => setPanel('radio')}>
-            <Icon name={muted ? 'muted' : 'sound'} />
-            <span className="hidden sm:inline">Radio</span>
-          </button>
-          <button className={`${glass} px-0 sm:px-4`} aria-label="Hidden worlds" onClick={() => setHiddenWorldsOpen(true)}>
-            <Icon name="star" />
-            <span className="hidden sm:inline">Worlds</span>
-          </button>
-          <button className={`${glass} px-0 sm:px-4`} aria-label="Route and milestones" onClick={() => setPanel('route')}>
-            <Icon name="route" />
-            <span className="hidden sm:inline">Route</span>
-          </button>
-          {started && (
-            <button className={`${glass} px-0 sm:px-4`} aria-label="Pause drive" onClick={() => setPanel('pause')}>
-              <Icon name="pause" />
-              <span className="hidden sm:inline">Pause</span>
-            </button>
-          )}
-        </div>
-      </header>}
-
-      {/* Opening Cinematic Title Overlay */}
-      {!started && (
-        <section className="pointer-events-none absolute inset-x-0 top-[13%] bottom-[18%] z-10 flex items-center justify-center px-4 text-center sm:top-[11%] sm:bottom-[17%]">
-          <div className="motion-safe:animate-[arrive_1.25s_.28s_both]">
-            <div className="mx-auto mb-3 flex items-center justify-center gap-3 text-gold sm:mb-5 [@media(max-height:540px)]:mb-1">
-              <span className="h-px w-9 bg-linear-to-l from-gold/65 to-transparent" />
-              <Icon name="star" size={23} />
-              <span className="h-px w-9 bg-linear-to-r from-gold/65 to-transparent" />
-            </div>
-            <p className="mb-3 text-sm font-semibold tracking-[.32em] text-gold [@media(max-height:540px)]:mb-1">
-              A NIGHT DRIVE · A SKY TO EXPLORE
-            </p>
-            <h1 className="font-display text-[clamp(2.8rem,7.8vw,8.2rem)] leading-[.84] font-medium tracking-[-.041em] [text-shadow:0_5px_34px_#04060d] [@media(max-height:640px)]:text-[clamp(2.2rem,9vh,5.4rem)]">
-              A Little Universe<br />{' '}
-              <em className="font-medium text-[#edd6b3]">of Us</em>
-            </h1>
-            <p className="mx-auto mt-5 max-w-lg text-[15px] font-medium text-ivory [text-shadow:0_2px_12px_#000,0_2px_6px_#000] sm:mt-7 sm:text-base [@media(max-height:540px)]:mt-2">
-              {content.opening || defaults.opening}
-            </p>
-            <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 [@media(max-height:540px)]:mt-3">
-              {hasSavedDrive ? (
-                <>
-                  <button className={solid} onClick={() => startDrive(false)}>
-                    Resume the drive <Icon name="arrow" />
-                  </button>
-                  <button className={glass} onClick={() => startDrive(true)}>
-                    Start from beginning
-                  </button>
-                </>
-              ) : (
-                <button className={solid} onClick={() => startDrive(true)}>
-                  Start the engine <Icon name="arrow" />
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Subtle Opening Message Caption (bottom, never overlapping directions) */}
-      {started && showOpeningNote && !panel && (
-        <div className="pointer-events-none absolute inset-x-4 bottom-16 z-10 mx-auto max-w-xl text-center motion-safe:animate-[arrive_0.9s_both]">
-          <p className="inline-block rounded-full border border-gold/30 bg-[#070b18]/85 px-5 py-2 text-sm text-ivory shadow-lg backdrop-blur-xs">
-            “{content.opening || defaults.opening}”
-          </p>
-        </div>
-      )}
-
-      {/* Live Turn-by-Turn Route Directions (when between milestones) */}
-      {started && !immersiveSky && !panel && !hud.hint && (
-        <div className="pointer-events-none absolute inset-x-4 top-[13%] z-20 flex justify-center sm:top-[12%]">
-          <div className="flex items-center gap-4 rounded-2xl border border-gold/60 bg-[#070d1a]/94 px-6 py-3.5 shadow-[0_8px_32px_#00000095] backdrop-blur-xs">
-            <span className="grid size-14 shrink-0 place-items-center rounded-xl border border-gold/65 bg-gold/20 text-3xl font-bold text-gold">
-              {hud.direction.arrow}
-            </span>
-            <div className="min-w-0 text-left">
-              <p className="text-lg font-bold leading-snug text-ivory sm:text-xl">
-                {hud.direction.instruction}
-              </p>
-              <p className="text-sm font-medium text-mist sm:text-base">
-                Next: <span className="font-semibold text-gold">{hud.direction.nextDestination}</span> · {hud.direction.distanceToNext} m
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Prominent Milestone & Parking Directions Banner */}
-      {started && !immersiveSky && !panel && hud.hint && (
-        <div className="pointer-events-none absolute inset-x-4 top-[13%] z-20 flex justify-center sm:top-[12%]">
-          {hud.hint.canExplore ? (
-            <button
-              type="button"
-              onClick={() => openMilestone(hud.hint!.milestone)}
-              className="pointer-events-auto flex max-w-xl cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-gold bg-[#0b1323]/95 px-7 py-4 text-center shadow-[0_8px_36px_#e8c58d45] transition-transform hover:scale-[1.02]"
-            >
-              <span className="inline-flex items-center gap-2 text-sm font-extrabold tracking-[.22em] text-gold">
-                <Icon name="pin" size={16} /> {hud.hint.directionLabel}
+          {/* Subtle Top Wordmark & Quick Utility Bar (no backdrop-filter over WebGL!) */}
+          <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-5">
+            <div className="pointer-events-auto flex items-center gap-3">
+              <span className="font-display text-2xl sm:text-[26px] font-medium tracking-[0.06em] text-[#f2f6ff]">
+                Skies
               </span>
-              <span className="font-display text-3xl leading-tight font-semibold text-ivory sm:text-4xl">
-                {hud.hint.prompt}
-              </span>
-              <span className="text-sm font-medium text-gold/95 sm:text-base">
-                {hud.hint.detail}
-              </span>
-            </button>
-          ) : (
-            <div className="flex max-w-xl flex-col items-center gap-1.5 rounded-2xl border border-gold/60 bg-[#080d18]/92 px-7 py-4 text-center shadow-[0_6px_28px_#00000090] backdrop-blur-xs">
-              <span className="inline-flex items-center gap-2 rounded-full bg-gold/20 px-4 py-1 text-sm font-extrabold tracking-[.2em] text-gold">
-                {hud.hint.directionLabel}
-              </span>
-              <p className="font-display text-2xl leading-tight font-semibold text-ivory sm:text-3xl">
-                {hud.hint.prompt}
-              </p>
-              <p className="text-sm font-medium text-mist sm:text-base">
-                {hud.hint.detail}
-              </p>
             </div>
-          )}
-        </div>
-      )}
 
-      {/* Mobile Touch Controls */}
-      {started && !panel && !immersiveSky && (
-        <MobileControls
-          touchInput={driveRef.current?.getTouchInput() ?? {
-            throttle: false,
-            brake: false,
-            steerLeft: false,
-            steerRight: false,
-            handbrake: false,
-            reverseToggle: false,
-          }}
-          visible={!panel}
-        />
-      )}
-
-      {/* Bottom Driving Telemetry Bar */}
-      {!immersiveSky && !mountainSanctuary && panel !== 'memories' && <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3 sm:px-9 sm:pb-5 lg:px-12">
-        {!started && (
-          <div className="mb-3 flex flex-col items-center gap-1 text-xs text-mist sm:mb-5 sm:text-sm [@media(max-height:540px)]:hidden">
-            <span className="hidden sm:inline">Drive with W A S D or Arrow keys · Space handbrake · L headlights · Esc pause</span>
-            <span className="sm:hidden">Use touch pedals &amp; steering to drive along the route</span>
-          </div>
-        )}
-        <div className="pointer-events-auto flex items-center justify-between gap-3 border-t border-[#c0c8d9]/20 bg-[#070b18]/55 pt-2 backdrop-blur-xs sm:pt-3">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <span
-              className={`size-2 shrink-0 rounded-full ${
-                !started || !hud.engineOn
-                  ? 'bg-[#8d96a6]'
-                  : hud.hint?.canExplore
-                    ? 'animate-[indicator_1.15s_infinite] bg-gold shadow-[0_0_9px_#edb968]'
-                    : 'bg-gold shadow-[0_0_9px_#edb968]'
-              }`}
-            />
-            <div className="min-w-0">
-              <p className="text-xs font-bold tracking-[.12em] text-gold sm:text-sm">
-                {!started
-                  ? 'ENGINE IDLE'
-                  : !hud.engineOn
-                    ? 'ENGINE OFF'
-                    : hud.hint?.canExplore
-                      ? 'PARKED'
-                      : hud.speedKmh > 1
-                        ? 'ON THE ROAD'
-                        : 'STOPPED'}
-              </p>
-              <p className="truncate text-xs text-mist sm:text-sm">{hud.regionSub}</p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {started && (
+            <div className="pointer-events-auto flex items-center gap-2">
               <button
                 type="button"
-                aria-label={hud.headlightsOn ? 'Turn headlights off' : 'Turn headlights on'}
-                aria-pressed={hud.headlightsOn}
-                onClick={() => driveRef.current?.toggleHeadlights()}
-                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-colors ${
-                  hud.headlightsOn
-                    ? 'border-gold/55 bg-gold/15 text-gold'
-                    : 'border-white/20 bg-[#080d17]/80 text-mist'
-                }`}
+                onClick={() => setEditorOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-[#050b1c]/82 px-3.5 py-2 text-xs font-medium text-[#e4ecff] transition-colors hover:border-white/30 hover:bg-[#0b1734]/90 cursor-pointer whitespace-nowrap"
               >
-                <Icon name="light" size={14} />
-                <span className="hidden sm:inline">Lights</span>
+                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Story Editor</span>
               </button>
-            )}
-            <div className="flex items-center gap-2 font-mono text-xs text-mist sm:text-sm">
-              <Icon name={started ? 'pin' : 'star'} size={15} />
-              <span>
-                {started
-                  ? `${hud.gear} · ${hud.speedKmh} km/h`
-                  : 'MIDNIGHT'}
-              </span>
+              <button
+                type="button"
+                onClick={toggleAudio}
+                aria-label={audioOn ? 'Mute ambient sound' : 'Play ambient sound'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/16 bg-[#050b1c]/82 text-[#e4ecff] transition-colors hover:border-white/30 hover:bg-[#0b1734]/90 cursor-pointer"
+              >
+                {audioOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          </header>
+
+          {/* Serene Opening Title Overlay directly over live 3D highway */}
+          {introVisible && (
+            <div className="pointer-events-none absolute inset-x-0 top-[18%] sm:top-[20%] z-20 flex flex-col items-center px-6 text-center animate-blur-in">
+              <p className="text-xs tracking-[0.2em] text-[#c7d7f4]/80">Seven chapters along a northern road</p>
+              <h1 className="font-display mt-3 text-5xl sm:text-7xl font-medium tracking-tight text-[#f6f9ff] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+                Skies
+              </h1>
+              <button
+                type="button"
+                onClick={handleBeginJourney}
+                className="pointer-events-auto mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#dbe8ff]/35 bg-[#07112a]/84 px-6 py-3 text-xs font-medium tracking-[0.06em] text-[#f5f8ff] shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#dbe8ff]/65 hover:bg-[#0d1c42]/92 cursor-pointer"
+              >
+                <span>Begin the Journey</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {/* Contextual Approach / Park / Visit Destination Actions */}
+          {nearbyChapter && !introVisible && (
+            <div
+              className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 animate-rise-fade"
+              style={{ bottom: hudCollapsed ? '52px' : '122px' }}
+            >
+              {!isParkedAtStop && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAutoCruise(false);
+                    setTargetProgress(nearbyChapter.roadStop);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/22 bg-[#060e24]/90 px-4 py-2.5 text-xs font-medium text-[#e4eeff] shadow-[0_14px_44px_rgba(0,0,0,0.5)] transition-colors hover:border-white/40 hover:bg-[#0c1b3e]/95 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Park Here</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigateToChapter(nearbyChapter.id)}
+                className="inline-flex items-center gap-3 rounded-full border bg-[#060e24]/92 px-5 py-2.5 text-xs font-medium text-[#f4f8ff] shadow-[0_14px_44px_rgba(0,0,0,0.55)] transition-transform duration-200 hover:scale-[1.03] cursor-pointer whitespace-nowrap"
+                style={{ borderColor: `${nearbyChapter.accent}75` }}
+              >
+                <span className="font-display text-sm italic" style={{ color: nearbyChapter.accent }}>
+                  {nearbyChapter.roman}
+                </span>
+                <span>{isParkedAtStop ? `Parked · Visit ${nearbyChapter.title}` : `Visit ${nearbyChapter.title}`}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {/* Unified Collapsible Bottom Dock (solid/translucent rgba, zero backdrop-filter over WebGL!) */}
+          <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center pb-4 px-3 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => setHudCollapsed((v) => !v)}
+              className="pointer-events-auto mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/14 bg-[#050c1f]/86 px-3 py-1 text-[11px] font-medium text-[#c5d4ee] hover:text-white hover:border-white/28 transition-colors cursor-pointer"
+              aria-expanded={!hudCollapsed}
+            >
+              {hudCollapsed ? (
+                <>
+                  <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                  <span>Show Controls</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                  <span>Hide Controls</span>
+                </>
+              )}
+            </button>
+
+            <div
+              className={`pointer-events-auto w-full max-w-[920px] rounded-2xl border border-white/12 bg-[#050c1f]/88 px-4 py-3 shadow-[0_20px_56px_rgba(0,0,0,0.58)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                hudCollapsed ? 'translate-y-[125%] opacity-0 pointer-events-none h-0 py-0 overflow-hidden' : 'translate-y-0 opacity-100'
+              }`}
+            >
+              {/* Chapter Stop Progress Track */}
+              <div className="relative flex items-center justify-between gap-1 sm:gap-2 pb-2.5 border-b border-white/10">
+                {/* Base & active track sharing exact inset bounds */}
+                <div aria-hidden="true" className="absolute left-3 right-3 top-[11px] h-px bg-white/14">
+                  <div
+                    className="h-full bg-[#c7baff]/75 transition-all duration-200"
+                    style={{ width: `${Math.min(100, Math.max(0, ((roadProgress - 0.025) / 0.915) * 100))}%` }}
+                  />
+                </div>
+
+                {CHAPTERS.map((ch) => {
+                  const isNear = nearbyChapter?.id === ch.id;
+                  const passed = roadProgress >= ch.roadStop - 0.02;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handleStopClick(ch)}
+                      title={`${ch.roman}. ${ch.title}`}
+                      className="relative z-10 flex flex-col items-center gap-1.5 group cursor-pointer px-1"
+                    >
+                      <span
+                        className="h-[11px] w-[11px] rounded-full border transition-all duration-200 group-hover:scale-125"
+                        style={{
+                          backgroundColor: isNear ? ch.accent : passed ? '#dce6ff' : '#0b1630',
+                          borderColor: isNear ? '#ffffff' : passed ? ch.accent : 'rgba(255,255,255,0.28)',
+                          boxShadow: isNear ? `0 0 12px ${ch.accent}` : 'none',
+                        }}
+                      />
+                      <span
+                        className={`hidden md:block text-[10px] tracking-[0.04em] whitespace-nowrap transition-colors ${
+                          isNear ? 'text-white font-medium' : 'text-[#9eb0cf] group-hover:text-white'
+                        }`}
+                      >
+                        {ch.roman} · {ch.title.split(' ').slice(0, 2).join(' ')}
+                      </span>
+                      <span
+                        className={`md:hidden text-[10px] ${
+                          isNear ? 'text-white font-medium' : 'text-[#9eb0cf]'
+                        }`}
+                      >
+                        {ch.roman}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Compact Drive Bar */}
+              <div className="mt-2.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onPointerDown={() => setSteerHold(-1)}
+                    onPointerUp={() => setSteerHold(0)}
+                    onPointerLeave={() => setSteerHold(0)}
+                    onPointerCancel={() => setSteerHold(0)}
+                    aria-label="Steer left"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/14 bg-white/5 text-[#dfe9ff] hover:bg-white/12 transition-colors cursor-pointer select-none"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => setSteerHold(1)}
+                    onPointerUp={() => setSteerHold(0)}
+                    onPointerLeave={() => setSteerHold(0)}
+                    onPointerCancel={() => setSteerHold(0)}
+                    aria-label="Steer right"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/14 bg-white/5 text-[#dfe9ff] hover:bg-white/12 transition-colors cursor-pointer select-none"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => setForwardHold(-0.72)}
+                    onPointerUp={() => setForwardHold(0)}
+                    onPointerLeave={() => setForwardHold(0)}
+                    onPointerCancel={() => setForwardHold(0)}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/14 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4e2fa] hover:bg-white/12 transition-colors cursor-pointer select-none whitespace-nowrap"
+                    aria-label="Brake or reverse"
+                  >
+                    <span>Rev</span>
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => setForwardHold(1)}
+                    onPointerUp={() => setForwardHold(0)}
+                    onPointerLeave={() => setForwardHold(0)}
+                    onPointerCancel={() => setForwardHold(0)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/6 px-3.5 py-1.5 text-xs font-medium text-[#edf3ff] hover:bg-white/12 transition-colors cursor-pointer select-none whitespace-nowrap"
+                  >
+                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <span>Drive</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIntroVisible(false);
+                      setTargetProgress(null);
+                      setAutoCruise((c) => !c);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      autoCruise
+                        ? 'border-[#7be8cb]/55 bg-[#7be8cb]/16 text-[#ecfffa]'
+                        : 'border-white/14 text-[#c2d2ec] hover:text-white hover:bg-white/8'
+                    }`}
+                  >
+                    {autoCruise ? (
+                      <>
+                        <Square className="h-3 w-3" aria-hidden="true" />
+                        <span>Pause Cruise</span>
+                      </>
+                    ) : (
+                      <>
+                        <Compass className="h-3 w-3" aria-hidden="true" />
+                        <span>Auto-Drive</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <span className="hidden sm:inline text-[11px] text-[#9ab0d2]">
+                  W / ↑ drive · A / D steer · Click any stop
+                </span>
+
+                <span className="text-[11px] tabular-nums text-[#b5c7e4] shrink-0">
+                  {Math.round(roadProgress * 100)}%
+                </span>
+              </div>
             </div>
           </div>
         </div>
-      </footer>}
-
-      {immersiveSky && (
-        <AstralRealm
-          title={exploringMilestone?.title ?? 'THE GOLDEN QUIET'}
-          onExit={returnToObservatory}
-          onObservatory={() => openSkyTarget(selectedSkyTarget)}
-          onLookChange={setSkyLook}
+      ) : activeChapter === 1 ? (
+        <Chapter1Storybook
+          data={story.chapter1}
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
+      ) : activeChapter === 2 ? (
+        <Chapter2Memories
+          data={story.chapter2}
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
+      ) : activeChapter === 3 ? (
+        <Chapter3Constellations
+          data={story.chapter3}
+          onUpdateConstellationTitle={(id, title) =>
+            updateStory((prev) => ({
+              ...prev,
+              chapter3: {
+                ...prev.chapter3,
+                constellations: prev.chapter3.constellations.map((c) =>
+                  c.id === id ? { ...c, title } : c,
+                ),
+              },
+            }))
+          }
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
+      ) : activeChapter === 4 ? (
+        <Chapter4Moon
+          data={story.chapter4}
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
+      ) : activeChapter === 5 ? (
+        <Chapter5Eclipse
+          data={story.chapter5}
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
+      ) : activeChapter === 6 ? (
+        <Chapter6Promises
+          data={story.chapter6}
+          reducedMotion={reducedMotion}
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
+      ) : (
+        <Chapter7Possibility
+          data={story.chapter7}
+          onUpdateResponse={(choice, note) =>
+            updateStory((prev) => ({
+              ...prev,
+              chapter7: {
+                ...prev.chapter7,
+                selectedResponse: choice,
+                personalReply: note,
+              },
+            }))
+          }
+          onReturnToRoad={returnToRoad}
+          onSelectChapter={navigateToChapter}
+          onOpenEditor={() => setEditorOpen(true)}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
         />
       )}
 
-      {/* HTMLAudioElements for Owner's Radio & Ambient Tracks (never autoplayed) */}
-      <audio
-        ref={player}
-        src={trackUrl || undefined}
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onError={() => {
-          if (trackUrl) setAudioError('The recording is unavailable or unsupported on this device.')
-        }}
-      />
-      <audio
-        ref={atmosphere}
-        src={ambientUrl || undefined}
-        preload="none"
-        loop
-        onPlay={() => setAmbience(true)}
-        onPause={() => setAmbience(false)}
-        onError={() => {
-          if (ambientUrl) setAudioError('The ambient recording is unavailable or unsupported on this device.')
-        }}
+      {/* Scene-Specific Cinematic Transition Overlay */}
+      <TransitionCurtain
+        active={transition.active}
+        styleType={transition.styleType}
+        label={transition.label}
       />
 
-      {panel === 'memories' && <MemoryStarfield memories={content.memories} onClose={closePanel} />}
-
-      {panel === 'aurora' && <AuroraBondChapter message={content.special} onClose={closePanel} />}
-
-      {/* Each later destination is a standalone full-screen world, not a Dialog child. */}
-      {panel === 'moon' && <MoonChapter message={content.admiration} onClose={closePanel} />}
-      {panel === 'eclipse' && (
-        <EclipseChapter
-          reflections={content.reflections}
-          accountability={content.accountability}
-          eclipsePassed={eclipsePassed}
-          onContinue={() => setEclipsePassed(true)}
-          onRevisit={() => setEclipsePassed(false)}
-          onClose={closePanel}
-        />
-      )}
-      {panel === 'wishes' && <PromiseChapter message={content.future} onClose={closePanel} />}
-      {panel === 'possibility' && <PossibilityChapter message={content.letter} onClose={closePanel} />}
-
-      {panel === 'city' && <Storybook opening={content.opening} story={content.city} onClose={closePanel} />}
-
-      {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && !['memories', 'city', 'aurora', 'moon', 'eclipse', 'wishes', 'possibility'].includes(panel) && !mountainSanctuary && (
-        <Dialog
-          title={
-            {
-              route: 'The route & milestones',
-              pause: 'Drive paused',
-              editor: 'Private studio',
-              radio: 'Midnight radio',
-              memories: exploringMilestone?.title || 'Things I Remember',
-              city: exploringMilestone?.title || 'Do You Remember?',
-              accountability: exploringMilestone?.title || 'What I Understand Now',
-              aurora: exploringMilestone?.title || 'What Makes Us Special',
-              moon: exploringMilestone?.title || 'How I See You',
-              eclipse: exploringMilestone?.title || "My Mistakes & I'm Sorry",
-              wishes: exploringMilestone?.title || 'My Promise',
-              possibility: exploringMilestone?.title || 'The Possibility of Us',
-              memory: memory?.title || 'A roadside memory',
-              side_memory: memory?.title || 'The Harbor Detour',
-              reflection: exploringMilestone?.title || 'What I Understand Now',
-              future: exploringMilestone?.title || 'Roads We Could Take',
-              letter: 'Under the Same Sky',
-              star: content.constellationName || 'Our constellation',
-            }[panel]
-          }
-          label={
-            panel === 'memory'
-              ? memory?.date || 'A PASSING MEMORY'
-              : exploringMilestone?.subtitle || panelLabels[panel] || 'THE LONG WAY'
-          }
-          onClose={closePanel}
-          fallback={main.current}
-          wide={panel === 'editor' || panel === 'letter' || panel === 'star'}
-        >
-          {panel === 'pause' && (
-            <div className="grid gap-3">
-              <button className={solid} onClick={closePanel}>
-                Resume driving
-              </button>
-              <button className={glass} onClick={() => setPanel('radio')}>
-                Audio &amp; car radio
-              </button>
-              <label className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-4 text-sm">
-                <input
-                  className="size-5 accent-gold"
-                  type="checkbox"
-                  checked={minimal}
-                  disabled={reduced}
-                  onChange={e => {
-                    setStaticDrive(e.target.checked)
-                    saveProgress({ ...loadProgress(), staticDrive: e.target.checked })
-                  }}
-                />
-                {reduced ? 'Reduced motion is active via system settings' : 'Reduced motion (reduce camera sway & rain particles)'}
-              </label>
-              <button className={glass} onClick={() => { setStarted(false); setPanel(null) }}>
-                Return to opening
-              </button>
-              {!confirmRestart ? (
-                <button className={glass} onClick={() => setConfirmRestart(true)}>
-                  Restart journey
-                </button>
-              ) : (
-                <div className="grid gap-2 rounded-xl border border-gold/40 bg-[#101829] p-3 text-sm">
-                  <p className="text-ivory">Reset your driving position and milestone progress?</p>
-                  <div className="flex gap-2">
-                    <button className={solid} onClick={() => startDrive(true)}>
-                      Confirm restart
-                    </button>
-                    <button className={glass} onClick={() => setConfirmRestart(false)}>
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
-              <button
-                className="mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 border-t border-white/15 pt-3 text-sm text-mist hover:text-ivory"
-                onClick={() => setPanel('editor')}
-              >
-                <Icon name="lock" size={15} /> Owner studio
-              </button>
-            </div>
-          )}
-
-          {panel === 'route' && (
-            <div className="grid gap-3">
-              <p className="text-sm leading-relaxed text-mist">
-                Drive with <strong className="text-ivory">W A S D</strong> or <strong className="text-ivory">Arrow keys</strong>. Pull into illuminated roadside bays and brake to a stop to open each milestone. Optional side roads fork off the main route and reconnect ahead.
-              </p>
-              <div className="grid gap-2">
-                {hud.milestoneStatuses.map(({ def, state }) => {
-                  const unlocked = state !== 'LOCKED'
-                  return (
-                    <div
-                      key={def.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#080f1c] px-4 py-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ivory">
-                          {def.title}{' '}
-                          {def.optional && <span className="text-xs font-normal text-gold">(Optional)</span>}
-                        </p>
-                        <p className="text-xs text-mist">{def.subtitle}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[11px] tracking-wider text-gold">
-                          {state}
-                        </span>
-                        {unlocked && (
-                          <span className="max-w-28 text-right text-[11px] leading-relaxed text-mist">
-                            {state === 'RESUMABLE' || state === 'COMPLETED'
-                              ? 'Drive back to the bay to revisit'
-                              : 'Find the bay along the road'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-              <button
-                className="mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 border-t border-white/15 pt-3 text-sm text-mist hover:text-ivory"
-                onClick={() => setPanel('editor')}
-              >
-                <Icon name="lock" size={15} /> Owner studio
-              </button>
-            </div>
-          )}
-
-          {panel === 'editor' && <Editor content={content} onSave={setContent} />}
-
-
-
-
-          {(panel === 'memory' || panel === 'side_memory') && memory && (
-            <>
-              <MemoryPhoto id={memory.media} />
-              <Writing text={memory.message} />
-              {memory.detail && (
-                <div className="mt-5">
-                  <Writing text={memory.detail} />
-                </div>
-              )}
-              {panel === 'memory' && (
-                <button className={`${glass} mt-6`} onClick={() => setPanel('memories')}>
-                  Other memories
-                </button>
-              )}
-            </>
-          )}
-
-          {panel === 'star' && (
-            <div className="grid gap-4">
-              {exploringMilestone && (
-                <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
-                  <p className="text-[10px] font-bold tracking-[.22em] text-gold">PARKED AT {exploringMilestone.title.toUpperCase()}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-ivory">The road is paused. Take a moment to explore the sky from this stop. Your observations and constellation are saved as you make them.</p>
-                </div>
-              )}
-              <Observatory
-                content={content}
-                onChange={next => {
-                  setContent(next)
-                  save(next)
-                }}
-                onReturn={returnToSkyView ? returnFromObservatory : observatoryReturnPanel ? returnFromObservatory : undefined}
-                returnLabel={returnToSkyView ? 'Back to the sky' : 'Back to this stop'}
-                initialView={returnToSkyView ? 'telescope' : 'sky'}
-                initialTargetId={selectedSkyTarget}
-                onEnterSkyView={enterImmersiveSky}
-              />
-            </div>
-          )}
-
-{panel === 'reflection' && (
-            <div className="grid gap-4">
-              <Writing text={content.reflections} />
-              <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
-                <p className="text-sm leading-relaxed text-ivory">The rain can wait. Take a moment with the stars before you continue.</p>
-                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up from Memory Lane <Icon name="arrow" size={14} /></button>
-              </div>
-            </div>
-          )}
-          {panel === 'accountability' && (
-            <div className="grid gap-4">
-              <Writing text={content.accountability} />
-              <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
-                <p className="text-sm leading-relaxed text-ivory">A quiet pause beneath the trees. Explore the sky, then return to the same roadside bay.</p>
-                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up from the forest road <Icon name="arrow" size={14} /></button>
-              </div>
-            </div>
-          )}
-          {panel === 'future' && (
-            <div className="grid gap-4">
-              <Writing text={content.future} />
-              <div className="rounded-xl border border-[#d9bc8e]/25 bg-[#101a2b]/75 p-4">
-                <p className="text-sm leading-relaxed text-ivory">Above the tree line, the sky opens. Choose an object and keep the discovery.</p>
-                <button className={glass + ' mt-4'} onClick={openObservatory}>Look up from the mountain road <Icon name="arrow" size={14} /></button>
-              </div>
-            </div>
-          )}
-          {panel === 'letter' && (
-            <div className="grid gap-8">
-              <div>
-                <Writing text={content.letter} />
-                <p className="mt-6 font-display text-3xl italic text-gold">{content.signature}</p>
-              </div>
-              <div className="rounded-2xl border border-[#d9bc8e]/35 bg-[linear-gradient(135deg,#17253a,#0b1322)] p-5">
-                <p className="text-[10px] font-bold tracking-[.24em] text-[#e5c58f]">BEYOND THE FINAL VIEWPOINT</p>
-                <p className="mt-2 text-sm leading-relaxed text-[#e6e1d8]">The road brought you here. Now step out into a different kind of place: an open mountain sanctuary beneath an enormous night sky. The drive will wait right here.</p>
-                <button className={solid + ' mt-4'} onClick={() => setMountainSanctuary(true)}>Step into the mountain sky <Icon name="arrow" size={15} /></button>
-              </div>
-              {voiceNoteIndex >= 0 && (
-                <div className="rounded-2xl border border-[#d9bc8e]/30 bg-[linear-gradient(135deg,#1b1a25,#111a29)] p-5">
-                  <p className="text-[10px] font-bold tracking-[.24em] text-[#e5c58f]">ONE MORE THING, IN MY OWN VOICE</p>
-                  <p className="mt-2 text-sm leading-relaxed text-[#e6e1d8]">Some things feel different when they are heard instead of read. If you want, there is a little voice note waiting here.</p>
-                  <button className={solid + ' mt-4'} onClick={() => { setTrackIndex(voiceNoteIndex); setPanel('radio') }}>
-                    Listen to my voice note <Icon name="play" size={15} />
-                  </button>
-                </div>
-              )}
-              <div className="border-t border-[#d9bc8e]/20 pt-6">
-                <p className="mb-3 text-[10px] font-bold tracking-[.25em] text-[#d9bc8e]">THE SKY WE MADE</p>
-                <Observatory content={content} initialView="constellation" onChange={next => { setContent(next); save(next) }} onEnterSkyView={enterImmersiveSky} />
-              </div>
-            </div>
-          )}
-
-          {panel === 'radio' && (
-            <div className="grid gap-4">
-              <div className={`rounded-lg border border-gold/30 bg-[#0a0a0b] p-4 ${playing ? 'shadow-[0_0_24px_#e2a45b24]' : ''}`}>
-                <p className="font-mono text-sm tracking-[.15em] text-gold">
-                  {track ? track.title || 'Untitled recording' : 'NO RECORDING LOADED'}
-                </p>
-                <p className="mt-1 text-sm text-mist">
-                  {track
-                    ? `${track.kind}${track.artist ? ` · ${track.artist}` : ''}`
-                    : 'You can drive with the quiet road & rain ambience, or add your own songs/voice notes in the Owner studio.'}
-                </p>
-              </div>
-              <div className="flex justify-center gap-2">
-                <button
-                  className={glass}
-                  disabled={playlist.length < 2}
-                  aria-label="Previous track"
-                  onClick={() => setTrackIndex(Math.max(0, (playlist.indexOf(track) - 1 + playlist.length) % playlist.length))}
-                >
-                  <Icon name="prev" />
-                </button>
-                <button
-                  className={glass}
-                  disabled={!trackUrl}
-                  aria-label={playing ? 'Pause recording' : 'Play recording'}
-                  onClick={() => playAudio(player.current, trackUrl)}
-                >
-                  <Icon name={playing ? 'pause' : 'play'} />
-                </button>
-                <button
-                  className={glass}
-                  disabled={playlist.length < 2}
-                  aria-label="Next track"
-                  onClick={() => setTrackIndex((playlist.indexOf(track) + 1) % playlist.length)}
-                >
-                  <Icon name="next" />
-                </button>
-                <button
-                  className={glass}
-                  aria-label="Mute all audio"
-                  aria-pressed={muted}
-                  onClick={() => {
-                    const next = !muted
-                    setMuted(next)
-                    saveProgress({ ...loadProgress(), muted: next })
-                  }}
-                >
-                  <Icon name={muted ? 'muted' : 'sound'} />
-                </button>
-              </div>
-              {playlist.length > 1 && (
-                <label className="grid gap-1 text-sm">
-                  Playlist
-                  <select
-                    className="min-h-11 rounded border border-white/25 bg-[#101725] px-3"
-                    value={playlist.indexOf(track)}
-                    onChange={e => setTrackIndex(Number(e.target.value))}
-                  >
-                    {playlist.map((item, i) => (
-                      <option key={item.id} value={i}>
-                        {item.title || 'Untitled recording'}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label className="flex min-h-11 items-center gap-4 text-sm">
-                Master volume
-                <input
-                  className="min-h-11 min-w-0 flex-1 accent-gold"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step=".01"
-                  value={volume}
-                  onChange={e => {
-                    const v = Number(e.target.value)
-                    setVolume(v)
-                    saveProgress({ ...loadProgress(), volume: v })
-                  }}
-                />
-                <span>{Math.round(volume * 100)}%</span>
-              </label>
-              {ambientTracks.length > 1 && (
-                <label className="grid gap-1 text-sm">
-                  Ambient track
-                  <select
-                    className="min-h-11 rounded border border-white/25 bg-[#101725] px-3"
-                    value={ambientTracks.indexOf(ambient)}
-                    onChange={e => setAmbientIndex(Number(e.target.value))}
-                  >
-                    {ambientTracks.map((item, index) => (
-                      <option key={item.id} value={index}>
-                        {item.title || 'Untitled ambience'}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {ambient && (
-                <button
-                  className={glass}
-                  disabled={!ambientUrl}
-                  aria-pressed={ambience}
-                  onClick={() => playAudio(atmosphere.current, ambientUrl, true)}
-                >
-                  {ambience ? 'Stop ambient audio' : 'Play ambient audio'}
-                </button>
-              )}
-              {(audioError || (track && !trackUrl) || (ambient && !ambientUrl)) && (
-                <p role="status" className="text-sm text-gold">
-                  {audioError || 'An audio file is missing or still loading.'}
-                </p>
-              )}
-            </div>
-          )}
-        </Dialog>
-      )}
+      {/* Personal Story Editor Drawer */}
+      <StoryEditorDrawer
+        open={editorOpen}
+        initialChapter={activeChapter ?? nearbyChapter?.id ?? 1}
+        story={story}
+        storageWarning={storageWarning}
+        onClose={() => setEditorOpen(false)}
+        onUpdateStory={updateStory}
+        onResetStory={resetStory}
+        onImportJson={importStoryJson}
+      />
     </main>
-  )
-}
-
-function MemoryPhoto({ id }: { id: string }) {
-  const url = useMedia(id)
-  const [broken, setBroken] = useState(false)
-  useEffect(() => {
-    setBroken(false)
-  }, [url])
-  return url && !broken ? (
-    <img
-      src={url}
-      loading="lazy"
-      alt="Owner’s photograph for this memory"
-      onError={() => setBroken(true)}
-      className="mb-5 max-h-72 w-full rounded-md border border-white/15 bg-[#080c14] object-contain"
-    />
-  ) : id ? (
-    <p className="mb-4 text-sm text-mist">The photograph isn’t available on this device.</p>
-  ) : null
-}
-
-function Writing({ text = '' }: { text?: string }) {
-  return (
-    <p className="whitespace-pre-wrap font-display text-[clamp(1.35rem,3vw,1.85rem)] leading-[1.36] text-ivory">
-      {text}
-    </p>
-  )
-}
-
-function Dialog({
-  title,
-  label,
-  children,
-  onClose,
-  fallback,
-  wide,
-}: {
-  title: string
-  label: string
-  children: ReactNode
-  onClose: () => void
-  fallback: HTMLElement | null
-  wide?: boolean
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const titleRef = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    const dialog = ref.current
-    const origin = document.activeElement
-    dialog?.showModal()
-    return () => {
-      dialog?.close()
-      if (origin instanceof HTMLElement && origin.isConnected) origin.focus()
-      else fallback?.focus()
-    }
-  }, [fallback])
-  useEffect(() => {
-    titleRef.current?.focus()
-    ref.current?.scrollTo(0, 0)
-  }, [title])
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="dialog-title"
-      onCancel={e => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={e => {
-        if (e.target === ref.current) {
-          const bounds = ref.current.getBoundingClientRect()
-          if (
-            e.clientX < bounds.left ||
-            e.clientX > bounds.right ||
-            e.clientY < bounds.top ||
-            e.clientY > bounds.bottom
-          ) {
-            onClose()
-          }
-        }
-      }}
-      className={`fixed inset-0 z-50 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${
-        wide ? 'max-w-3xl' : 'max-w-xl'
-      } overflow-auto overscroll-contain rounded-2xl border border-[#cec2aa]/25 bg-[#0c1424] p-5 text-ivory shadow-2xl backdrop:bg-[#03050c]/60 sm:p-8 motion-safe:animate-[arrive_.3s_both]`}
-    >
-      <div className="mb-5 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="mb-2 text-sm font-bold tracking-[.2em] text-gold">{label}</p>
-          <h2
-            ref={titleRef}
-            tabIndex={-1}
-            id="dialog-title"
-            className="font-display text-4xl leading-[.95] wrap-break-word outline-none sm:text-5xl"
-          >
-            {title}
-          </h2>
-        </div>
-        <button className={`${glass} shrink-0 px-0`} aria-label="Close" onClick={onClose}>
-          <Icon name="close" />
-        </button>
-      </div>
-      {children}
-    </dialog>
-  )
+  );
 }

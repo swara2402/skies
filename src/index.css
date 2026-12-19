@@ -1,0 +1,319 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --color-midnight: #040814;
+  --color-midnight-soft: #091229;
+  --color-ice: #eef4ff;
+  --color-mist: #a7b8d8;
+  --color-lavender: #c7baff;
+  --color-aurora: #7be8cb;
+  --color-lunar: #dce6fa;
+}
+
+:root {
+  color-scheme: dark;
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-page: cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #040814;
+  color: #eef4ff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Soft scrollbars inside chapter panels and editor drawer */
+.quiet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(199, 186, 255, 0.22) transparent;
+}
+.quiet-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.quiet-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.quiet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(199, 186, 255, 0.24);
+  border-radius: 999px;
+}
+
+/* Tactile fine paper surface for Chapter 1 Storybook */
+.storybook-paper {
+  background-color: #f4efe6;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(ellipse at 85% 80%, rgba(214, 201, 179, 0.35), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 102, 74, 0.018) 0px,
+      rgba(120, 102, 74, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  color: #1f2433;
+}
+
+.storybook-letter-paper {
+  background-color: #f6f2ea;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.8), transparent 65%),
+    radial-gradient(ellipse at 50% 100%, rgba(206, 194, 178, 0.38), transparent 55%);
+  color: #1d2230;
+}
+
+/* 3D Page Turn utilities */
+.book-stage {
+  perspective: 2200px;
+}
+.book-leaf {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 0.85s var(--ease-page);
+}
+.book-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.book-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Gentle star twinkle */
+@keyframes twinkleSoft {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* Shooting star animation for Chapter 6 */
+@keyframes meteorGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.2);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(-8vw, 5vw, 0) rotate(-32deg) scaleX(1);
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-68vw, 42vw, 0) rotate(-32deg) scaleX(0.35);
+  }
+}
+
+/* Aurora veil slow breath */
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(-2%, 0, 0) scale(1.03);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.07);
+    opacity: 0.78;
+  }
+}
+
+/* Cloud drift for Moon chapter */
+@keyframes cloudDriftSlow {
+  0%, 100% {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.5%, -0.8%, 0);
+  }
+}
+
+/* Chapter entrance animations */
+@keyframes riseFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gentleBlurIn {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes softScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-rise-fade {
+  animation: riseFade 0.85s var(--ease-cinematic) both;
+}
+
+.animate-blur-in {
+  animation: gentleBlurIn 1s var(--ease-cinematic) both;
+}
+
+.animate-scale-in {
+  animation: softScaleIn 0.75s var(--ease-cinematic) both;
+}
+
+.animate-aurora-drift {
+  animation: auroraDrift 18s ease-in-out infinite;
+}
+
+.animate-cloud-drift {
+  animation: cloudDriftSlow 26s ease-in-out infinite;
+}
+
+/* Transition curtain animations (unique per scene) */
+@keyframes curtainFadePulse {
+  0% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes curtainAuroraSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10%, 0) scale(1.1);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -8%, 0) scale(1.06);
+  }
+}
+
+@keyframes curtainEclipseSweep {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Floating ancient book & golden dust motes */
+@keyframes levitateBook {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateX(6deg);
+  }
+  50% {
+    transform: translate3d(0, -11px, 0) rotateX(4deg);
+  }
+}
+
+@keyframes goldenMoteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.6);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 12px), -78px, 0) scale(1.1);
+  }
+}
+
+@keyframes goldenBeamPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.68;
+    transform: scaleY(1.06);
+  }
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid rgba(199, 186, 255, 0.85);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .book-leaf {
+    transition: none !important;
+  }
+}

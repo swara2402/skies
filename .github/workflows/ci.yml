@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, audit-hardening]
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,12 +16,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20
-          cache: npm
+          bun-version: latest
       - name: Install locked dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
+      - name: Type-check
+        run: bun run lint
       - name: Build application
-        run: npm run build
+        run: bun run build

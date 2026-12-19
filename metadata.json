@@ -1,0 +1,6 @@
+{
+  "name": "Skies",
+  "description": "An atmospheric Arctic road journey through seven personal story chapters under midnight skies, aurora, and starlight.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
