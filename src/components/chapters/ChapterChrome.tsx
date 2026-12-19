@@ -6,6 +6,7 @@ interface ChapterChromeProps {
   chapterId: ChapterId;
   onReturnToRoad: () => void;
   onSelectChapter: (id: ChapterId) => void;
+  onOpenEditor?: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
   tone?: 'dark' | 'soft';
