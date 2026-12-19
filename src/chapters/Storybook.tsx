@@ -10,7 +10,18 @@ const pages = [
 export function Storybook({ opening, story, onClose }: StorybookProps) {
   const [page, setPage] = useState(0)
   const [opened, setOpened] = useState(false)
+  const [flip, setFlip] = useState<'next' | 'previous' | null>(null)
+  const [targetPage, setTargetPage] = useState(0)
   const current = pages[page]
+  const finishFlip = () => {
+    if (flip) setPage(targetPage)
+    setFlip(null)
+  }
+  const turnTo = (nextPage: number, direction: 'next' | 'previous') => {
+    if (flip || nextPage === page) return
+    setTargetPage(nextPage)
+    setFlip(direction)
+  }
   const body = current.getBody(opening, story)
 
   return (
@@ -88,12 +99,25 @@ export function Storybook({ opening, story, onClose }: StorybookProps) {
                 </div>
                 <span className="absolute bottom-5 right-6 font-serif text-xs italic text-[#92744d]">{page + 1}</span>
               </article>
+              {flip && (
+                <div
+                  key={`${page}-${targetPage}`}
+                  onAnimationEnd={finishFlip}
+                  className={`storybook-turn absolute inset-y-0 right-0 z-20 flex w-full flex-col justify-center overflow-hidden border-l border-[#9b7a50]/50 bg-[linear-gradient(100deg,#d1b384,#f6e9c9_18%,#f0dfb9)] px-5 py-8 text-[#493522] shadow-[-18px_8px_28px_#38231355] sm:w-1/2 sm:px-10 sm:py-12 ${flip === 'next' ? 'storybook-turn-next' : 'storybook-turn-previous'}`}
+                  aria-hidden="true"
+                >
+                  <span className="text-[9px] font-bold tracking-[.22em] text-[#98764d]">PAGE {page + 1}</span>
+                  <h3 className="mt-4 font-serif text-xl sm:text-3xl">{current.heading}</h3>
+                  <div className="my-5 h-px w-12 bg-[#b99b6a]" />
+                  <p className="whitespace-pre-wrap font-serif text-sm leading-7 sm:text-lg sm:leading-9">{body || 'Your own words for this page can be added in the private studio.'}</p>
+                </div>
+              )}
             </div>
           </div>
           <div className="mt-6 flex w-full max-w-3xl items-center justify-between gap-3">
-            <button type="button" onClick={() => page === 0 ? setOpened(false) : setPage(p => p - 1)} className="min-h-11 rounded-full border border-[#d9bc8e]/35 px-5 text-sm text-[#f4e5c7] transition hover:bg-white/10">{page === 0 ? 'Close the book' : 'Previous page'}</button>
+            <button type="button" onClick={() => page === 0 ? setOpened(false) : turnTo(page - 1, 'previous')} disabled={!!flip} className="min-h-11 rounded-full border border-[#d9bc8e]/35 px-5 text-sm text-[#f4e5c7] transition hover:bg-white/10">{page === 0 ? 'Close the book' : 'Previous page'}</button>
             <span className="text-center text-[10px] tracking-[.18em] text-[#c7ad83]">PAGE {page + 1} OF {pages.length}</span>
-            <button type="button" onClick={() => page === pages.length - 1 ? setPage(0) : setPage(p => p + 1)} className="min-h-11 rounded-full border border-[#f1d39a] bg-[#e9c791] px-5 text-sm font-semibold text-[#271b13] transition hover:bg-[#f4dcb5]">{page === pages.length - 1 ? 'Read again' : 'Turn the page'}</button>
+            <button type="button" onClick={() => turnTo(page === pages.length - 1 ? 0 : page + 1, 'next')} disabled={!!flip} className="min-h-11 rounded-full border border-[#f1d39a] bg-[#e9c791] px-5 text-sm font-semibold text-[#271b13] transition hover:bg-[#f4dcb5]">{page === pages.length - 1 ? 'Read again' : 'Turn the page'}</button>
           </div>
         </div>
       )}
