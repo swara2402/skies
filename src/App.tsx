@@ -448,6 +448,7 @@ export default function App() {
           data={story.chapter1}
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
+          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
