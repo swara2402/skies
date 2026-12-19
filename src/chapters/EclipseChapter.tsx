@@ -38,8 +38,8 @@ export function EclipseChapter({
       </button>
 
       <div className="relative z-[1] mx-auto flex min-h-full w-full max-w-4xl flex-col items-center px-6 pb-16 pt-[min(58vh,510px)] text-center">
-        <p className="mb-4 text-[10px] font-bold tracking-[.42em] text-[#e7b8a8] sm:text-xs">DESTINATION FIVE · THROUGH THE SHADOW</p>
-        <h2 className="font-display text-5xl italic leading-none text-[#f7eee8] drop-shadow-[0_2px_24px_#e7a68b55] sm:text-7xl">{eclipsePassed ? "I'm Sorry" : 'My Mistakes'}</h2>
+        <p className="mb-4 text-[10px] font-bold tracking-[.42em] text-[#e7b8a8] sm:text-xs">{eclipsePassed ? 'PAGE 2 OF 2 · AFTER THE ECLIPSE' : 'PAGE 1 OF 2 · THE ECLIPSE'}</p>
+        <h2 className="font-display text-5xl italic leading-none text-[#f7eee8] drop-shadow-[0_2px_24px_#e7a68b55] sm:text-7xl">{eclipsePassed ? 'After the Eclipse' : 'The Eclipse'}</h2>
         <p className="mt-5 max-w-xl text-sm leading-7 text-[#d9d2dd] sm:text-base">
           {eclipsePassed
             ? 'I know an apology cannot undo the past. I can only be honest about the hurt, and show through my actions what I am willing to change.'
@@ -60,7 +60,7 @@ export function EclipseChapter({
         </div>
 
         <button onClick={eclipsePassed ? onRevisit : onContinue} className="mt-7 rounded-full border border-[#e7b8a8]/45 bg-[#241824]/75 px-7 py-3.5 text-sm font-semibold tracking-wide text-[#f6e7dd] shadow-[0_8px_35px_#0005] backdrop-blur-md transition hover:border-[#f2c9a7] hover:bg-[#392338] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f2c9a7]">
-          {eclipsePassed ? 'Revisit what I need to acknowledge' : 'Continue to my apology'}
+          {eclipsePassed ? 'Turn back to page one' : 'Turn to page two · I’m Sorry'}
           <span className="ml-3" aria-hidden="true">→</span>
         </button>
         <p className="mt-6 max-w-lg text-xs leading-6 tracking-wide text-[#bdb4c3]">
