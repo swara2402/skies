@@ -272,22 +272,17 @@ export function Chapter2Memories({
                   )}
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(null);
-                    onOpenEditor();
-                  }}
-                  className="flex h-full w-full flex-col items-center justify-center px-8 text-center transition-colors hover:bg-white/[0.03] cursor-pointer"
+                <div
+                  className="flex h-full w-full flex-col items-center justify-center px-8 text-center"
                   style={{
                     background: `radial-gradient(ellipse at 50% 45%, ${selectedStar.tint}32, rgba(11, 7, 28, 0.98) 72%)`,
                   }}
                 >
-                  <ImagePlus className="h-7 w-7 text-[#d7c7ff]/80" aria-hidden="true" />
-                  <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#cfc3eb]/88">
-                    Tap here to add a real photo &amp; description for {selectedStar.label} in the Story Editor.
+                  <ImagePlus className="h-7 w-7 text-[#d7c7ff]/55" aria-hidden="true" />
+                  <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#cfc3eb]/70">
+                    A photograph for this memory will appear here.
                   </p>
-                </button>
+                </div>
               )}
             </div>
 
