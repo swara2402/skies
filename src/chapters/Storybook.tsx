@@ -93,7 +93,7 @@ export function Storybook({ opening, story, onClose }: StorybookProps) {
                 <div className="pointer-events-none absolute inset-2 border border-[#9d7950]/15" />
                 <div className="relative animate-[bookPageIn_.65s_ease-out]">
                   <p className="text-[9px] font-bold tracking-[.22em] text-[#98764d]">PAGE {page + 1}</p>
-                  <h3 className="mt-4 font-serif text-xl leading-tight sm:text-3xl">{current.heading}</h3>
+                  <h3 className="mt-4 font-serif text-xl leading-tight sm:text-3xl">{pages[targetPage].heading}</h3>
                   <div className="my-5 h-px w-12 bg-[#b99b6a]" />
                   <p className="whitespace-pre-wrap font-serif text-sm leading-7 text-[#4b3a2b] sm:text-lg sm:leading-9">{body || 'Your own words for this page can be added in the private studio.'}</p>
                 </div>
