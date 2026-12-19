@@ -8,6 +8,7 @@ import { HiddenWorlds } from './portals/HiddenWorlds'
 import { CelestialScene } from './chapters/CelestialScene'
 import { Storybook } from './chapters/Storybook'
 import { MemoryStarfield } from './chapters/MemoryStarfield'
+import { AuroraBondChapter } from './chapters/AuroraBondChapter'
 import { Editor } from './Editor'
 import {
   DrivingExperience,
@@ -579,10 +580,12 @@ export default function App() {
 
       {panel === 'memories' && <MemoryStarfield memories={content.memories} onClose={closePanel} />}
 
+      {panel === 'aurora' && <AuroraBondChapter message={content.special} onClose={closePanel} />}
+
       {panel === 'city' && <Storybook opening={content.opening} story={content.city} onClose={closePanel} />}
 
       {/* Dialog Overlay for Milestones, Route, Pause, Radio & Owner Studio */}
-      {panel && panel !== 'memories' && panel !== 'city' && !mountainSanctuary && (
+      {panel && panel !== 'memories' && panel !== 'city' && panel !== 'aurora' && !mountainSanctuary && (
         <Dialog
           title={
             {
@@ -755,13 +758,6 @@ export default function App() {
             </div>
           )}
 
-          {panel === 'aurora' && (
-            <div className="grid gap-3">
-              <CelestialScene kind="aurora" />
-              <Writing text={content.special} />
-              <p className="text-xs leading-relaxed text-mist">A real aurora can appear in the same night sky as bright constellations. The sky stays still here: the stars form their patterns while the aurora rests behind them.</p>
-            </div>
-          )}
           {panel === 'moon' && (
             <div className="grid gap-3">
               <CelestialScene kind="moon" />
