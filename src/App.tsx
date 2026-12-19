@@ -11,7 +11,6 @@ import {
   ChevronRight,
   ChevronUp,
   Compass,
-  PenLine,
   Play,
   Square,
   Volume2,
@@ -25,7 +24,6 @@ import { Chapter4Moon } from './components/chapters/Chapter4Moon';
 import { Chapter5Eclipse } from './components/chapters/Chapter5Eclipse';
 import { Chapter6Promises } from './components/chapters/Chapter6Promises';
 import { Chapter7Possibility } from './components/chapters/Chapter7Possibility';
-import { StoryEditorDrawer } from './components/StoryEditorDrawer';
 import { TransitionCurtain } from './components/TransitionCurtain';
 import { CHAPTERS } from './data/defaultStory';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -47,7 +45,6 @@ export default function App() {
   const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
   const [autoCruise, setAutoCruise] = useState<boolean>(false);
   const [audioOn, setAudioOn] = useState<boolean>(false);
-  const [editorOpen, setEditorOpen] = useState<boolean>(false);
 
   // Transition coordinator prevents flicker & rapid double clicks
   const [transition, setTransition] = useState<{
@@ -169,7 +166,7 @@ export default function App() {
   // Keyboard shortcut 'H' toggles Cinema/Zen HUD collapse on the road screen
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (activeChapter !== null || editorOpen) return;
+      if (activeChapter !== null) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.key === 'h' || e.key === 'H') {
@@ -181,7 +178,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeChapter, editorOpen, introVisible]);
+  }, [activeChapter, introVisible]);
 
   // Press-and-hold mobile/mouse driving & steering helpers
   const setForwardHold = (val: number) => {
@@ -225,14 +222,6 @@ export default function App() {
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setEditorOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-[#050b1c]/82 px-3.5 py-2 text-xs font-medium text-[#e4ecff] transition-colors hover:border-white/30 hover:bg-[#0b1734]/90 cursor-pointer whitespace-nowrap"
-              >
-                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Story Editor</span>
-              </button>
               <button
                 type="button"
                 onClick={toggleAudio}
@@ -459,7 +448,6 @@ export default function App() {
           data={story.chapter1}
           onReturnToRoad={returnToRoad}
           onSelectChapter={navigateToChapter}
-          onOpenEditor={() => setEditorOpen(true)}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -548,17 +536,6 @@ export default function App() {
         label={transition.label}
       />
 
-      {/* Personal Story Editor Drawer */}
-      <StoryEditorDrawer
-        open={editorOpen}
-        initialChapter={activeChapter ?? nearbyChapter?.id ?? 1}
-        story={story}
-        storageWarning={storageWarning}
-        onClose={() => setEditorOpen(false)}
-        onUpdateStory={updateStory}
-        onResetStory={resetStory}
-        onImportJson={importStoryJson}
-      />
     </main>
   );
 }
