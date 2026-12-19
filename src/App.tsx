@@ -613,7 +613,7 @@ export default function App() {
           }
           onClose={closePanel}
           fallback={main.current}
-          wide={panel === 'editor' || panel === 'letter' || panel === 'star' || panel === 'city'}
+          wide={panel === 'editor' || panel === 'letter' || panel === 'star'}
         >
           {panel === 'pause' && (
             <div className="grid gap-3">
