@@ -759,14 +759,15 @@ export default function App() {
           {panel === 'aurora' && (
             <div className="grid gap-3">
               <CelestialScene kind="aurora" />
-              <Writing text={content.reflections} />
+              <Writing text={content.special} />
               <p className="text-xs leading-relaxed text-mist">A real aurora can appear in the same night sky as bright constellations. The sky stays still here: the stars form their patterns while the aurora rests behind them.</p>
             </div>
           )}
           {panel === 'moon' && (
             <div className="grid gap-3">
               <CelestialScene kind="moon" />
-              <p className="text-sm leading-relaxed text-ivory">A quiet moonlit space for the things you admire about him — the qualities, details and little things you want him to know you see.</p>
+              <Writing text={content.admiration} />
+              <p className="text-xs leading-relaxed text-mist">A quiet moonlit space for the qualities, details and little things you want him to know you see.</p>
             </div>
           )}
           {panel === 'eclipse' && (
