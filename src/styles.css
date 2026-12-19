@@ -61,23 +61,29 @@
   }
 }
 @keyframes storybookPageForward {
-  0% { transform: perspective(1800px) rotateY(0deg); }
-  100% { transform: perspective(1800px) rotateY(-180deg); }
+  0% { transform: perspective(2200px) rotateY(0deg); filter: brightness(1); }
+  35% { filter: brightness(.86); }
+  100% { transform: perspective(2200px) rotateY(-180deg); filter: brightness(.98); }
 }
 @keyframes storybookPageBackward {
-  0% { transform: perspective(1800px) rotateY(-180deg); }
-  100% { transform: perspective(1800px) rotateY(0deg); }
+  0% { transform: perspective(2200px) rotateY(-180deg); filter: brightness(.98); }
+  65% { filter: brightness(.86); }
+  100% { transform: perspective(2200px) rotateY(0deg); filter: brightness(1); }
+}
+.storybook-spread { perspective: 2200px; isolation: isolate; }
+.storybook-spread::after {
+  content: ''; position: absolute; z-index: 5; top: 0; bottom: 0; left: 50%; width: 34px; transform: translateX(-50%);
+  pointer-events: none; background: linear-gradient(90deg, #4a2d1b55, #6e4c2a20 28%, #fff0c455 50%, #6e4c2a22 72%, #4a2d1b55);
 }
 .storybook-turn {
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  transform-origin: left center;
-  animation-duration: 900ms;
-  animation-timing-function: cubic-bezier(.42, 0, .22, 1);
-  animation-fill-mode: both;
+  transform-style: preserve-3d; backface-visibility: hidden; transform-origin: left center;
+  animation-duration: 1150ms; animation-timing-function: cubic-bezier(.42, 0, .22, 1); animation-fill-mode: both;
+  background: linear-gradient(90deg, #b99568 0%, #ead5aa 8%, #f7eacb 34%, #f2dfb8 76%, #c9a779 100%);
+  box-shadow: inset 18px 0 24px #68452522, inset -12px 0 20px #68452533, -20px 12px 30px #24150966;
+}
+.storybook-turn::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #4b2d171c, transparent 18%, transparent 78%, #5a351b22);
 }
 .storybook-turn-next { animation-name: storybookPageForward; }
-.storybook-turn-previous {
-  transform-origin: right center;
-  animation-name: storybookPageBackward;
-}
+.storybook-turn-previous { transform-origin: right center; animation-name: storybookPageBackward; }
+@media (prefers-reduced-motion: reduce) { .storybook-turn { animation-duration: .01ms; } }
