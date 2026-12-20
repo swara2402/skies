@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_STORY } from '../data/defaultStory';
 import type { SkiesStoryData } from '../types/story';
 
-const STORAGE_KEY = 'skies_story_data_v1';
+const STORAGE_KEY = 'skies_story_data_v2';
 
 function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
   return {
