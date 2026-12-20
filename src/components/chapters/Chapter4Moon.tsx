@@ -290,7 +290,6 @@ export function Chapter4Moon({
       <ChapterChrome
         chapterId={4}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
