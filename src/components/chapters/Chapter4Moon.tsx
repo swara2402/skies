@@ -7,7 +7,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter4MoonProps {
   data: SkiesStoryData['chapter4'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -183,7 +182,6 @@ function paintRealisticMoon(canvas: HTMLCanvasElement, size: number) {
 export function Chapter4Moon({
   data,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
