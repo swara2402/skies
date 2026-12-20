@@ -329,7 +329,7 @@ export function Chapter7Possibility({
                       </figcaption>
                     )}
                   </figure>
-                ) : null}}
+                ) : null}
               </div>
 
               <p
