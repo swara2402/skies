@@ -323,11 +323,7 @@ export function Chapter7Possibility({
                       alt={data.photoCaption || 'Letter enclosure'}
                       className="max-h-[42vh] w-full bg-[#eee4d1] object-contain rounded-[2px]"
                     />
-                    {data.photoCaption && (
-                      <figcaption className="mt-2.5 text-center font-display text-base italic text-[#3d352a]">
-                        {data.photoCaption}
-                      </figcaption>
-                    )}
+
                   </figure>
                 ) : null}
               </div>
