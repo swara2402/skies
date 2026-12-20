@@ -37,6 +37,7 @@ export default function App() {
 
   const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
   const [lastVisitedChapterId, setLastVisitedChapterId] = useState<ChapterId | null>(null);
+  const [unlockedThrough, setUnlockedThrough] = useState<ChapterId>(1);
   const [roadProgress, setRoadProgress] = useState<number>(0.025);
   const [targetProgress, setTargetProgress] = useState<number | null>(null);
   const [nearbyChapter, setNearbyChapter] = useState<ChapterMeta | null>(null);
@@ -77,7 +78,7 @@ export default function App() {
 
   const navigateToChapter = useCallback(
     (id: ChapterId) => {
-      if (transitionLockRef.current) return;
+      if (transitionLockRef.current || id > unlockedThrough) return;
       const meta = CHAPTERS.find((c) => c.id === id);
       if (!meta) return;
 
@@ -114,11 +115,14 @@ export default function App() {
         transitionLockRef.current = false;
       }, 810);
     },
-    [reducedMotion],
+    [reducedMotion, unlockedThrough],
   );
 
   const returnToRoad = useCallback(() => {
     if (transitionLockRef.current) return;
+    if (activeChapter !== null && activeChapter < 7) {
+      setUnlockedThrough((current) => Math.max(current, (activeChapter + 1) as ChapterId) as ChapterId);
+    }
     transitionLockRef.current = true;
     audioEngine.playSoftChime(329.63);
 
@@ -142,10 +146,11 @@ export default function App() {
       setTransition((prev) => ({ ...prev, active: false }));
       transitionLockRef.current = false;
     }, 810);
-  }, [reducedMotion]);
+  }, [activeChapter, reducedMotion]);
 
   const handleStopClick = useCallback(
     (chapter: ChapterMeta) => {
+      if (chapter.id > unlockedThrough) return;
       setIntroVisible(false);
       // If already parked right next to this stop, enter immediately; otherwise glide to it!
       if (Math.abs(roadProgressRef.current - chapter.roadStop) < 0.032) {
@@ -155,7 +160,7 @@ export default function App() {
         setTargetProgress(chapter.roadStop);
       }
     },
-    [navigateToChapter],
+    [navigateToChapter, unlockedThrough],
   );
 
   const handleBeginJourney = useCallback(() => {
@@ -321,6 +326,7 @@ export default function App() {
                 </div>
 
                 {CHAPTERS.map((ch) => {
+                  const locked = ch.id > unlockedThrough;
                   const isNear = nearbyChapter?.id === ch.id;
                   const passed = roadProgress >= ch.roadStop - 0.02;
                   return (
@@ -328,14 +334,15 @@ export default function App() {
                       key={ch.id}
                       type="button"
                       onClick={() => handleStopClick(ch)}
+                      disabled={locked}
                       title={`${ch.roman}. ${ch.title}`}
                       className="relative z-10 flex flex-col items-center gap-1.5 group cursor-pointer px-1"
                     >
                       <span
                         className="h-[11px] w-[11px] rounded-full border transition-all duration-200 group-hover:scale-125"
                         style={{
-                          backgroundColor: isNear ? ch.accent : passed ? '#dce6ff' : '#0b1630',
-                          borderColor: isNear ? '#ffffff' : passed ? ch.accent : 'rgba(255,255,255,0.28)',
+                          backgroundColor: locked ? '#0b1630' : isNear ? ch.accent : passed ? '#dce6ff' : '#0b1630',
+                          borderColor: locked ? 'rgba(255,255,255,0.12)' : isNear ? '#ffffff' : passed ? ch.accent : 'rgba(255,255,255,0.28)',
                           boxShadow: isNear ? `0 0 12px ${ch.accent}` : 'none',
                         }}
                       />
