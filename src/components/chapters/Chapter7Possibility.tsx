@@ -8,7 +8,6 @@ interface Chapter7PossibilityProps {
   data: SkiesStoryData['chapter7'];
   onUpdateResponse: (choice: 'talk' | 'time' | 'slowly' | null, note: string) => void;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -20,7 +19,6 @@ export function Chapter7Possibility({
   data,
   onUpdateResponse,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
