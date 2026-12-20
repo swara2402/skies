@@ -424,7 +424,6 @@ export function Chapter6Promises({
       <ChapterChrome
         chapterId={6}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
