@@ -454,7 +454,6 @@ export default function App() {
         <Chapter1Storybook
           data={story.chapter1}
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
@@ -462,7 +461,6 @@ export default function App() {
         <Chapter2Memories
           data={story.chapter2}
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
@@ -482,7 +480,6 @@ export default function App() {
             }))
           }
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
@@ -491,7 +488,6 @@ export default function App() {
         <Chapter4Moon
           data={story.chapter4}
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
@@ -500,7 +496,6 @@ export default function App() {
         <Chapter5Eclipse
           data={story.chapter5}
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
@@ -510,7 +505,6 @@ export default function App() {
           data={story.chapter6}
           reducedMotion={reducedMotion}
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
@@ -529,7 +523,6 @@ export default function App() {
             }))
           }
           onReturnToRoad={returnToRoad}
-          onSelectChapter={navigateToChapter}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
