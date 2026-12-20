@@ -395,11 +395,11 @@ export function Chapter1Storybook({
                   }}
                 />
 
-                <div className="relative z-10 hidden md:block h-full min-h-0 w-full">
+                <div className="relative z-30 hidden md:block h-full min-h-0 w-full">
                   {turningDirection && (
                     <div
                       aria-hidden="true"
-                      className="book-leaf absolute inset-0 z-30 rounded-r-lg"
+                      className="book-leaf absolute left-full top-0 z-40 h-full w-full rounded-r-lg"
                       style={{
                         animation: `${turningDirection === 'next' ? 'bookPageTurnForward' : 'bookPageTurnBackward'} 850ms cubic-bezier(0.42, 0, 0.2, 1) forwards`,
                       }}
