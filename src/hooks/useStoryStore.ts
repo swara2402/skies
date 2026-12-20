@@ -86,6 +86,9 @@ function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
     chapter7: {
       ...DEFAULT_STORY.chapter7,
       ...parsed.chapter7,
+      // The final letter's salutation is an intentional site-wide copy change.
+      // Override older localStorage values so previous "To you," saves cannot persist.
+      greeting: DEFAULT_STORY.chapter7.greeting,
       paragraphs:
         Array.isArray(parsed.chapter7?.paragraphs) && parsed.chapter7.paragraphs.length > 0
           ? parsed.chapter7.paragraphs
