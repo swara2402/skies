@@ -244,7 +244,7 @@ export function Chapter7Possibility({
               >
                 <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-[#c8b4e0]/35">
                   <span className="font-display text-lg font-medium tracking-wider text-[#f3ecff]">
-                    {data.envelopeSeal}
+                    ♥
                   </span>
                 </div>
               </div>
