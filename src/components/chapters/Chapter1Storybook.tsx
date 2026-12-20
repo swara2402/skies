@@ -367,7 +367,7 @@ export function Chapter1Storybook({
           ) : (
             <div className="w-full max-w-[880px] animate-scale-in">
               <div
-                className="relative mx-auto grid h-[min(72vh,620px)] min-h-[480px] w-full grid-cols-2 items-stretch rounded-2xl p-2 sm:p-3"
+                className="relative mx-auto grid h-[min(60vh,560px)] min-h-[420px] w-full grid-cols-2 items-stretch rounded-2xl p-2 sm:p-3"
                 style={{
                   perspective: '2200px',
                   animation: 'levitateBook 8.5s ease-in-out infinite',
@@ -387,7 +387,7 @@ export function Chapter1Storybook({
                   }}
                 />
 
-                <div className="relative z-10 hidden md:block h-full w-1/2">
+                <div className="relative z-10 hidden md:block h-full min-h-0 w-full">
                   <div
                     onClick={turnPrev}
                     role="button"
@@ -444,8 +444,11 @@ export function Chapter1Storybook({
                         onClick={turnNext}
                         className="book-face relative h-full w-full overflow-y-auto rounded-r-lg p-6 sm:p-9 flex flex-col justify-between gap-5 border-l border-[#a88a5c]/35 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22),inset_-3px_0_8px_rgba(92,66,30,0.22)] cursor-pointer select-none"
                         style={{
-                          background: 'radial-gradient(ellipse at 25% 32%, #f9eed4 0%, #e8d4ac 58%, #d1b583 100%)',
+                          backgroundColor: '#f3e2bd',
+                          backgroundImage: 'radial-gradient(ellipse at 25% 32%, #fff3d9 0%, #f1dfb9 58%, #e4c995 100%)',
                           color: '#2b1e12',
+                          position: 'relative',
+                          zIndex: 2,
                         }}
                       >
                         <div>
