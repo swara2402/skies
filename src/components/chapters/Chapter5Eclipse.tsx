@@ -413,7 +413,7 @@ export function Chapter5Eclipse({
                 <img
                   src={active.photoDataUrl}
                   alt={active.photoCaption || active.heading}
-                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                  className="h-20 w-20 shrink-0 rounded-lg bg-[#0b0912] object-contain"
                 />
                 {active.photoCaption && (
                   <figcaption className="text-xs italic leading-snug text-[#ebd8c8]/88">
