@@ -329,21 +329,21 @@ export function Chapter2Memories({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4">
               {stars.map((star) => (
                 <div
                   key={star.id}
-                  className="overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/50"
+                  className="grid grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/65"
                 >
                   {star.photoDataUrl && (
                     <img
                       src={star.photoDataUrl}
                       alt={star.photoCaption || star.title}
-                      className="w-full h-44 bg-[#080516] object-contain"
+                      className="h-full min-h-[150px] w-full bg-[#080516] object-contain"
                     />
                   )}
-                  <div className="p-4">
-                    <p className="text-[10px] tracking-[0.16em] text-[#cbb6fc]/80">
+                  <div className="min-w-0 self-center p-3 sm:p-4">
+                    <p className="text-[9px] sm:text-[10px] tracking-[0.12em] text-[#cbb6fc]/80">
                       {star.label} · {star.whenLabel}
                     </p>
                     <h3 className="font-display mt-1 text-base font-medium text-[#faf6ff]">
