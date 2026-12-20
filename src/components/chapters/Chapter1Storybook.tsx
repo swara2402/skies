@@ -523,45 +523,37 @@ export function Chapter1Storybook({
                   })}
                 </div>
 
-                <div className="relative z-10 flex md:hidden h-full w-full">
+                <div className="relative z-10 flex md:hidden w-full flex-col gap-2.5 p-1">
                   {(() => {
                     const pg = pages[Math.min(turnedCount, pages.length - 1)];
                     return (
-                      <article
-                        key={pg.id}
-                        onClick={turnNext}
-                        className="animate-blur-in flex min-h-[min(68vh,560px)] w-full flex-col justify-start overflow-y-auto quiet-scroll rounded-xl p-5 sm:p-6 shadow-[inset_10px_0_24px_rgba(62,42,18,0.22)] cursor-pointer"
-                        style={{
-                          background:
-                            'radial-gradient(ellipse at 30% 25%, #f9eed4 0%, #e6d1a6 60%, #ceb280 100%)',
-                          color: '#2b1e12',
-                        }}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between text-[11px] tracking-[0.16em] text-[#6d5131]">
-                            <span>{pg.momentLabel}</span>
-                            <span className="tabular-nums">
-                              {Math.min(turnedCount, pages.length - 1) + 1} / {pages.length}
-                            </span>
+                      <>
+                        <section className="flex min-h-[26vh] flex-col rounded-xl p-4 shadow-[inset_-8px_0_18px_rgba(62,42,18,0.16)]" style={{ background: 'radial-gradient(ellipse at 30% 25%, #f9eed4 0%, #e6d1a6 60%, #ceb280 100%)', color: '#2b1e12' }}>
+                          <p className="text-[10px] tracking-[0.18em] text-[#6d5131]">THE PHOTOGRAPH</p>
+                          <div className="mt-3 flex min-h-[20vh] flex-1 items-center justify-center overflow-hidden rounded-md border border-[#9c7849]/35 bg-[#b99b6d]/20 p-2">
+                            {pg.photoDataUrl ? (
+                              <img src={pg.photoDataUrl} alt={pg.photoCaption || pg.heading} className="max-h-[34vh] max-w-full rounded-sm object-contain shadow-md" />
+                            ) : (
+                              <span className="px-3 text-center font-display text-sm italic text-[#6b5031]">A photograph will live here</span>
+                            )}
                           </div>
-                          <h2 className="font-display mt-4 text-3xl font-medium leading-tight text-[#271a0e]">
-                            {pg.heading}
-                          </h2>
-                          <p className="mt-3 font-display text-[17px] leading-[1.64] text-[#3a2a1b] whitespace-pre-line">
-                            {pg.body}
-                          </p>
-                          {pg.photoDataUrl && (
-                            <figure className="mt-5 mb-2 flex flex-col items-center">
-                              <img src={pg.photoDataUrl} alt={pg.photoCaption || pg.heading} className="max-h-[30vh] max-w-full rounded border border-[#8d6b3d]/35 bg-[#2b2117]/10 object-contain shadow-md" />
-                              {pg.photoCaption && <figcaption className="mt-2 text-center font-display text-xs italic text-[#5e4629]">{pg.photoCaption}</figcaption>}
-                            </figure>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
-                          <span className="italic">{pg.footnote}</span>
-                          <span>Tap to turn →</span>
-                        </div>
-                      </article>
+                          {pg.photoCaption && <p className="mt-2 text-center font-display text-xs italic text-[#5e4629]">{pg.photoCaption}</p>}
+                        </section>
+                        <article key={pg.id} onClick={turnNext} className="animate-blur-in flex min-h-[34vh] w-full flex-col justify-between rounded-xl p-5 shadow-[inset_10px_0_24px_rgba(62,42,18,0.22)] cursor-pointer" style={{ background: 'radial-gradient(ellipse at 30% 25%, #f9eed4 0%, #e6d1a6 60%, #ceb280 100%)', color: '#2b1e12' }}>
+                          <div>
+                            <div className="flex items-center justify-between text-[11px] tracking-[0.16em] text-[#6d5131]">
+                              <span>{pg.momentLabel}</span>
+                              <span className="tabular-nums">{Math.min(turnedCount, pages.length - 1) + 1} / {pages.length}</span>
+                            </div>
+                            <h2 className="font-display mt-4 text-3xl font-medium leading-tight text-[#271a0e]">{pg.heading}</h2>
+                            <p className="mt-3 font-display text-[17px] leading-[1.64] text-[#3a2a1b] whitespace-pre-line">{pg.body}</p>
+                          </div>
+                          <div className="mt-5 flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
+                            <span className="italic">{pg.footnote}</span>
+                            <span>Tap to turn →</span>
+                          </div>
+                        </article>
+                      </>
                     );
                   })()}
                 </div>
