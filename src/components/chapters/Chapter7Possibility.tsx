@@ -291,13 +291,26 @@ export function Chapter7Possibility({
 
               <div className="mt-6 space-y-4 text-[15px] leading-[1.9] text-[#2c3344]">
                 {data.paragraphs.map((p, idx) => (
-                  <p
-                    key={idx}
-                    className="animate-rise-fade whitespace-pre-line"
-                    style={{ animationDelay: `${160 + idx * 220}ms` }}
-                  >
-                    {p}
-                  </p>
+                  <div key={idx}>
+                    <p
+                      className="animate-rise-fade whitespace-pre-line"
+                      style={{ animationDelay: `${160 + idx * 220}ms` }}
+                    >
+                      {p}
+                    </p>
+                    {data.photoGallery?.[idx] && (
+                      <figure className="mx-auto my-6 max-w-xs rotate-[-1deg] rounded-sm border border-[#dfd2bc]/65 bg-[#fffdf8] p-2.5 pb-4 shadow-[0_10px_28px_rgba(40,30,18,0.22)]">
+                        <img
+                          src={data.photoGallery[idx].src}
+                          alt={data.photoGallery[idx].caption}
+                          className="max-h-[38vh] w-full rounded-[2px] bg-[#eee4d1] object-contain"
+                        />
+                        <figcaption className="mt-2.5 text-center font-display text-base italic text-[#3d352a]">
+                          {data.photoGallery[idx].caption}
+                        </figcaption>
+                      </figure>
+                    )}
+                  </div>
                 ))}
               </div>
 
