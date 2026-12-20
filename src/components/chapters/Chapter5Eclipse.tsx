@@ -437,20 +437,6 @@ export function Chapter5Eclipse({
                 onChange={(e) => setProgress(parseFloat(e.target.value))}
                 className="h-1 w-full appearance-none rounded-full bg-white/20 accent-[#f2c39d] cursor-pointer"
               />
-              <div className="mt-2 flex items-center justify-between text-[10px] tracking-[0.12em] text-[#d8c8bc]/72">
-                {phases.map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => jumpToPhase(idx)}
-                    className={`transition-colors cursor-pointer whitespace-nowrap ${
-                      idx === activePhaseIdx ? 'text-[#fff3e6] font-medium' : 'hover:text-white'
-                    }`}
-                  >
-                    {p.phaseName}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="flex items-center justify-center gap-3">
