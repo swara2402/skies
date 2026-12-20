@@ -90,7 +90,6 @@ export function Chapter7Possibility({
       <ChapterChrome
         chapterId={7}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
