@@ -232,18 +232,18 @@ export function Chapter7Possibility({
 
               {/* Embossed Wax Seal stamped at the flap point */}
               <div
-                className={`absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#d6c2ea]/65 shadow-[0_8px_24px_rgba(16,11,34,0.52),inset_0_2px_4px_rgba(255,255,255,0.25)] transition-all duration-500 ease-out ${
+                className={`absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#ffb0b8]/70 shadow-[0_8px_24px_rgba(75,8,20,0.52),inset_0_2px_4px_rgba(255,235,238,0.35)] transition-all duration-500 ease-out ${
                   isSealBroken
                     ? 'scale-125 -translate-y-10 opacity-0 pointer-events-none'
                     : 'group-hover:scale-105'
                 }`}
                 style={{
                   background:
-                    'radial-gradient(circle at 35% 30%, #52457e 0%, #342956 58%, #1d1633 100%)',
+                    'radial-gradient(circle at 35% 28%, #ff8a98 0%, #e32645 42%, #a80f2c 78%, #65091e 100%)',
                 }}
               >
-                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-[#c8b4e0]/35">
-                  <span className="font-display text-lg font-medium tracking-wider text-[#f3ecff]">
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-[#ffd1d7]/45">
+                  <span className="font-display text-lg font-medium tracking-wider text-[#fff5f6]">
                     ♥
                   </span>
                 </div>
