@@ -7,7 +7,6 @@ interface Chapter3ConstellationsProps {
   data: SkiesStoryData['chapter3'];
   onUpdateConstellationTitle: (id: string, title: string) => void;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -52,7 +51,6 @@ export function Chapter3Constellations({
   data,
   onUpdateConstellationTitle,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
