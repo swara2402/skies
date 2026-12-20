@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImagePlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
@@ -418,16 +418,7 @@ export function Chapter5Eclipse({
                   </figcaption>
                 )}
               </figure>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenEditor}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#f2c39d]/30 bg-black/25 px-3 py-1 text-[11px] text-[#e8cfc0]/75 hover:border-[#f2c39d]/55 hover:text-white transition-colors cursor-pointer"
-              >
-                <ImagePlus className="h-3 w-3" aria-hidden="true" />
-                Add photo &amp; description
-              </button>
-            )}
+            ) : null}
           </article>
 
           {/* Continuous Eclipse Shadow Scrubbing Slider */}
