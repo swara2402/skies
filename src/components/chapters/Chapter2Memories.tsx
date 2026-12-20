@@ -7,7 +7,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter2MemoriesProps {
   data: SkiesStoryData['chapter2'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -16,7 +15,6 @@ interface Chapter2MemoriesProps {
 export function Chapter2Memories({
   data,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
