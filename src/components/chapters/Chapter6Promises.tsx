@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ImagePlus, Sparkles, X } from 'lucide-react';
+import { Check, Sparkles, X } from 'lucide-react';
 import type { ChapterId, PromiseItem, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
@@ -524,19 +524,7 @@ export function Chapter6Promises({
                   </figcaption>
                 )}
               </figure>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenPromise(null);
-                  onOpenEditor();
-                }}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#bce2ff]/32 bg-white/[0.03] px-3.5 py-1.5 text-[11px] text-[#c7e0f7]/80 hover:border-[#bce2ff]/60 hover:text-white transition-colors cursor-pointer"
-              >
-                <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add photo &amp; description
-              </button>
-            )}
+            ) : null}
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button

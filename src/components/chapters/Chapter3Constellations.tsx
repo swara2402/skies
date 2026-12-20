@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Compass, ImagePlus, RotateCcw, Sparkles, Star, Moon, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, RotateCcw, Sparkles, Star, Moon, ArrowRight } from 'lucide-react';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
@@ -867,16 +867,7 @@ export function Chapter3Constellations({
                           </figcaption>
                         )}
                       </figure>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={onOpenEditor}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#8ef0d6]/35 bg-[#050d1a]/65 px-3 py-1.5 text-[11px] text-[#b9e2dc]/85 hover:border-[#8ef0d6]/65 hover:text-white cursor-pointer whitespace-nowrap"
-                      >
-                        <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Add photo
-                      </button>
-                    )}
+                    ) : null}
                     <p className="text-sm sm:text-[15px] leading-[1.75] text-[#d6ebe9] whitespace-pre-line drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                       {active.reflection}
                     </p>
