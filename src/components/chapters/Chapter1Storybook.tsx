@@ -201,7 +201,6 @@ export function Chapter1Storybook({
         <ChapterChrome
           chapterId={1}
           onReturnToRoad={onReturnToRoad}
-          onSelectChapter={onSelectChapter}
           audioOn={audioOn}
           onToggleAudio={onToggleAudio}
           tone="soft"
@@ -256,7 +255,6 @@ export function Chapter1Storybook({
       <ChapterChrome
         chapterId={1}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
         tone="soft"
