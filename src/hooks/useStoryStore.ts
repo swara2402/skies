@@ -22,14 +22,18 @@ function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
           ? DEFAULT_STORY.chapter2.stars.map((defStar, idx) => {
               const saved = parsed.chapter2?.stars[idx];
               if (!saved) return defStar;
+              const photoSourceIndex = idx === 8 ? 9 : idx === 9 ? 8 : idx;
+              const savedPhoto = parsed.chapter2?.stars[photoSourceIndex]?.photoDataUrl;
               return {
                 ...defStar,
                 ...saved,
-                // Keep the current numbered original-photo mapping when an older
-                // saved story contains a stale asset path. Preserve user uploads.
+                // The April photos were swapped after the first save. Swap saved
+                // uploads too, otherwise localStorage silently restores the old order.
                 photoDataUrl:
-                  typeof saved.photoDataUrl === 'string' && saved.photoDataUrl.startsWith('data:image/')
-                    ? saved.photoDataUrl
+                  (idx === 8 || idx === 9) &&
+                  typeof savedPhoto === 'string' &&
+                  savedPhoto.startsWith('data:image/')
+                    ? savedPhoto
                     : defStar.photoDataUrl,
               };
             })
