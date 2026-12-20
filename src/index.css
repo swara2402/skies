@@ -80,6 +80,16 @@ body,
   color: #1d2230;
 }
 
+/* Real 3D storybook page-turn motion */
+@keyframes bookPageTurnForward {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(-180deg); }
+}
+@keyframes bookPageTurnBackward {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
+
 /* 3D Page Turn utilities */
 .book-stage {
   perspective: 2200px;
