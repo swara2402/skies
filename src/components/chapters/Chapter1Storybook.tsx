@@ -370,7 +370,7 @@ export function Chapter1Storybook({
           ) : (
             <div className="w-full max-w-[880px] animate-scale-in">
               <div
-                className="relative mx-auto flex h-[390px] sm:h-[445px] w-full items-stretch justify-center rounded-2xl p-2 sm:p-3"
+                className="relative mx-auto flex min-h-[min(72vh,620px)] sm:min-h-[min(72vh,620px)] w-full items-stretch justify-center rounded-2xl p-2 sm:p-3"
                 style={{
                   perspective: '2200px',
                   animation: 'levitateBook 8.5s ease-in-out infinite',
@@ -485,7 +485,7 @@ export function Chapter1Storybook({
                                 <img
                                   src={pg.photoDataUrl}
                                   alt={pg.photoCaption || pg.heading}
-                                  className="h-28 w-full rounded object-cover border border-[#8d6b3d]/35 shadow-sm sepia-[0.12]"
+                                  className="h-36 sm:h-44 w-full rounded bg-[#2b2117]/10 object-contain border border-[#8d6b3d]/35 shadow-sm"
                                 />
                                 {pg.photoCaption && (
                                   <figcaption className="mt-1 text-center font-display text-xs italic text-[#5e4629]">
@@ -572,7 +572,7 @@ export function Chapter1Storybook({
                               <img
                                 src={pg.photoDataUrl}
                                 alt={pg.photoCaption || pg.heading}
-                                className="h-28 w-full rounded object-cover border border-[#8d6b3d]/35"
+                                className="h-36 w-full rounded bg-[#2b2117]/10 object-contain border border-[#8d6b3d]/35"
                               />
                               {pg.photoCaption && (
                                 <figcaption className="mt-1 text-center font-display text-xs italic text-[#5e4629]">
