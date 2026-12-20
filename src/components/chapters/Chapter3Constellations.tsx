@@ -503,7 +503,6 @@ export function Chapter3Constellations({
       <ChapterChrome
         chapterId={3}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
