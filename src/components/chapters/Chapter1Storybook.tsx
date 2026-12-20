@@ -53,6 +53,7 @@ export function Chapter1Storybook({
   const [finalPhase, setFinalPhase] = useState(0);
 
   const pages = data.pages;
+  const currentPage = pages[Math.min(turnedCount, pages.length - 1)];
   const maxTurns = pages.length;
 
   useEffect(() => {
@@ -406,18 +407,24 @@ export function Chapter1Storybook({
                       color: '#2c2015',
                     }}
                   >
-                    <div>
-                      <p className="text-[11px] tracking-[0.2em] text-[#6d5232]">Opening Leaf</p>
+                    <div className="flex h-full min-h-0 flex-col">
+                      <p className="text-[11px] tracking-[0.2em] text-[#6d5232]">A page from our story</p>
                       <div className="mt-3 h-px w-12 bg-[#8d6b3d]/55" />
-                      <h2 className="font-display mt-5 text-3xl font-medium text-[#2c1e12]">
-                        Where It All Began
-                      </h2>
-                      <p className="font-display mt-4 text-lg italic leading-[1.7] text-[#4a3520]">
-                        {data.dedication}
-                      </p>
+                      <div className="mt-5 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md border border-[#9c7849]/35 bg-[#b99b6d]/20 p-3 shadow-inner">
+                        {currentPage.photoDataUrl ? (
+                          <img src={currentPage.photoDataUrl} alt={currentPage.photoCaption || currentPage.heading} className="max-h-full max-w-full rounded-sm object-contain shadow-md" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 px-4 text-center font-display text-sm italic text-[#6b5031]">
+                            A photograph will live here
+                          </div>
+                        )}
+                      </div>
+                      {currentPage.photoCaption && (
+                        <p className="mt-3 text-center font-display text-sm italic text-[#5e4629]">{currentPage.photoCaption}</p>
+                      )}
                     </div>
                     <div className="flex items-center justify-between text-xs text-[#6f5434]">
-                      <span>Turn back ←</span>
+                      <span>← Previous page</span>
                       <span className="font-display italic">Skies</span>
                     </div>
                   </div>
@@ -480,26 +487,6 @@ export function Chapter1Storybook({
                               </span>
                               {pg.body.slice(1)}
                             </p>
-                            {pg.photoDataUrl ? (
-                              <figure className="mt-4 clear-both">
-                                <img
-                                  src={pg.photoDataUrl}
-                                  alt={pg.photoCaption || pg.heading}
-                                  className="h-36 sm:h-44 w-full rounded bg-[#2b2117]/10 object-contain border border-[#8d6b3d]/35 shadow-sm"
-                                />
-                                {pg.photoCaption && (
-                                  <figcaption className="mt-1 text-center font-display text-xs italic text-[#5e4629]">
-                                    {pg.photoCaption}
-                                  </figcaption>
-                                )}
-                              </figure>
-                            ) : (
-                              <figure className="mt-4 clear-both">
-                                <div className="w-full h-28 rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 flex items-center justify-center">
-                                  <span className="text-[11px] text-[#6b5031] italic">Photo placeholder — add your image here</span>
-                                </div>
-                              </figure>
-                            )}
                           </div>
                           <div className="flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
                             <span className="italic">{pg.footnote}</span>
@@ -547,7 +534,7 @@ export function Chapter1Storybook({
                       <article
                         key={pg.id}
                         onClick={turnNext}
-                        className="animate-blur-in flex h-full w-full flex-col justify-between rounded-xl p-6 shadow-[inset_10px_0_24px_rgba(62,42,18,0.22)] cursor-pointer"
+                        className="animate-blur-in flex min-h-[min(68vh,560px)] w-full flex-col justify-start overflow-y-auto quiet-scroll rounded-xl p-5 sm:p-6 shadow-[inset_10px_0_24px_rgba(62,42,18,0.22)] cursor-pointer"
                         style={{
                           background:
                             'radial-gradient(ellipse at 30% 25%, #f9eed4 0%, #e6d1a6 60%, #ceb280 100%)',
@@ -567,24 +554,10 @@ export function Chapter1Storybook({
                           <p className="mt-3 font-display text-[17px] leading-[1.64] text-[#3a2a1b] whitespace-pre-line">
                             {pg.body}
                           </p>
-                          {pg.photoDataUrl ? (
-                            <figure className="mt-3">
-                              <img
-                                src={pg.photoDataUrl}
-                                alt={pg.photoCaption || pg.heading}
-                                className="h-36 w-full rounded bg-[#2b2117]/10 object-contain border border-[#8d6b3d]/35"
-                              />
-                              {pg.photoCaption && (
-                                <figcaption className="mt-1 text-center font-display text-xs italic text-[#5e4629]">
-                                  {pg.photoCaption}
-                                </figcaption>
-                              )}
-                            </figure>
-                          ) : (
-                            <figure className="mt-3">
-                              <div className="w-full h-24 rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 flex items-center justify-center">
-                                <span className="text-[11px] text-[#6b5031] italic">Photo placeholder</span>
-                              </div>
+                          {pg.photoDataUrl && (
+                            <figure className="mt-5 mb-2 flex flex-col items-center">
+                              <img src={pg.photoDataUrl} alt={pg.photoCaption || pg.heading} className="max-h-[30vh] max-w-full rounded border border-[#8d6b3d]/35 bg-[#2b2117]/10 object-contain shadow-md" />
+                              {pg.photoCaption && <figcaption className="mt-2 text-center font-display text-xs italic text-[#5e4629]">{pg.photoCaption}</figcaption>}
                             </figure>
                           )}
                         </div>
