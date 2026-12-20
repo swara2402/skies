@@ -374,7 +374,7 @@ export function Chapter4Moon({
         >
           <article
             onClick={(e) => e.stopPropagation()}
-            className="relative grid w-full max-w-5xl max-h-[88vh] grid-cols-1 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] overflow-hidden rounded-3xl border border-[#dce8ff]/20 bg-[#050c1d]/92 shadow-[0_32px_96px_rgba(0,0,0,0.72),0_0_70px_rgba(186,212,255,0.12)] animate-soft-scale"
+            className="relative flex w-full max-w-3xl max-h-[88vh] flex-col overflow-y-auto quiet-scroll rounded-3xl border border-[#dce8ff]/20 bg-[#050c1d]/95 shadow-[0_32px_96px_rgba(0,0,0,0.72),0_0_70px_rgba(186,212,255,0.12)] animate-soft-scale"
           >
             <button
               type="button"
@@ -386,14 +386,14 @@ export function Chapter4Moon({
             </button>
 
             {/* Left Column: Portrait Photo */}
-            <div className="relative flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_30%,rgba(148,180,236,0.18),rgba(4,9,22,0.98)_75%)] p-6 sm:p-8 border-b md:border-b-0 md:border-r border-white/10">
+            <div className="relative flex shrink-0 flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_30%,rgba(148,180,236,0.18),rgba(4,9,22,0.98)_75%)] px-5 pb-5 pt-12 sm:px-8 sm:pb-6 border-b border-white/10">
               {data.photoDataUrl ? (
                 <figure className="w-full max-w-sm">
                   <div className="overflow-hidden rounded-2xl border border-[#dce8ff]/22 shadow-[0_18px_48px_rgba(0,0,0,0.65)]">
                     <img
                       src={data.photoDataUrl}
                       alt={data.photoCaption || 'Portrait under moonlight'}
-                      className="max-h-[62vh] w-full bg-[#050c1d] object-contain"
+                      className="max-h-[38vh] sm:max-h-[42vh] w-full bg-[#050c1d] object-contain"
                     />
                   </div>
                   {data.photoCaption && (
@@ -426,7 +426,7 @@ export function Chapter4Moon({
             </div>
 
             {/* Right Column: Story of the Person in the Pic */}
-            <div className="flex flex-col justify-center overflow-y-auto quiet-scroll px-6 py-8 sm:px-10 sm:py-10">
+            <div className="flex min-h-0 flex-col px-6 py-6 sm:px-10 sm:py-8">
               <p className="text-[11px] tracking-[0.2em] text-[#bdd0f0]/75 uppercase">
                 Chapter IV · How I See You
               </p>
