@@ -396,7 +396,7 @@ export function Chapter4Moon({
                     <img
                       src={data.photoDataUrl}
                       alt={data.photoCaption || 'Portrait under moonlight'}
-                      className="max-h-[54vh] w-full object-cover"
+                      className="max-h-[62vh] w-full bg-[#050c1d] object-contain"
                     />
                   </div>
                   {data.photoCaption && (
