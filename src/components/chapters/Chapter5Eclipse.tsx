@@ -437,7 +437,6 @@ export function Chapter5Eclipse({
                 onChange={(e) => setProgress(parseFloat(e.target.value))}
                 className="h-1 w-full appearance-none rounded-full bg-white/20 accent-[#f2c39d] cursor-pointer"
               />
->
             </div>
 
             <div className="flex items-center justify-center gap-3">
