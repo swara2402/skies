@@ -329,20 +329,20 @@ export function Chapter2Memories({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {stars.map((star) => (
                 <div
                   key={star.id}
-                  className="overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/50"
+                  className="flex min-h-[190px] overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/50"
                 >
                   {star.photoDataUrl && (
                     <img
                       src={star.photoDataUrl}
                       alt={star.photoCaption || star.title}
-                      className="w-full h-44 bg-[#080516] object-contain"
+                      className="h-auto min-h-[190px] w-[42%] shrink-0 self-stretch bg-[#080516] object-contain"
                     />
                   )}
-                  <div className="p-4">
+                  <div className="min-w-0 flex-1 self-center p-3 sm:p-4">
                     <p className="text-[10px] tracking-[0.16em] text-[#cbb6fc]/80">
                       {star.label} · {star.whenLabel}
                     </p>
@@ -375,15 +375,15 @@ export function Chapter2Memories({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative grid w-full max-w-4xl grid-cols-1 md:grid-cols-12 overflow-hidden rounded-2xl border border-[#dfd2ff]/20 bg-[#0d0920]/95 shadow-[0_40px_110px_rgba(0,0,0,0.85)]"
+            className="relative grid w-full max-w-5xl grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] max-h-[88vh] overflow-hidden rounded-2xl border border-[#dfd2ff]/20 bg-[#0d0920]/95 shadow-[0_40px_110px_rgba(0,0,0,0.85)]"
           >
-            <div className="relative md:col-span-7 min-h-[240px] sm:min-h-[340px] md:min-h-[420px] overflow-hidden bg-[#0a0618]">
+            <div className="relative min-h-[320px] sm:min-h-[420px] overflow-hidden bg-[#0a0618]">
               {selectedStar.photoDataUrl && (
                 <div className="relative h-full w-full">
                   <img
                     src={selectedStar.photoDataUrl}
                     alt={selectedStar.photoCaption || selectedStar.title}
-                    className="h-full w-full bg-[#0a0618] object-contain"
+                    className="absolute inset-0 h-full w-full bg-[#0a0618] object-contain"
                   />
                   {selectedStar.photoCaption && (
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050312]/95 via-[#050312]/60 to-transparent px-5 pb-4 pt-12">
@@ -396,7 +396,7 @@ export function Chapter2Memories({
               )}
             </div>
 
-            <div className="relative md:col-span-5 flex flex-col justify-between p-6 sm:p-8 border-t md:border-t-0 md:border-l border-white/10">
+            <div className="relative flex min-h-0 flex-col justify-between overflow-y-auto p-3 pt-12 sm:p-6 border-l border-white/10 quiet-scroll">
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
@@ -410,11 +410,11 @@ export function Chapter2Memories({
                 <p className="text-[11px] tracking-[0.16em] text-[#cbb6fc]/80">
                   {selectedStar.label} · {selectedStar.whenLabel}
                 </p>
-                <h2 className="font-display mt-2.5 text-3xl font-medium leading-tight text-[#faf6ff]">
+                <h2 className="font-display mt-2 text-xl sm:text-3xl font-medium leading-tight text-[#faf6ff]">
                   {selectedStar.title}
                 </h2>
                 <div className="mt-4 h-px w-10 bg-[#c7baff]/35" />
-                <p className="mt-4 text-[15px] leading-[1.82] text-[#dfd7f5]/90 whitespace-pre-line max-h-[220px] overflow-y-auto quiet-scroll">
+                <p className="mt-3 text-xs sm:text-[15px] leading-[1.7] text-[#dfd7f5]/90 whitespace-pre-line overflow-y-auto quiet-scroll">
                   {selectedStar.note}
                 </p>
               </div>
