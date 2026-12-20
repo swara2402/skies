@@ -188,7 +188,6 @@ export function Chapter2Memories({
       <ChapterChrome
         chapterId={2}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
