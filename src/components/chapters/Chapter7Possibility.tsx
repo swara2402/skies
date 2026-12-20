@@ -329,7 +329,7 @@ export function Chapter7Possibility({
                       </figcaption>
                     )}
                   </figure>
-                ) : (
+                ) : data.photoGallery?.length ? null : (
                   <button
                     type="button"
                     onClick={onOpenEditor}
