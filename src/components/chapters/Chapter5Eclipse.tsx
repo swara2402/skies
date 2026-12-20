@@ -6,7 +6,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter5EclipseProps {
   data: SkiesStoryData['chapter5'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -36,7 +35,6 @@ function lerp(a: number, b: number, t: number) {
 export function Chapter5Eclipse({
   data,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -380,7 +378,6 @@ export function Chapter5Eclipse({
       <ChapterChrome
         chapterId={5}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
@@ -413,7 +410,7 @@ export function Chapter5Eclipse({
                 <img
                   src={active.photoDataUrl}
                   alt={active.photoCaption || active.heading}
-                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                  className="h-20 w-20 shrink-0 rounded-lg bg-[#0b0912] object-contain"
                 />
                 {active.photoCaption && (
                   <figcaption className="text-xs italic leading-snug text-[#ebd8c8]/88">

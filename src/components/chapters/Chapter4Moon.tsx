@@ -7,7 +7,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter4MoonProps {
   data: SkiesStoryData['chapter4'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -183,7 +182,6 @@ function paintRealisticMoon(canvas: HTMLCanvasElement, size: number) {
 export function Chapter4Moon({
   data,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -290,7 +288,6 @@ export function Chapter4Moon({
       <ChapterChrome
         chapterId={4}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
@@ -396,7 +393,7 @@ export function Chapter4Moon({
                     <img
                       src={data.photoDataUrl}
                       alt={data.photoCaption || 'Portrait under moonlight'}
-                      className="max-h-[54vh] w-full object-cover"
+                      className="max-h-[62vh] w-full bg-[#050c1d] object-contain"
                     />
                   </div>
                   {data.photoCaption && (

@@ -1,11 +1,10 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
 
 interface ChapterChromeProps {
   chapterId: ChapterId;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor?: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -15,14 +14,11 @@ interface ChapterChromeProps {
 export function ChapterChrome({
   chapterId,
   onReturnToRoad,
-  onSelectChapter,
   audioOn,
   onToggleAudio,
   tone = 'dark',
 }: ChapterChromeProps) {
   const meta = CHAPTERS.find((c) => c.id === chapterId)!;
-  const prevId = chapterId > 1 ? ((chapterId - 1) as ChapterId) : null;
-  const nextId = chapterId < 7 ? ((chapterId + 1) as ChapterId) : null;
 
   const surfaceBtn =
     tone === 'soft'
@@ -59,30 +55,7 @@ export function ChapterChrome({
           {audioOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         </button>
 
-        <div className="hidden sm:flex items-center gap-1 pl-1">
-          <button
-            type="button"
-            disabled={!prevId}
-            onClick={() => prevId && onSelectChapter(prevId)}
-            aria-label="Previous chapter"
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200 shrink-0 ${
-              prevId ? `${surfaceBtn} cursor-pointer` : 'border border-white/6 text-white/25 cursor-not-allowed'
-            }`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={!nextId}
-            onClick={() => nextId && onSelectChapter(nextId)}
-            aria-label="Next chapter"
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200 shrink-0 ${
-              nextId ? `${surfaceBtn} cursor-pointer` : 'border border-white/6 text-white/25 cursor-not-allowed'
-            }`}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+        <span className="hidden sm:inline px-2 text-[10px] tracking-[0.12em] text-white/45">CONTINUE ON THE ROAD</span>
       </div>
     </header>
   );

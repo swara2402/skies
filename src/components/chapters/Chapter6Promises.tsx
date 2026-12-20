@@ -7,7 +7,6 @@ interface Chapter6PromisesProps {
   data: SkiesStoryData['chapter6'];
   reducedMotion: boolean;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -65,7 +64,6 @@ export function Chapter6Promises({
   data,
   reducedMotion,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -424,7 +422,6 @@ export function Chapter6Promises({
       <ChapterChrome
         chapterId={6}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
@@ -490,7 +487,7 @@ export function Chapter6Promises({
         >
           <article
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl text-center px-6 py-10 sm:px-10 sm:py-12 rounded-3xl border border-[#c8e8ff]/24 bg-[radial-gradient(circle_at_50%_0%,rgba(148,208,255,0.18),rgba(4,12,28,0.92)_68%)] shadow-[0_0_90px_rgba(146,208,255,0.22)] animate-soft-scale"
+            className="relative max-h-[88vh] w-full max-w-xl overflow-y-auto quiet-scroll text-center px-6 py-8 sm:px-10 sm:py-10 rounded-3xl border border-[#c8e8ff]/24 bg-[radial-gradient(circle_at_50%_0%,rgba(148,208,255,0.18),rgba(4,12,28,0.92)_68%)] shadow-[0_0_90px_rgba(146,208,255,0.22)] animate-soft-scale"
           >
             <button
               type="button"
@@ -519,7 +516,7 @@ export function Chapter6Promises({
                 <img
                   src={openPromise.photoDataUrl}
                   alt={openPromise.photoCaption || openPromise.title}
-                  className="max-h-44 w-full rounded-xl object-cover border border-[#c8e8ff]/24 shadow-lg"
+                  className="max-h-[42vh] w-full rounded-xl bg-[#020b19] object-contain border border-[#c8e8ff]/24 shadow-lg"
                 />
                 {openPromise.photoCaption && (
                   <figcaption className="mt-2 font-display text-sm italic text-[#cde3f8]/85">

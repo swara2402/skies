@@ -7,7 +7,6 @@ interface Chapter3ConstellationsProps {
   data: SkiesStoryData['chapter3'];
   onUpdateConstellationTitle: (id: string, title: string) => void;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -52,7 +51,6 @@ export function Chapter3Constellations({
   data,
   onUpdateConstellationTitle,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -503,7 +501,6 @@ export function Chapter3Constellations({
       <ChapterChrome
         chapterId={3}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
@@ -862,7 +859,7 @@ export function Chapter3Constellations({
                         <img
                           src={active.photoDataUrl}
                           alt={active.photoCaption || active.title}
-                          className="h-20 w-full rounded-lg object-cover border border-[#8ef0d6]/30 shadow-lg"
+                          className="h-24 w-full rounded-lg bg-[#06110f] object-contain border border-[#8ef0d6]/30 shadow-lg"
                         />
                         {active.photoCaption && (
                           <figcaption className="mt-1 text-[10px] italic text-[#bfe8e0]/85 line-clamp-2">

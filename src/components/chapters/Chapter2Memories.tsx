@@ -7,7 +7,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter2MemoriesProps {
   data: SkiesStoryData['chapter2'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -16,7 +15,6 @@ interface Chapter2MemoriesProps {
 export function Chapter2Memories({
   data,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -188,7 +186,6 @@ export function Chapter2Memories({
       <ChapterChrome
         chapterId={2}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
@@ -265,7 +262,7 @@ export function Chapter2Memories({
                 <img
                   src={hoveredStar.photoDataUrl}
                   alt={hoveredStar.photoCaption || hoveredStar.title}
-                  className="w-full h-36 object-cover"
+                  className="w-full h-36 bg-[#080516] object-contain"
                 />
               )}
               <div className="p-3">
@@ -342,7 +339,7 @@ export function Chapter2Memories({
                     <img
                       src={star.photoDataUrl}
                       alt={star.photoCaption || star.title}
-                      className="w-full h-44 object-cover"
+                      className="w-full h-44 bg-[#080516] object-contain"
                     />
                   )}
                   <div className="p-4">
@@ -386,7 +383,7 @@ export function Chapter2Memories({
                   <img
                     src={selectedStar.photoDataUrl}
                     alt={selectedStar.photoCaption || selectedStar.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full bg-[#0a0618] object-contain"
                   />
                   {selectedStar.photoCaption && (
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050312]/95 via-[#050312]/60 to-transparent px-5 pb-4 pt-12">

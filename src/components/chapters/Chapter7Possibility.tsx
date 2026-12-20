@@ -8,7 +8,6 @@ interface Chapter7PossibilityProps {
   data: SkiesStoryData['chapter7'];
   onUpdateResponse: (choice: 'talk' | 'time' | 'slowly' | null, note: string) => void;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -20,7 +19,6 @@ export function Chapter7Possibility({
   data,
   onUpdateResponse,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -90,7 +88,6 @@ export function Chapter7Possibility({
       <ChapterChrome
         chapterId={7}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
@@ -277,7 +274,7 @@ export function Chapter7Possibility({
           </div>
         ) : (
           /* Fully Unfolded Handmade Letter with Optional Real Photo Enclosure & Paced Question */
-          <div className="w-full max-w-2xl space-y-6 animate-blur-in">
+          <div className="w-full max-w-2xl max-h-[calc(100vh-7rem)] overflow-y-auto quiet-scroll space-y-6 animate-blur-in">
             <article className="storybook-letter-paper relative rounded-2xl px-7 py-9 sm:px-12 sm:py-12 shadow-[0_40px_100px_rgba(0,0,0,0.68)] border border-[#e3d7c3]/50">
               {/* Subtle realistic paper fold crease lines */}
               <div
@@ -311,7 +308,7 @@ export function Chapter7Possibility({
                     <img
                       src={data.photoDataUrl}
                       alt={data.photoCaption || 'Letter enclosure'}
-                      className="max-h-56 w-full object-cover rounded-[2px]"
+                      className="max-h-[42vh] w-full bg-[#eee4d1] object-contain rounded-[2px]"
                     />
                     {data.photoCaption && (
                       <figcaption className="mt-2.5 text-center font-display text-base italic text-[#3d352a]">
