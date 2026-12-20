@@ -439,88 +439,34 @@ export function Chapter1Storybook({
                     }}
                   />
 
-                  {pages.map((pg, idx) => {
-                    const isTurned = idx < turnedCount;
-                    const backPg = pages[idx];
-                    const nextPg = pages[idx + 1];
-                    const zIndex = isTurned ? idx + 1 : pages.length - idx;
-
+                  {(() => {
+                    const pg = currentPage;
                     return (
-                      <div
+                      <article
                         key={pg.id}
+                        onClick={turnNext}
+                        className="book-face absolute inset-0 rounded-r-lg p-6 sm:p-9 flex flex-col justify-between border-l border-[#a88a5c]/35 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22),inset_-3px_0_8px_rgba(92,66,30,0.22)] cursor-pointer select-none animate-blur-in"
                         style={{
-                          transformStyle: 'preserve-3d',
-                          transformOrigin: 'left center',
-                          transform: isTurned ? 'rotateY(-180deg)' : 'rotateY(0deg)',
-                          transition: 'transform 950ms cubic-bezier(0.645, 0.045, 0.355, 1)',
-                          zIndex,
+                          background: 'radial-gradient(ellipse at 25% 32%, #f9eed4 0%, #e8d4ac 58%, #d1b583 100%)',
+                          color: '#2b1e12',
                         }}
-                        className="absolute inset-0 cursor-pointer select-none"
                       >
-                        <div
-                          onClick={turnNext}
-                          className="book-face absolute inset-0 rounded-r-lg p-9 flex flex-col justify-between border-l border-[#a88a5c]/35 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22),inset_-3px_0_8px_rgba(92,66,30,0.22)]"
-                          style={{
-                            background:
-                              'radial-gradient(ellipse at 25% 32%, #f9eed4 0%, #e8d4ac 58%, #d1b583 100%)',
-                            color: '#2b1e12',
-                          }}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between text-[11px] tracking-[0.18em] text-[#6d5131]">
-                              <span>{pg.momentLabel}</span>
-                              <span className="tabular-nums">
-                                {idx + 1} / {pages.length}
-                              </span>
-                            </div>
-                            <div className="mt-3 h-px w-12 bg-[#8d6b3d]/50" />
-                            <h2 className="font-display mt-5 text-[32px] font-medium leading-tight text-[#271a0e]">
-                              {pg.heading}
-                            </h2>
-                            <p className="mt-4 font-display text-[17px] leading-[1.64] text-[#3a2a1b] whitespace-pre-line">
-                              <span className="float-left mr-2 mt-0.5 text-4xl font-medium leading-[0.82] text-[#7a5426]">
-                                {pg.body.charAt(0)}
-                              </span>
-                              {pg.body.slice(1)}
-                            </p>
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] tracking-[0.18em] text-[#6d5131]">
+                            <span>{pg.momentLabel}</span>
+                            <span className="tabular-nums">{Math.min(turnedCount, pages.length - 1) + 1} / {pages.length}</span>
                           </div>
-                          <div className="flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
-                            <span className="italic">{pg.footnote}</span>
-                            <span>{idx < pages.length - 1 ? 'Turn page →' : 'Last page'}</span>
-                          </div>
+                          <div className="mt-3 h-px w-12 bg-[#8d6b3d]/50" />
+                          <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium leading-tight text-[#271a0e]">{pg.heading}</h2>
+                          <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64] text-[#3a2a1b] whitespace-pre-line">{pg.body}</p>
                         </div>
-
-                        <div
-                          onClick={turnPrev}
-                          className="book-face book-face-back absolute inset-0 rounded-l-lg p-9 flex flex-col justify-between border-r border-[#a88a5c]/35 shadow-[inset_-22px_0_34px_rgba(62,42,18,0.24)]"
-                          style={{
-                            background:
-                              'radial-gradient(ellipse at 75% 32%, #f4e6c6 0%, #e1ca9d 60%, #c8ab79 100%)',
-                            color: '#2b1e12',
-                          }}
-                        >
-                          <div>
-                            <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">
-                              {backPg.momentLabel} · Turned
-                            </p>
-                            <div className="mt-3 h-px w-10 bg-[#8d6b3d]/45" />
-                            <p className="font-display mt-5 text-2xl italic text-[#3b2918]">
-                              {backPg.heading}
-                            </p>
-                            {nextPg && (
-                              <p className="mt-4 text-xs leading-relaxed text-[#6b5031]">
-                                On the facing page: {nextPg.heading}
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex items-center justify-between border-t border-[#a58657]/30 pt-3 text-xs text-[#6f5434]">
-                            <span>← Turn back</span>
-                            <span className="tabular-nums">{idx + 1}</span>
-                          </div>
+                        <div className="flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
+                          <span className="italic">{pg.footnote}</span>
+                          <span>{turnedCount < pages.length - 1 ? 'Turn page →' : 'Last page'}</span>
                         </div>
-                      </div>
+                      </article>
                     );
-                  })}
+                  })()}
                 </div>
 
                 <div className="relative z-10 flex md:hidden w-full flex-col gap-2.5 p-1">
