@@ -7,7 +7,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter1StorybookProps {
   data: SkiesStoryData['chapter1'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   audioOn: boolean;
   onToggleAudio: () => void;
 }
@@ -42,7 +41,6 @@ const FINAL_STARS = [
 export function Chapter1Storybook({
   data,
   onReturnToRoad,
-  onSelectChapter,
   audioOn,
   onToggleAudio,
 }: Chapter1StorybookProps) {
