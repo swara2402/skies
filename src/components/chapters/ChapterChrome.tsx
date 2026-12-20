@@ -1,11 +1,9 @@
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { CHAPTERS } from '../../data/defaultStory';
-import type { ChapterId } from '../../types/story';
 
 interface ChapterChromeProps {
   chapterId: ChapterId;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor?: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -15,7 +13,6 @@ interface ChapterChromeProps {
 export function ChapterChrome({
   chapterId,
   onReturnToRoad,
-  onSelectChapter,
   audioOn,
   onToggleAudio,
   tone = 'dark',
