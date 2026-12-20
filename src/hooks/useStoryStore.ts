@@ -21,7 +21,21 @@ function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
         Array.isArray(parsed.chapter2?.stars) && parsed.chapter2.stars.length >= 8
           ? DEFAULT_STORY.chapter2.stars.map((defStar, idx) => {
               const saved = parsed.chapter2?.stars[idx];
-              return saved ? { ...defStar, ...saved } : defStar;
+              if (!saved) return defStar;
+              const photoSourceIndex = idx === 8 ? 9 : idx === 9 ? 8 : idx;
+              const savedPhoto = parsed.chapter2?.stars[photoSourceIndex]?.photoDataUrl;
+              return {
+                ...defStar,
+                ...saved,
+                // The April photos were swapped after the first save. Swap saved
+                // uploads too, otherwise localStorage silently restores the old order.
+                photoDataUrl:
+                  (idx === 8 || idx === 9) &&
+                  typeof savedPhoto === 'string' &&
+                  savedPhoto.startsWith('data:image/')
+                    ? savedPhoto
+                    : defStar.photoDataUrl,
+              };
             })
           : DEFAULT_STORY.chapter2.stars,
     },

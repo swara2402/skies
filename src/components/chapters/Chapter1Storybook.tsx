@@ -49,6 +49,7 @@ export function Chapter1Storybook({
   const [coverErr, setCoverErr] = useState(false);
   const [showFinalTransition, setShowFinalTransition] = useState(false);
   const [finalPhase, setFinalPhase] = useState(0);
+  const [turningDirection, setTurningDirection] = useState<'next' | 'prev' | null>(null);
 
   const pages = data.pages;
   const currentPage = pages[Math.min(turnedCount, pages.length - 1)];
@@ -81,9 +82,12 @@ export function Chapter1Storybook({
       setTurnedCount(0);
       return;
     }
-    if (turnedCount < maxTurns - 1) {
-      setTurnedCount((c) => c + 1);
-    }
+    if (turningDirection || turnedCount >= maxTurns - 1) return;
+    setTurningDirection('next');
+    window.setTimeout(() => {
+      setTurnedCount((c) => Math.min(c + 1, maxTurns - 1));
+      setTurningDirection(null);
+    }, 850);
   };
 
   const turnPrev = () => {
@@ -94,9 +98,13 @@ export function Chapter1Storybook({
       setIsOpen(true);
       return;
     }
-    if (!isOpen) return;
+    if (!isOpen || turningDirection) return;
     if (turnedCount > 0) {
-      setTurnedCount((c) => c - 1);
+      setTurningDirection('prev');
+      window.setTimeout(() => {
+        setTurnedCount((c) => Math.max(c - 1, 0));
+        setTurningDirection(null);
+      }, 850);
     } else {
       setIsOpen(false);
     }
@@ -367,7 +375,7 @@ export function Chapter1Storybook({
           ) : (
             <div className="w-full max-w-[880px] animate-scale-in">
               <div
-                className="relative mx-auto grid h-[min(72vh,620px)] min-h-[480px] w-full grid-cols-2 items-stretch rounded-2xl p-2 sm:p-3"
+                className="relative mx-auto grid h-[min(66vh,600px)] min-h-[460px] w-full grid-cols-2 items-stretch rounded-2xl p-2 sm:p-3"
                 style={{
                   perspective: '2200px',
                   animation: 'levitateBook 8.5s ease-in-out infinite',
@@ -387,7 +395,27 @@ export function Chapter1Storybook({
                   }}
                 />
 
-                <div className="relative z-10 hidden md:block h-full w-1/2">
+                <div className="relative z-10 hidden md:block h-full min-h-0 w-full">
+                  {turningDirection && (
+                    <div
+                      aria-hidden="true"
+                      className="book-leaf absolute inset-0 z-30 rounded-r-lg"
+                      style={{
+                        animation: `${turningDirection === 'next' ? 'bookPageTurnForward' : 'bookPageTurnBackward'} 850ms cubic-bezier(0.42, 0, 0.2, 1) forwards`,
+                      }}
+                    >
+                      <div className="book-face absolute inset-0 overflow-hidden rounded-r-lg border-l border-[#a88a5c]/35 p-6 sm:p-9 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22)]" style={{ background: 'linear-gradient(105deg, #fff0d0 0%, #f1dfb9 55%, #dfc795 100%)', color: '#2b1e12' }}>
+                        <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">{currentPage.momentLabel}</p>
+                        <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium">{currentPage.heading}</h2>
+                        <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64]">{currentPage.body}</p>
+                      </div>
+                      <div className="book-face book-face-back absolute inset-0 overflow-hidden rounded-r-lg border-l border-[#a88a5c]/35 p-6 sm:p-9 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22)]" style={{ background: 'linear-gradient(105deg, #fff0d0 0%, #f1dfb9 55%, #dfc795 100%)', color: '#2b1e12' }}>
+                        <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].momentLabel}</p>
+                        <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].heading}</h2>
+                        <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64]">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].body}</p>
+                      </div>
+                    </div>
+                  )}
                   <div
                     onClick={turnPrev}
                     role="button"
@@ -408,7 +436,7 @@ export function Chapter1Storybook({
                       <div className="mt-3 h-px w-12 bg-[#8d6b3d]/55" />
                       <div className="mt-5 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md border border-[#9c7849]/35 bg-[#b99b6d]/20 p-3 shadow-inner">
                         {currentPage.photoDataUrl ? (
-                          <img src={currentPage.photoDataUrl} alt={currentPage.photoCaption || currentPage.heading} className="max-h-full max-w-full rounded-sm object-contain shadow-md" />
+                          <img src={currentPage.photoDataUrl} alt={currentPage.photoCaption || currentPage.heading} className="h-full w-full max-h-full max-w-full rounded-sm object-contain shadow-md" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 px-4 text-center font-display text-sm italic text-[#6b5031]">
                             A photograph will live here
@@ -444,8 +472,11 @@ export function Chapter1Storybook({
                         onClick={turnNext}
                         className="book-face relative h-full w-full overflow-y-auto rounded-r-lg p-6 sm:p-9 flex flex-col justify-between gap-5 border-l border-[#a88a5c]/35 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22),inset_-3px_0_8px_rgba(92,66,30,0.22)] cursor-pointer select-none"
                         style={{
-                          background: 'radial-gradient(ellipse at 25% 32%, #f9eed4 0%, #e8d4ac 58%, #d1b583 100%)',
+                          backgroundColor: '#f3e2bd',
+                          backgroundImage: 'radial-gradient(ellipse at 25% 32%, #fff3d9 0%, #f1dfb9 58%, #e4c995 100%)',
                           color: '#2b1e12',
+                          position: 'relative',
+                          zIndex: 2,
                         }}
                       >
                         <div>
