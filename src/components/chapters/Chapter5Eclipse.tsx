@@ -6,7 +6,6 @@ import { ChapterChrome } from './ChapterChrome';
 interface Chapter5EclipseProps {
   data: SkiesStoryData['chapter5'];
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -36,7 +35,6 @@ function lerp(a: number, b: number, t: number) {
 export function Chapter5Eclipse({
   data,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
