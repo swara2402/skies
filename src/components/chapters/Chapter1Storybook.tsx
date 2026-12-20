@@ -381,26 +381,12 @@ export function Chapter1Storybook({
                   animation: 'levitateBook 8.5s ease-in-out infinite',
                 }}
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-2xl border border-[#c9a15a]/45 bg-gradient-to-b from-[#2c211a] via-[#1c1512] to-[#120d0b] shadow-[0_42px_90px_rgba(0,0,0,0.85),0_0_80px_rgba(242,190,92,0.28)]"
-                />
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-24 z-20"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse at 50% 50%, rgba(255, 224, 148, 0.36) 0%, transparent 72%)',
-                  }}
-                />
-
-                <div className="relative z-30 hidden md:block h-full min-h-0 w-full">
-                  {turningDirection && (
+                {turningDirection && (
                     <div
                       aria-hidden="true"
-                      className="book-leaf absolute left-full top-0 z-40 h-full w-full rounded-r-lg"
+                      className="book-leaf absolute left-1/2 top-3 bottom-3 z-40 w-1/2 rounded-r-lg"
                       style={{
+                        transformOrigin: 'left center',
                         animation: `${turningDirection === 'next' ? 'bookPageTurnForward' : 'bookPageTurnBackward'} 850ms cubic-bezier(0.42, 0, 0.2, 1) forwards`,
                       }}
                     >
@@ -416,6 +402,22 @@ export function Chapter1Storybook({
                       </div>
                     </div>
                   )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-2xl border border-[#c9a15a]/45 bg-gradient-to-b from-[#2c211a] via-[#1c1512] to-[#120d0b] shadow-[0_42px_90px_rgba(0,0,0,0.85),0_0_80px_rgba(242,190,92,0.28)]"
+                />
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-24 z-20"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at 50% 50%, rgba(255, 224, 148, 0.36) 0%, transparent 72%)',
+                  }}
+                />
+
+                <div className="relative z-30 hidden md:block h-full min-h-0 w-full">
+                  
                   <div
                     onClick={turnPrev}
                     role="button"
