@@ -21,7 +21,17 @@ function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
         Array.isArray(parsed.chapter2?.stars) && parsed.chapter2.stars.length >= 8
           ? DEFAULT_STORY.chapter2.stars.map((defStar, idx) => {
               const saved = parsed.chapter2?.stars[idx];
-              return saved ? { ...defStar, ...saved } : defStar;
+              if (!saved) return defStar;
+              return {
+                ...defStar,
+                ...saved,
+                // Keep the current numbered original-photo mapping when an older
+                // saved story contains a stale asset path. Preserve user uploads.
+                photoDataUrl:
+                  typeof saved.photoDataUrl === 'string' && saved.photoDataUrl.startsWith('data:image/')
+                    ? saved.photoDataUrl
+                    : defStar.photoDataUrl,
+              };
             })
           : DEFAULT_STORY.chapter2.stars,
     },
