@@ -329,21 +329,21 @@ export function Chapter2Memories({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4">
               {stars.map((star) => (
                 <div
                   key={star.id}
-                  className="overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/50"
+                  className="grid grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/65"
                 >
                   {star.photoDataUrl && (
                     <img
                       src={star.photoDataUrl}
                       alt={star.photoCaption || star.title}
-                      className="w-full h-44 bg-[#080516] object-contain"
+                      className="h-full min-h-[150px] w-full bg-[#080516] object-contain"
                     />
                   )}
-                  <div className="p-4">
-                    <p className="text-[10px] tracking-[0.16em] text-[#cbb6fc]/80">
+                  <div className="min-w-0 self-center p-3 sm:p-4">
+                    <p className="text-[9px] sm:text-[10px] tracking-[0.12em] text-[#cbb6fc]/80">
                       {star.label} · {star.whenLabel}
                     </p>
                     <h3 className="font-display mt-1 text-base font-medium text-[#faf6ff]">
@@ -367,7 +367,7 @@ export function Chapter2Memories({
 
       {selectedStar && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-8 bg-[#050312]/60 animate-blur-in"
+          className="fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-6 bg-[#050312]/75 animate-blur-in"
           role="dialog"
           aria-modal="true"
           aria-label={selectedStar.title}
@@ -375,9 +375,9 @@ export function Chapter2Memories({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative grid w-full max-w-4xl grid-cols-1 md:grid-cols-12 overflow-hidden rounded-2xl border border-[#dfd2ff]/20 bg-[#0d0920]/95 shadow-[0_40px_110px_rgba(0,0,0,0.85)]"
+            className="relative grid w-full max-w-5xl h-[min(86vh,760px)] grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden rounded-2xl border border-[#dfd2ff]/25 bg-[#0d0920]/[0.98] shadow-[0_40px_110px_rgba(0,0,0,0.85)]"
           >
-            <div className="relative md:col-span-7 min-h-[240px] sm:min-h-[340px] md:min-h-[420px] overflow-hidden bg-[#0a0618]">
+            <div className="relative min-w-0 min-h-0 h-full overflow-hidden bg-[#0a0618]">
               {selectedStar.photoDataUrl && (
                 <div className="relative h-full w-full">
                   <img
@@ -396,7 +396,7 @@ export function Chapter2Memories({
               )}
             </div>
 
-            <div className="relative md:col-span-5 flex flex-col justify-between p-6 sm:p-8 border-t md:border-t-0 md:border-l border-white/10">
+            <div className="relative min-w-0 min-h-0 flex flex-col justify-between overflow-y-auto quiet-scroll p-3 sm:p-6 md:p-8 border-l border-white/10">
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
@@ -410,16 +410,16 @@ export function Chapter2Memories({
                 <p className="text-[11px] tracking-[0.16em] text-[#cbb6fc]/80">
                   {selectedStar.label} · {selectedStar.whenLabel}
                 </p>
-                <h2 className="font-display mt-2.5 text-3xl font-medium leading-tight text-[#faf6ff]">
+                <h2 className="font-display mt-2.5 text-xl sm:text-2xl md:text-3xl font-medium leading-tight text-[#faf6ff]">
                   {selectedStar.title}
                 </h2>
                 <div className="mt-4 h-px w-10 bg-[#c7baff]/35" />
-                <p className="mt-4 text-[15px] leading-[1.82] text-[#dfd7f5]/90 whitespace-pre-line max-h-[220px] overflow-y-auto quiet-scroll">
+                <p className="mt-4 text-xs sm:text-sm md:text-[15px] leading-[1.7] md:leading-[1.82] text-[#dfd7f5]/90 whitespace-pre-line">
                   {selectedStar.note}
                 </p>
               </div>
 
-              <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-4">
+              <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setSelectedId(null)}
