@@ -94,7 +94,7 @@ export const DEFAULT_STORY: SkiesStoryData = {
   },
   chapter7: {
     envelopeSeal: '♥',
-    greeting: 'To you,',
+    greeting: 'To Kaiuuuu,',
     paragraphs: [
       'I still choose you in my heart because I admire you, I care about you, and what we shared means so much to me. I do not think our story has to be called perfect to be worth remembering. I still see the gentleman I fell for, the person who made ordinary moments feel special, and someone I would be grateful to know more deeply.',
       'There are so many things we have not experienced yet. More little trips, new places, long conversations, random food plans, silly pictures, days when we do absolutely nothing, and days we remember forever. I would love to make more memories with you — slowly, naturally, and only if that is something you want too.',
