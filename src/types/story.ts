@@ -124,5 +124,6 @@ export interface SkiesStoryData {
     personalReply: string;
     photoDataUrl?: string;
     photoCaption?: string;
+    photoGallery?: Array<{ src: string; caption: string }>;
   };
 }
