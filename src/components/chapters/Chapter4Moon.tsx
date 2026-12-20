@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ImagePlus, Sparkles, X } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { ASSETS } from '../../data/defaultStory';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
@@ -402,27 +402,7 @@ export function Chapter4Moon({
                     </figcaption>
                   )}
                 </figure>
-              ) : (
-                <div className="flex flex-col items-center justify-center text-center w-full max-w-sm aspect-[4/5] max-h-[46vh] rounded-2xl border border-dashed border-[#dce8ff]/24 bg-[#071126]/65 px-6 py-8">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#dce8ff]/20 bg-white/[0.04] text-[#c7daf8] mb-4">
-                    <ImagePlus className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <p className="font-display text-xl text-[#eef4ff]">Add his photo here</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#b9cbe9]/78">
-                    Upload a real photograph in the Story Editor so it appears here right beside your words.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowPortraitStory(false);
-                      onOpenEditor();
-                    }}
-                    className="mt-5 rounded-full border border-[#dce8ff]/35 bg-[#dce8ff]/10 px-4 py-2 text-xs font-medium text-[#f2f7ff] hover:bg-[#dce8ff]/20 transition-colors cursor-pointer"
-                  >
-                    Open Story Editor
-                  </button>
-                </div>
-              )}
+              ) : null}
             </div>
 
             {/* Right Column: Story of the Person in the Pic */}
@@ -462,18 +442,6 @@ export function Chapter4Moon({
                 >
                   Back to the moon
                 </button>
-                {data.photoDataUrl && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowPortraitStory(false);
-                      onOpenEditor();
-                    }}
-                    className="text-xs text-[#b5c9eb]/78 hover:text-white transition-colors cursor-pointer"
-                  >
-                    Edit photo or story
-                  </button>
-                )}
               </div>
             </div>
           </article>
