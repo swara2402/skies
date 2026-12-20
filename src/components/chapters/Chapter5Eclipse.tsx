@@ -380,7 +380,6 @@ export function Chapter5Eclipse({
       <ChapterChrome
         chapterId={5}
         onReturnToRoad={onReturnToRoad}
-        onSelectChapter={onSelectChapter}
         onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
