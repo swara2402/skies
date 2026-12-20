@@ -7,7 +7,6 @@ interface Chapter6PromisesProps {
   data: SkiesStoryData['chapter6'];
   reducedMotion: boolean;
   onReturnToRoad: () => void;
-  onSelectChapter: (id: ChapterId) => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -65,7 +64,6 @@ export function Chapter6Promises({
   data,
   reducedMotion,
   onReturnToRoad,
-  onSelectChapter,
   onOpenEditor,
   audioOn,
   onToggleAudio,
