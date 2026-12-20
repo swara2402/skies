@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, MailOpen, RotateCcw } from 'lucide-react';
+import { MailOpen, RotateCcw } from 'lucide-react';
 import { FINAL_RESPONSE_OPTIONS } from '../../data/defaultStory';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
@@ -329,21 +329,7 @@ export function Chapter7Possibility({
                       </figcaption>
                     )}
                   </figure>
-                ) : data.photoGallery?.length ? null : (
-                  <button
-                    type="button"
-                    onClick={onOpenEditor}
-                    className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-dashed border-[#a6957b]/55 bg-[#efe6d6]/55 px-4 py-3 text-left transition-colors hover:bg-[#e8dcc6]/70 cursor-pointer"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#a6957b]/45 text-[#69563c]">
-                      <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="text-xs leading-snug text-[#4e402e]">
-                      <strong className="font-medium text-[#2d2419]">Add a tucked photo &amp; description</strong>
-                      <span className="block text-[11px] text-[#6d5c46]">Optional image slot in Story Editor</span>
-                    </span>
-                  </button>
-                )}
+                ) : null}}
               </div>
 
               <p
