@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Compass, ImagePlus, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, ImagePlus, RotateCcw, Sparkles, Star, Moon, ArrowRight } from 'lucide-react';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
@@ -14,21 +14,24 @@ interface Chapter3ConstellationsProps {
 }
 
 interface SkyCoord {
-  az: number; // horizontal degrees (-95..+95 relative to North)
-  el: number; // vertical degrees (-24..+24)
+  az: number;
+  el: number;
   dirLabel: string;
 }
 
 const CONSTELLATION_COORDS: SkyCoord[] = [
-  { az: -56, el: 4, dirLabel: 'NW' },
-  { az: 0, el: 9, dirLabel: 'N' },
-  { az: 56, el: -3, dirLabel: 'NE' },
+  { az: -62, el: 8, dirLabel: 'NW' },
+  { az: 0, el: 14, dirLabel: 'N' },
+  { az: 62, el: 4, dirLabel: 'NE' },
+  { az: -52, el: -22, dirLabel: 'SW' },
+  { az: 0, el: -26, dirLabel: 'S' },
+  { az: 52, el: -24, dirLabel: 'SE' },
 ];
 
 const AZ_MIN = -88;
 const AZ_MAX = 88;
-const EL_MIN = -22;
-const EL_MAX = 22;
+const EL_MIN = -28;
+const EL_MAX = 28;
 
 function clamp(val: number, min: number, max: number) {
   return Math.max(min, Math.min(max, val));
@@ -63,49 +66,62 @@ export function Chapter3Constellations({
     el: 0,
   });
 
-  // Target vs smoothed telescope barrel angles for genuine inertial rotation
   const targetRef = useRef<{ az: number; el: number }>({
-    az: CONSTELLATION_COORDS[0].az,
-    el: CONSTELLATION_COORDS[0].el,
+    az: 0,
+    el: 0,
   });
   const smoothRef = useRef<{ az: number; el: number }>({
-    az: CONSTELLATION_COORDS[0].az,
-    el: CONSTELLATION_COORDS[0].el,
+    az: 0,
+    el: 0,
   });
 
   const [viewAngles, setViewAngles] = useState<{ az: number; el: number }>({
-    az: CONSTELLATION_COORDS[0].az,
-    el: CONSTELLATION_COORDS[0].el,
+    az: 0,
+    el: 0,
   });
   const [isDragging, setIsDragging] = useState(false);
-
-  // Per-constellation connect-the-dots state
   const [clickedOrder, setClickedOrder] = useState<Record<string, number[]>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [nameDraft, setNameDraft] = useState('');
+  const [showFinalReveal, setShowFinalReveal] = useState(false);
+  const [revealPhase, setRevealPhase] = useState(0);
+  const [selectedConstellation, setSelectedConstellation] = useState<string | null>(null);
 
-  // Pre-build a dense natural panoramic starfield mapped across azimuth/elevation degrees
   const skyStars = useMemo(() => {
     const rand = mulberry32(314159);
-    const tints = ['#ffffff', '#e6f2ff', '#d4f6ea', '#f4e6ff', '#ffe9cf'];
-    return Array.from({ length: 420 }, () => ({
-      az: -135 + rand() * 270,
-      el: -48 + rand() * 96,
-      r: 0.55 + Math.pow(rand(), 2.6) * 2.2,
-      alpha: 0.25 + rand() * 0.72,
-      speed: 0.5 + rand() * 1.5,
+    const tints = ['#ffffff', '#e6f2ff', '#d4f6ea', '#f4e6ff', '#ffe9cf', '#c8e6ff', '#e8d4ff'];
+    return Array.from({ length: 800 }, () => ({
+      az: -140 + rand() * 280,
+      el: -55 + rand() * 110,
+      r: 0.45 + Math.pow(rand(), 2.8) * 2.4,
+      alpha: 0.2 + rand() * 0.78,
+      speed: 0.4 + rand() * 1.6,
       phase: rand() * Math.PI * 2,
       tint: tints[Math.floor(rand() * tints.length)],
+      depth: rand(),
     }));
   }, []);
 
-  // Determine which constellation sits closest to the telescope eyepiece center
+  const nebulaClouds = useMemo(() => {
+    const rand = mulberry32(42);
+    return Array.from({ length: 12 }, () => ({
+      az: -120 + rand() * 240,
+      el: -40 + rand() * 80,
+      rx: 40 + rand() * 80,
+      ry: 25 + rand() * 50,
+      color: ['rgba(148, 130, 238, 0.08)', 'rgba(64, 212, 174, 0.07)', 'rgba(180, 120, 220, 0.06)', 'rgba(100, 180, 255, 0.07)'][Math.floor(rand() * 4)],
+      phase: rand() * Math.PI * 2,
+    }));
+  }, []);
+
+  const shootingStars = useRef<Array<{ t: number; az: number; el: number; speed: number; trail: number }>>([]);
+
   const lockInfo = useMemo(() => {
     let bestIdx = 0;
     let bestDist = Infinity;
     data.constellations.forEach((_, idx) => {
-      const c = CONSTELLATION_COORDS[idx] ?? { az: (idx - 1) * 56, el: 0 };
-      const d = Math.hypot(viewAngles.az - c.az, (viewAngles.el - c.el) * 1.25);
+      const c = CONSTELLATION_COORDS[idx] ?? { az: (idx - 2.5) * 45, el: 0 };
+      const d = Math.hypot(viewAngles.az - c.az, (viewAngles.el - c.el) * 1.3);
       if (d < bestDist) {
         bestDist = d;
         bestIdx = idx;
@@ -114,7 +130,7 @@ export function Chapter3Constellations({
     return {
       idx: bestIdx,
       dist: bestDist,
-      locked: bestDist < 24,
+      locked: bestDist < 28,
     };
   }, [data.constellations, viewAngles]);
 
@@ -127,7 +143,10 @@ export function Chapter3Constellations({
     setNameDraft(active.title);
   }, [active.id, active.title]);
 
-  // Smooth inertial canvas starfield & aurora rotation matching the telescope aim
+  const allRevealed = useMemo(() => {
+    return data.constellations.every((c) => Boolean(revealed[c.id]));
+  }, [data.constellations, revealed]);
+
   useEffect(() => {
     const canvas = skyCanvasRef.current;
     if (!canvas) return;
@@ -138,6 +157,7 @@ export function Chapter3Constellations({
     let width = 0;
     let height = 0;
     let lastEmit = 0;
+    let lastShoot = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -153,43 +173,59 @@ export function Chapter3Constellations({
 
     const draw = (now: number) => {
       const t = now * 0.001;
-      const ease = draggingRef.current ? 0.24 : 0.085;
+      const ease = draggingRef.current ? 0.26 : 0.09;
       smoothRef.current.az += (targetRef.current.az - smoothRef.current.az) * ease;
       smoothRef.current.el += (targetRef.current.el - smoothRef.current.el) * ease;
 
       const az = smoothRef.current.az;
       const el = smoothRef.current.el;
 
-      // Throttle React state sync to keep dragging silky at 60fps
       if (now - lastEmit > 16) {
         lastEmit = now;
         setViewAngles((prev) => {
-          if (Math.abs(prev.az - az) < 0.04 && Math.abs(prev.el - el) < 0.04) return prev;
+          if (Math.abs(prev.az - az) < 0.05 && Math.abs(prev.el - el) < 0.05) return prev;
           return { az, el };
         });
       }
 
-      // Deep midnight Arctic sky base
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-      skyGrad.addColorStop(0, '#01050d');
-      skyGrad.addColorStop(0.55, '#040e1f');
-      skyGrad.addColorStop(1, '#07172a');
+      skyGrad.addColorStop(0, '#010308');
+      skyGrad.addColorStop(0.4, '#040a1a');
+      skyGrad.addColorStop(0.7, '#071228');
+      skyGrad.addColorStop(1, '#0a1a30');
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Panoramic drifting northern lights shifting with telescope rotation
-      const auroraShiftX = -az * (width / 150);
-      const auroraShiftY = el * (height / 140);
+      const degToPx = Math.min(width, height) / 52;
+      const cx = width * 0.5;
+      const cy = height * 0.44;
+
+      nebulaClouds.forEach((cloud) => {
+        const sx = cx + (cloud.az - az) * degToPx;
+        const sy = cy - (cloud.el - el) * degToPx;
+        const pulse = Math.sin(t * 0.15 + cloud.phase) * 0.3 + 0.7;
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(cloud.rx, cloud.ry) * degToPx * pulse);
+        g.addColorStop(0, cloud.color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, cloud.rx * degToPx * pulse, cloud.ry * degToPx * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      const bands = [
-        { baseX: width * 0.28, baseY: height * 0.28, rx: width * 0.42, ry: height * 0.24, c: 'rgba(64, 212, 174, 0.14)' },
-        { baseX: width * 0.68, baseY: height * 0.34, rx: width * 0.38, ry: height * 0.22, c: 'rgba(148, 130, 238, 0.11)' },
-        { baseX: width * 0.52, baseY: height * 0.22, rx: width * 0.46, ry: height * 0.18, c: 'rgba(104, 232, 200, 0.11)' },
+      const auroraShiftX = -az * (width / 160);
+      const auroraShiftY = el * (height / 150);
+      const auroraBands = [
+        { baseX: width * 0.3, baseY: height * 0.25, rx: width * 0.45, ry: height * 0.26, c: 'rgba(64, 212, 174, 0.16)' },
+        { baseX: width * 0.7, baseY: height * 0.32, rx: width * 0.4, ry: height * 0.24, c: 'rgba(148, 130, 238, 0.13)' },
+        { baseX: width * 0.5, baseY: height * 0.2, rx: width * 0.5, ry: height * 0.2, c: 'rgba(104, 232, 200, 0.12)' },
+        { baseX: width * 0.25, baseY: height * 0.4, rx: width * 0.35, ry: height * 0.18, c: 'rgba(180, 140, 220, 0.1)' },
       ];
-      bands.forEach((b, i) => {
-        const bx = b.baseX + auroraShiftX * (0.45 + i * 0.08) + Math.sin(t * 0.28 + i * 2) * 32;
-        const by = b.baseY + auroraShiftY * 0.4 + Math.cos(t * 0.22 + i) * 14;
+      auroraBands.forEach((b, i) => {
+        const bx = b.baseX + auroraShiftX * (0.4 + i * 0.1) + Math.sin(t * 0.25 + i * 2.2) * 40;
+        const by = b.baseY + auroraShiftY * 0.45 + Math.cos(t * 0.2 + i * 1.5) * 16;
         const g = ctx.createRadialGradient(bx, by, 10, bx, by, Math.max(b.rx, b.ry));
         g.addColorStop(0, b.c);
         g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -200,16 +236,79 @@ export function Chapter3Constellations({
       });
       ctx.restore();
 
-      // Panoramic stars projected relative to current telescope heading (az, el)
-      const degToPx = Math.min(width, height) / 48;
-      const cx = width * 0.5;
-      const cy = height * 0.46;
+      const centralAz = 0;
+      const centralEl = 0;
+      const star1X = cx + (centralAz - az - 8) * degToPx;
+      const star1Y = cy - (centralEl - el + 5) * degToPx;
+      const star2X = cx + (centralAz - az + 8) * degToPx;
+      const star2Y = cy - (centralEl - el - 5) * degToPx;
+
+      const connectionGlow = allRevealed ? Math.sin(t * 0.8) * 0.3 + 0.7 : 0.3;
+      if (allRevealed || selectedConstellation) {
+        ctx.save();
+        ctx.globalAlpha = connectionGlow * 0.6;
+        ctx.strokeStyle = 'rgba(140, 240, 210, 0.6)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(star1X, star1Y);
+        ctx.lineTo(star2X, star2Y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const star1Pulse = Math.sin(t * 1.5) * 0.25 + 0.75;
+      const star2Pulse = Math.sin(t * 1.3 + 1) * 0.25 + 0.75;
+
+      const star1Glow = ctx.createRadialGradient(star1X, star1Y, 0, star1X, star1Y, 25 * star1Pulse);
+      star1Glow.addColorStop(0, 'rgba(255, 240, 200, 0.9)');
+      star1Glow.addColorStop(0.3, 'rgba(255, 220, 150, 0.4)');
+      star1Glow.addColorStop(1, 'rgba(255, 200, 100, 0)');
+      ctx.fillStyle = star1Glow;
+      ctx.beginPath();
+      ctx.arc(star1X, star1Y, 25 * star1Pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff8e8';
+      ctx.beginPath();
+      ctx.arc(star1X, star1Y, 5 * star1Pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      const star2Glow = ctx.createRadialGradient(star2X, star2Y, 0, star2X, star2Y, 22 * star2Pulse);
+      star2Glow.addColorStop(0, 'rgba(200, 220, 255, 0.9)');
+      star2Glow.addColorStop(0.3, 'rgba(150, 180, 255, 0.4)');
+      star2Glow.addColorStop(1, 'rgba(100, 150, 255, 0)');
+      ctx.fillStyle = star2Glow;
+      ctx.beginPath();
+      ctx.arc(star2X, star2Y, 22 * star2Pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e8f0ff';
+      ctx.beginPath();
+      ctx.arc(star2X, star2Y, 4.5 * star2Pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      const moonAz = 40;
+      const moonEl = 30;
+      const moonX = cx + (moonAz - az) * degToPx;
+      const moonY = cy - (moonEl - el) * degToPx;
+      if (moonX > -50 && moonX < width + 50 && moonY > -50 && moonY < height + 50) {
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 45);
+        moonGlow.addColorStop(0, 'rgba(210, 225, 245, 0.15)');
+        moonGlow.addColorStop(0.5, 'rgba(180, 200, 230, 0.05)');
+        moonGlow.addColorStop(1, 'rgba(150, 180, 220, 0)');
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dce6fa';
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       for (const s of skyStars) {
         const sx = cx + (s.az - az) * degToPx;
         const sy = cy - (s.el - el) * degToPx;
-        if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) continue;
-        const tw = 0.72 + 0.28 * Math.sin(t * s.speed + s.phase);
+        if (sx < -30 || sx > width + 30 || sy < -30 || sy > height + 30) continue;
+        const tw = 0.65 + 0.35 * Math.sin(t * s.speed + s.phase);
         ctx.globalAlpha = s.alpha * tw;
         ctx.fillStyle = s.tint;
         ctx.beginPath();
@@ -218,15 +317,46 @@ export function Chapter3Constellations({
       }
       ctx.globalAlpha = 1;
 
-      // Subtle horizon silhouette mountain ridge panning slowly beneath the stars
-      const horOffset = -az * 3.2;
-      const baseRidgeY = height * 0.87 + el * 2.4;
-      ctx.fillStyle = '#020710';
+      if (now - lastShoot > 4000 + Math.random() * 6000) {
+        lastShoot = now;
+        shootingStars.current.push({
+          t: 0,
+          az: -100 + Math.random() * 200,
+          el: -30 + Math.random() * 60,
+          speed: 0.8 + Math.random() * 1.2,
+          trail: 0,
+        });
+      }
+
+      shootingStars.current = shootingStars.current.filter((star) => {
+        star.t += 0.016 * star.speed;
+        if (star.t > 1) return false;
+        const sx = cx + (star.az + star.t * 60 - az) * degToPx;
+        const sy = cy - (star.el - star.t * 30 - el) * degToPx;
+        ctx.save();
+        ctx.globalAlpha = (1 - star.t) * 0.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx - 20, sy - 10);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return true;
+      });
+
+      const horOffset = -az * 3.5;
+      const baseRidgeY = height * 0.89 + el * 2.6;
+      ctx.fillStyle = '#02060e';
       ctx.beginPath();
       ctx.moveTo(0, height);
-      for (let x = -200; x <= width + 200; x += 90) {
+      for (let x = -200; x <= width + 200; x += 80) {
         const worldX = x - horOffset;
-        const wave = Math.sin(worldX * 0.008) * 18 + Math.cos(worldX * 0.019) * 9;
+        const wave = Math.sin(worldX * 0.007) * 22 + Math.cos(worldX * 0.018) * 11;
         ctx.lineTo(x, baseRidgeY + wave);
       }
       ctx.lineTo(width, height);
@@ -241,10 +371,10 @@ export function Chapter3Constellations({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, [skyStars]);
+  }, [skyStars, nebulaClouds, allRevealed, selectedConstellation]);
 
   const slewTo = useCallback((idx: number) => {
-    const c = CONSTELLATION_COORDS[idx] ?? CONSTELLATION_COORDS[0];
+    const c = CONSTELLATION_COORDS[idx] ?? { az: (idx - 2.5) * 45, el: 0 };
     targetRef.current = { az: c.az, el: c.el };
   }, []);
 
@@ -256,7 +386,6 @@ export function Chapter3Constellations({
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow clicking directly on star SVG buttons without starting a drag
     if ((e.target as HTMLElement).closest('button, input, [data-star-dot="true"]')) return;
     draggingRef.current = true;
     setIsDragging(true);
@@ -273,7 +402,7 @@ export function Chapter3Constellations({
     if (!draggingRef.current) return;
     const dx = e.clientX - dragStartRef.current.x;
     const dy = e.clientY - dragStartRef.current.y;
-    const sensitivity = 0.22;
+    const sensitivity = 0.24;
     targetRef.current = {
       az: clamp(dragStartRef.current.az - dx * sensitivity, AZ_MIN, AZ_MAX),
       el: clamp(dragStartRef.current.el + dy * sensitivity, EL_MIN, EL_MAX),
@@ -285,11 +414,10 @@ export function Chapter3Constellations({
     setIsDragging(false);
   };
 
-  // Remap all constellations into the live eyepiece coordinate space based on telescope rotation
   const projectedConstellations = useMemo(() => {
-    const degToSvg = 6.2; // scale degrees to SVG lens pixels (viewBox 0 0 400 400)
+    const degToSvg = 6.4;
     return data.constellations.map((c, cIdx) => {
-      const coord = CONSTELLATION_COORDS[cIdx] ?? { az: (cIdx - 1) * 56, el: 0 };
+      const coord = CONSTELLATION_COORDS[cIdx] ?? { az: (cIdx - 2.5) * 45, el: 0 };
       const xs = c.stars.map((s) => s.x);
       const ys = c.stars.map((s) => s.y);
       const minX = Math.min(...xs);
@@ -303,8 +431,8 @@ export function Chapter3Constellations({
 
       const lensStars = c.stars.map((s) => ({
         ...s,
-        lx: centerX + ((s.x - (minX + maxX) / 2) / span) * 195,
-        ly: centerY + ((s.y - (minY + maxY) / 2) / span) * 195,
+        lx: centerX + ((s.x - (minX + maxX) / 2) / span) * 200,
+        ly: centerY + ((s.y - (minY + maxY) / 2) / span) * 200,
       }));
 
       return { id: c.id, cIdx, coord, centerX, centerY, lensStars, links: c.links };
@@ -330,8 +458,25 @@ export function Chapter3Constellations({
     onUpdateConstellationTitle(active.id, val);
   };
 
-  // Compass azimuth formatted as true bearing (0..359°) centered around North = 0°
   const compassDeg = ((Math.round(viewAngles.az) % 360) + 360) % 360;
+
+  const triggerFinalReveal = useCallback(() => {
+    setShowFinalReveal(true);
+    setRevealPhase(1);
+    const phaseTimer1 = setTimeout(() => setRevealPhase(2), 1500);
+    const phaseTimer2 = setTimeout(() => setRevealPhase(3), 3000);
+    const phaseTimer3 = setTimeout(() => setRevealPhase(4), 4500);
+    return () => {
+      clearTimeout(phaseTimer1);
+      clearTimeout(phaseTimer2);
+      clearTimeout(phaseTimer3);
+    };
+  }, []);
+
+  const closeFinalReveal = useCallback(() => {
+    setShowFinalReveal(false);
+    setRevealPhase(0);
+  }, []);
 
   return (
     <section
@@ -339,21 +484,19 @@ export function Chapter3Constellations({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative flex h-full w-full flex-col overflow-hidden bg-[#01050d] select-none ${
+      className={`relative flex h-full w-full flex-col overflow-hidden bg-[#010308] select-none ${
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
       aria-label="Chapter 3: What Makes Us Special"
     >
-      {/* Full-viewport rotatable stargazing night sky */}
       <canvas ref={skyCanvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
 
-      {/* Gentle eyepiece surround vignette so surrounding sky peeks faintly around the brass barrel */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 20%, rgba(1,4,10,0.62) 52%, rgba(1,3,8,0.88) 100%)',
+            'radial-gradient(circle at 50% 44%, rgba(0,0,0,0) 22%, rgba(1,3,8,0.65) 55%, rgba(1,2,6,0.9) 100%)',
         }}
       />
 
@@ -367,38 +510,70 @@ export function Chapter3Constellations({
         tone="soft"
       />
 
+      {showFinalReveal && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="max-w-lg text-center px-6 animate-blur-in">
+            {revealPhase >= 1 && (
+              <div className="animate-rise-fade">
+                <Star className="mx-auto h-12 w-12 text-[#ffe8a8] mb-4" />
+                <p className="font-display text-2xl sm:text-3xl text-white mb-4">
+                  Out of all the stars in this universe
+                </p>
+              </div>
+            )}
+            {revealPhase >= 2 && (
+              <p className="font-display text-xl sm:text-2xl text-[#8ef0d6] mb-4 animate-rise-fade" style={{ animationDelay: '0.3s' }}>
+                somehow, we found each other.
+              </p>
+            )}
+            {revealPhase >= 3 && (
+              <p className="text-base sm:text-lg text-[#c6eae4] leading-relaxed mb-6 animate-rise-fade" style={{ animationDelay: '0.6s' }}>
+                And maybe that's what makes us special. Not that we're perfect, but that we're two different people who created something that is ours.
+              </p>
+            )}
+            {revealPhase >= 4 && (
+              <button
+                type="button"
+                onClick={closeFinalReveal}
+                className="inline-flex items-center gap-2 rounded-full border border-[#7be8cb]/50 bg-[#7be8cb]/15 px-6 py-3 text-sm text-[#eafff9] hover:bg-[#7be8cb]/25 cursor-pointer animate-rise-fade"
+                style={{ animationDelay: '0.9s' }}
+              >
+                Continue exploring
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="relative z-10 flex flex-1 flex-col items-center justify-between px-4 sm:px-8 pb-6 pt-1 pointer-events-none overflow-y-auto quiet-scroll">
         <div className="text-center animate-rise-fade">
-          <p className="text-[11px] tracking-[0.2em] text-[#8beed3]/82 uppercase">
+          <p className="text-[11px] tracking-[0.2em] text-[#8beed3]/85 uppercase">
             Chapter III · What Makes Us Special
           </p>
           <p className="mx-auto mt-1 max-w-md text-xs text-[#c2dbd7]/80">
-            Drag the sky or rotate the telescope to find each constellation, then join the dots and name it.
+            {data.intro}
           </p>
         </div>
 
-        {/* Rotatable Brass-and-Obsidian Stargazing Telescope Eyepiece */}
         <div className="my-2 flex flex-col items-center pointer-events-auto">
           <div className="relative flex items-center justify-center gap-3 sm:gap-6">
-            {/* Left Slew Button */}
             <button
               type="button"
-              onClick={() => rotateBy(-28, 0)}
+              onClick={() => rotateBy(-30, 0)}
               aria-label="Rotate telescope west"
               className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#c7ab76]/30 bg-[#050c18]/78 text-[#e8d6b3] transition-all hover:border-[#e6cb94]/60 hover:bg-[#0e1b2d]/90 cursor-pointer"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            {/* Telescope Optical Barrel Assembly */}
             <div className="relative flex items-center justify-center">
-              {/* Outer Rotating Azimuth Degree Ring */}
               <svg
                 viewBox="0 0 380 380"
                 aria-hidden="true"
-                className="pointer-events-none absolute h-[328px] w-[328px] sm:h-[388px] sm:w-[388px]"
+                className="pointer-events-none absolute h-[300px] w-[300px] sm:h-[360px] sm:w-[360px]"
                 style={{
-                  transform: `rotate(${-viewAngles.az * 1.15}deg)`,
+                  transform: `rotate(${-viewAngles.az * 1.1}deg)`,
                   transition: isDragging ? 'none' : 'transform 120ms linear',
                 }}
               >
@@ -430,7 +605,6 @@ export function Chapter3Constellations({
                 })}
               </svg>
 
-              {/* Top fixed North bearing triangle indicator */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center"
@@ -438,16 +612,14 @@ export function Chapter3Constellations({
                 <span className="h-0 w-0 border-x-[5px] border-t-[7px] border-x-transparent border-t-[#e5c994]/90" />
               </div>
 
-              {/* Brass & Obsidian Eyepiece Housing */}
               <div
-                className="relative h-[284px] w-[284px] sm:h-[336px] sm:w-[336px] rounded-full p-2.5 shadow-[0_32px_90px_rgba(0,0,0,0.92),0_0_64px_rgba(123,232,203,0.14)]"
+                className="relative h-[260px] w-[260px] sm:h-[310px] sm:w-[310px] rounded-full p-2.5 shadow-[0_32px_90px_rgba(0,0,0,0.92),0_0_64px_rgba(123,232,203,0.14)]"
                 style={{
                   background:
                     'linear-gradient(145deg, #7c643f 0%, #2b241b 34%, #11151d 68%, #675234 100%)',
                 }}
               >
                 <div className="relative h-full w-full overflow-hidden rounded-full border border-[#8cf2d5]/26 bg-transparent shadow-[inset_0_0_46px_rgba(0,0,0,0.9)]">
-                  {/* Subtle optical glass depth & aurora tint inside lens */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0"
@@ -457,7 +629,6 @@ export function Chapter3Constellations({
                     }}
                   />
 
-                  {/* Live Starfield Constellations Moving Inside the Eyepiece */}
                   <svg
                     viewBox="0 0 400 400"
                     className="relative z-10 h-full w-full"
@@ -472,7 +643,6 @@ export function Chapter3Constellations({
                       </radialGradient>
                     </defs>
 
-                    {/* Fine etched astronomical reticle */}
                     <circle cx="200" cy="200" r="184" fill="none" stroke="rgba(195,228,225,0.14)" strokeWidth="1" />
                     <circle
                       cx="200"
@@ -488,7 +658,6 @@ export function Chapter3Constellations({
                     <line x1="200" y1="188" x2="200" y2="196" stroke="rgba(220,240,235,0.28)" strokeWidth="1" />
                     <line x1="200" y1="204" x2="200" y2="212" stroke="rgba(220,240,235,0.28)" strokeWidth="1" />
 
-                    {/* Project every constellation so you literally spot neighboring stars panning in and out */}
                     {projectedConstellations.map((pc) => {
                       const isActive = pc.id === active.id;
                       const pcSeq = clickedOrder[pc.id] ?? [];
@@ -496,7 +665,6 @@ export function Chapter3Constellations({
 
                       return (
                         <g key={pc.id}>
-                          {/* Revealed canonical constellation lines */}
                           {pcRevealed &&
                             pc.links.map(([a, b], idx) => {
                               const sa = pc.lensStars[a];
@@ -515,7 +683,6 @@ export function Chapter3Constellations({
                               );
                             })}
 
-                          {/* User-drawn dot-to-dot lines */}
                           {!pcRevealed &&
                             pcSeq.slice(0, -1).map((fromIdx, i) => {
                               const sa = pc.lensStars[fromIdx];
@@ -535,7 +702,6 @@ export function Chapter3Constellations({
                               );
                             })}
 
-                          {/* Interactive Star Dots */}
                           {pc.lensStars.map((s, sIdx) => {
                             const connected = pcSeq.includes(sIdx) || pcRevealed;
                             return (
@@ -583,7 +749,6 @@ export function Chapter3Constellations({
                     })}
                   </svg>
 
-                  {/* Soft lens glass sheen & subtle chromatic rim */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 rounded-full"
@@ -597,10 +762,9 @@ export function Chapter3Constellations({
               </div>
             </div>
 
-            {/* Right Slew Button */}
             <button
               type="button"
-              onClick={() => rotateBy(28, 0)}
+              onClick={() => rotateBy(30, 0)}
               aria-label="Rotate telescope east"
               className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#c7ab76]/30 bg-[#050c18]/78 text-[#e8d6b3] transition-all hover:border-[#e6cb94]/60 hover:bg-[#0e1b2d]/90 cursor-pointer"
             >
@@ -608,7 +772,6 @@ export function Chapter3Constellations({
             </button>
           </div>
 
-          {/* Live Telescope Bearing & Constellation Finder Buttons */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7ab76]/25 bg-[#050b16]/80 px-3 py-1 text-[11px] tabular-nums tracking-[0.08em] text-[#e5cfa4]/88">
               <Compass className="h-3 w-3" aria-hidden="true" />
@@ -617,17 +780,20 @@ export function Chapter3Constellations({
             </span>
 
             {data.constellations.map((c, idx) => {
-              const coord = CONSTELLATION_COORDS[idx] ?? CONSTELLATION_COORDS[0];
+              const coord = CONSTELLATION_COORDS[idx] ?? { az: (idx - 2.5) * 45, el: 0 };
               const isSelected = idx === lockInfo.idx && lockInfo.locked;
+              const isConstellationRevealed = Boolean(revealed[c.id]);
               return (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => slewTo(idx)}
-                  className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     isSelected
                       ? 'border border-[#7be8cb]/55 bg-[#7be8cb]/18 text-[#eafff9]'
-                      : 'border border-white/14 bg-[#050b16]/65 text-[#bdd3d6]/85 hover:border-white/30 hover:text-white'
+                      : isConstellationRevealed
+                        ? 'border border-[#7be8cb]/35 bg-[#7be8cb]/10 text-[#c6eae4]'
+                        : 'border border-white/14 bg-[#050b16]/65 text-[#bdd3d6]/85 hover:border-white/30 hover:text-white'
                   }`}
                 >
                   {coord.dirLabel} · {c.caption}
@@ -640,7 +806,7 @@ export function Chapter3Constellations({
                 <button
                   type="button"
                   onClick={() => setRevealed((prev) => ({ ...prev, [active.id]: true }))}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#050b16]/70 px-3.5 py-1 text-xs text-[#e3fff6] hover:bg-white/12 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#050b16]/70 px-3 py-1 text-xs text-[#e3fff6] hover:bg-white/12 cursor-pointer whitespace-nowrap"
                 >
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Join all dots
@@ -658,11 +824,21 @@ export function Chapter3Constellations({
                   Redraw
                 </button>
               ))}
+
+            {allRevealed && !showFinalReveal && (
+              <button
+                type="button"
+                onClick={triggerFinalReveal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#ffe8a8]/40 bg-[#ffe8a8]/10 px-3 py-1 text-xs text-[#fff8e8] hover:bg-[#ffe8a8]/20 cursor-pointer whitespace-nowrap"
+              >
+                <Moon className="h-3 w-3" aria-hidden="true" />
+                Our Universe
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Constellation Naming & Story Readout below Telescope */}
-        <div className="w-full max-w-xl text-center pointer-events-auto min-h-[108px]">
+        <div className="w-full max-w-xl text-center pointer-events-auto min-h-[120px]">
           {lockInfo.locked ? (
             <>
               <div className="mx-auto max-w-sm">
@@ -674,7 +850,7 @@ export function Chapter3Constellations({
                   value={nameDraft}
                   onChange={(e) => handleSaveName(e.target.value)}
                   placeholder="Write a name for this constellation..."
-                  className="w-full border-b border-[#8ef0d6]/40 bg-transparent px-2 py-1.5 text-center font-display text-2xl sm:text-3xl text-[#f3fffc] placeholder:text-[#9cb9b6]/60 focus:border-[#8ef0d6] focus:outline-none"
+                  className="w-full border-b border-[#8ef0d6]/40 bg-transparent px-2 py-1.5 text-center font-display text-xl sm:text-2xl text-[#f3fffc] placeholder:text-[#9cb9b6]/60 focus:border-[#8ef0d6] focus:outline-none"
                 />
               </div>
 
@@ -704,7 +880,7 @@ export function Chapter3Constellations({
                         Add photo
                       </button>
                     )}
-                    <p className="text-sm sm:text-[15px] leading-[1.72] text-[#d6ebe9] whitespace-pre-line drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+                    <p className="text-sm sm:text-[15px] leading-[1.75] text-[#d6ebe9] whitespace-pre-line drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                       {active.reflection}
                     </p>
                   </div>
@@ -717,7 +893,7 @@ export function Chapter3Constellations({
             </>
           ) : (
             <p className="pt-4 font-display text-lg italic text-[#bed6d8]/75">
-              Keep rotating the telescope — or tap NW, N, or NE above to aim at a constellation.
+              Keep rotating the telescope — or tap the direction buttons to aim at a constellation.
             </p>
           )}
         </div>

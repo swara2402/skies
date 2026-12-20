@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImagePlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ASSETS } from '../../data/defaultStory';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
@@ -8,7 +8,6 @@ interface Chapter1StorybookProps {
   data: SkiesStoryData['chapter1'];
   onReturnToRoad: () => void;
   onSelectChapter: (id: ChapterId) => void;
-  onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
 }
@@ -26,21 +25,56 @@ const GOLDEN_MOTES = [
   { left: '71%', bottom: '40%', size: 3.5, delay: '3.6s', dur: '5.3s', drift: '-12px' },
 ];
 
+const FINAL_STARS = [
+  { left: '15%', top: '20%', size: 2, delay: '0s' },
+  { left: '25%', top: '35%', size: 1.5, delay: '0.3s' },
+  { left: '35%', top: '15%', size: 2.5, delay: '0.6s' },
+  { left: '50%', top: '25%', size: 3, delay: '0.9s' },
+  { left: '65%', top: '18%', size: 2, delay: '1.2s' },
+  { left: '75%', top: '40%', size: 1.5, delay: '1.5s' },
+  { left: '85%', top: '22%', size: 2, delay: '1.8s' },
+  { left: '20%', top: '60%', size: 1.5, delay: '0.5s' },
+  { left: '40%', top: '70%', size: 2, delay: '0.8s' },
+  { left: '60%', top: '65%', size: 1.5, delay: '1.1s' },
+  { left: '80%', top: '70%', size: 2, delay: '1.4s' },
+];
+
 export function Chapter1Storybook({
   data,
   onReturnToRoad,
   onSelectChapter,
-  onOpenEditor,
   audioOn,
   onToggleAudio,
 }: Chapter1StorybookProps) {
   const [isOpen, setIsOpen] = useState(false);
-  // Number of physical leaves turned past the cover (0 = viewing Leaf 0 front on right, pages.length = reached back cover)
   const [turnedCount, setTurnedCount] = useState(0);
   const [coverErr, setCoverErr] = useState(false);
+  const [showFinalTransition, setShowFinalTransition] = useState(false);
+  const [finalPhase, setFinalPhase] = useState(0);
 
   const pages = data.pages;
   const maxTurns = pages.length;
+
+  useEffect(() => {
+    if (turnedCount >= maxTurns - 1 && isOpen && !showFinalTransition) {
+      const timer = setTimeout(() => {
+        setShowFinalTransition(true);
+        setIsOpen(false);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [turnedCount, isOpen, maxTurns, showFinalTransition]);
+
+  useEffect(() => {
+    if (showFinalTransition && finalPhase === 0) {
+      const timer = setTimeout(() => setFinalPhase(1), 1200);
+      return () => clearTimeout(timer);
+    }
+    if (finalPhase === 1) {
+      const timer = setTimeout(() => setFinalPhase(2), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [showFinalTransition, finalPhase]);
 
   const turnNext = () => {
     if (!isOpen) {
@@ -54,6 +88,13 @@ export function Chapter1Storybook({
   };
 
   const turnPrev = () => {
+    if (showFinalTransition) {
+      setShowFinalTransition(false);
+      setFinalPhase(0);
+      setTurnedCount(maxTurns - 1);
+      setIsOpen(true);
+      return;
+    }
     if (!isOpen) return;
     if (turnedCount > 0) {
       setTurnedCount((c) => c - 1);
@@ -66,7 +107,7 @@ export function Chapter1Storybook({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') turnNext();
       else if (e.key === 'ArrowLeft') turnPrev();
-      else if ((e.key === 'Enter' || e.key === ' ') && !isOpen) {
+      else if ((e.key === 'Enter' || e.key === ' ') && !isOpen && !showFinalTransition) {
         e.preventDefault();
         setIsOpen(true);
       } else if (e.key === 'Escape' && isOpen) {
@@ -77,7 +118,6 @@ export function Chapter1Storybook({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // Render subtle golden dust motes rising out of the floating book
   const renderGoldenMotes = () => (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {GOLDEN_MOTES.map((m, i) => (
@@ -102,6 +142,98 @@ export function Chapter1Storybook({
     </div>
   );
 
+  const renderFinalStars = () => (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {FINAL_STARS.map((star, i) => (
+        <span
+          key={i}
+          style={
+            {
+              position: 'absolute',
+              left: star.left,
+              top: star.top,
+              width: star.size,
+              height: star.size,
+              borderRadius: '999px',
+              background: 'radial-gradient(circle, #ffffff 0%, #ffe4a8 50%, transparent 100%)',
+              boxShadow: '0 0 8px rgba(255, 230, 150, 0.8)',
+              animation: `starTwinkle 3s ease-in-out ${star.delay} infinite`,
+              opacity: finalPhase >= 1 ? 1 : 0,
+              transition: `opacity 1s ease-out ${star.delay}`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      <span
+        style={
+          {
+            position: 'absolute',
+            left: '50%',
+            top: '40%',
+            transform: 'translate(-50%, -50%)',
+            width: 6,
+            height: 6,
+            borderRadius: '999px',
+            background: 'radial-gradient(circle, #fff8dc 0%, #ffd700 40%, transparent 100%)',
+            boxShadow: '0 0 30px rgba(255, 215, 0, 0.9), 0 0 60px rgba(255, 200, 100, 0.5)',
+            animation: 'brightStarPulse 4s ease-in-out infinite',
+            opacity: finalPhase >= 1 ? 1 : 0,
+            transition: 'opacity 1.5s ease-out 0.5s',
+          } as React.CSSProperties
+        }
+      />
+    </div>
+  );
+
+  if (showFinalTransition) {
+    return (
+      <section
+        className="relative flex h-full w-full flex-col overflow-hidden"
+        style={{
+          background: finalPhase >= 1
+            ? 'radial-gradient(ellipse at 50% 50%, rgba(25, 20, 40, 0.95), #0a0812 100%)'
+            : 'radial-gradient(ellipse at 50% 48%, rgba(212, 152, 68, 0.2), rgba(20, 16, 26, 0.92) 48%, #04060e 100%)',
+          transition: 'background 1.5s ease-in-out',
+        }}
+        aria-label="Chapter 1: Final Moments"
+      >
+        <ChapterChrome
+          chapterId={1}
+          onReturnToRoad={onReturnToRoad}
+          onSelectChapter={onSelectChapter}
+          audioOn={audioOn}
+          onToggleAudio={onToggleAudio}
+          tone="soft"
+        />
+
+        {renderFinalStars()}
+
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 sm:px-8 pb-8 pt-1">
+          <div
+            className="text-center max-w-2xl mx-auto"
+            style={{
+              opacity: finalPhase >= 2 ? 1 : 0,
+              transform: finalPhase >= 2 ? 'translateY(0)' : 'translateY(20px)',
+              transition: 'all 1.2s ease-out',
+            }}
+          >
+            <p className="font-display text-xl sm:text-2xl leading-relaxed text-[#f0e6d0] mb-10 px-4">
+              Funny, isn't it? We were strangers once. And look how far a few conversations took us.
+            </p>
+            <button
+              type="button"
+              onClick={() => onSelectChapter(2)}
+              className="group inline-flex items-center gap-3 rounded-full border border-[#e8c682]/40 bg-[#e8c682]/10 px-8 py-4 text-sm font-medium text-[#fff5df] hover:bg-[#e8c682]/20 transition-all duration-300 cursor-pointer"
+            >
+              <span>Continue to Our Memories</span>
+              <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       className="relative flex h-full w-full flex-col overflow-hidden"
@@ -111,7 +243,6 @@ export function Chapter1Storybook({
       }}
       aria-label="Chapter 1: Where It All Began"
     >
-      {/* Distant quiet stars behind the floating tome */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-45"
@@ -125,14 +256,12 @@ export function Chapter1Storybook({
         chapterId={1}
         onReturnToRoad={onReturnToRoad}
         onSelectChapter={onSelectChapter}
-        onOpenEditor={onOpenEditor}
         audioOn={audioOn}
         onToggleAudio={onToggleAudio}
         tone="soft"
       />
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 sm:px-8 pb-8 pt-1 overflow-y-auto quiet-scroll">
-        {/* Quiet Header */}
         <div className="mb-5 sm:mb-7 text-center animate-rise-fade">
           <p className="text-xs tracking-[0.18em] text-[#e8c682]/85">Chapter I</p>
           <h1 className="font-display mt-1 text-3xl sm:text-5xl font-medium tracking-tight text-[#fff5df]">
@@ -140,9 +269,7 @@ export function Chapter1Storybook({
           </h1>
         </div>
 
-        {/* Floating Golden Book Stage */}
         <div className="relative flex w-full max-w-5xl flex-col items-center justify-center min-h-[420px] sm:min-h-[470px]">
-          {/* Soft warm light pool directly beneath floating book */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute bottom-6 h-12 w-72 sm:w-[460px] rounded-full transition-all duration-700"
@@ -154,7 +281,6 @@ export function Chapter1Storybook({
             }}
           />
 
-          {/* Volumetric golden light rays pouring upwards out of the book */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[78%] mx-auto max-w-xl transition-opacity duration-1000"
@@ -170,7 +296,6 @@ export function Chapter1Storybook({
           {renderGoldenMotes()}
 
           {!isOpen ? (
-            /* CLOSED ANCIENT FLOATING BOOK */
             <div
               className="relative flex flex-col items-center"
               style={{
@@ -185,7 +310,6 @@ export function Chapter1Storybook({
                 aria-label="Click to open the floating book"
                 style={{ transformStyle: 'preserve-3d' }}
               >
-                {/* Golden light bleeding out between aged page edges */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-2 top-3 bottom-3 w-5 rounded-r-md"
@@ -198,7 +322,6 @@ export function Chapter1Storybook({
                   }}
                 />
 
-                {/* Aged leather front cover */}
                 <div className="relative h-full w-full overflow-hidden rounded-r-xl rounded-l-sm border border-[#d6b36d]/45 shadow-[0_32px_70px_rgba(0,0,0,0.82),0_0_55px_rgba(235,180,76,0.28)] transition-transform duration-500 group-hover:scale-[1.03]">
                   {!coverErr ? (
                     <img
@@ -212,20 +335,17 @@ export function Chapter1Storybook({
                     <div className="h-full w-full bg-gradient-to-br from-[#2b2019] via-[#1c1614] to-[#110d0c]" />
                   )}
 
-                  {/* Warm antique brass corner brackets */}
                   <span aria-hidden="true" className="absolute right-2.5 top-2.5 h-6 w-6 border-r-2 border-t-2 border-[#e0be78]/70" />
                   <span aria-hidden="true" className="absolute right-2.5 bottom-2.5 h-6 w-6 border-r-2 border-b-2 border-[#e0be78]/70" />
                   <span aria-hidden="true" className="absolute left-3.5 top-2.5 h-6 w-6 border-l-2 border-t-2 border-[#e0be78]/45" />
                   <span aria-hidden="true" className="absolute left-3.5 bottom-2.5 h-6 w-6 border-l-2 border-b-2 border-[#e0be78]/45" />
 
-                  {/* Raised antique spine ridges */}
                   <div
                     aria-hidden="true"
                     className="absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#120d0a]/90 via-[#b0884c]/25 to-transparent"
                   />
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#130d09]/88 via-[#1f160f]/22 to-[#140e0b]/42" />
 
-                  {/* Embossed Gold Title */}
                   <div className="absolute inset-0 flex flex-col items-center justify-between p-7 text-center">
                     <span className="text-[10px] tracking-[0.26em] text-[#efd493]/85">Chapter I</span>
                     <div>
@@ -248,7 +368,6 @@ export function Chapter1Storybook({
               </button>
             </div>
           ) : (
-            /* OPEN 3D REAL PAGE-TURNING BOOK (with stacked real hinged leaves!) */
             <div className="w-full max-w-[880px] animate-scale-in">
               <div
                 className="relative mx-auto flex h-[390px] sm:h-[445px] w-full items-stretch justify-center rounded-2xl p-2 sm:p-3"
@@ -257,13 +376,11 @@ export function Chapter1Storybook({
                   animation: 'levitateBook 8.5s ease-in-out infinite',
                 }}
               >
-                {/* Aged dark leather backing board */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-2xl border border-[#c9a15a]/45 bg-gradient-to-b from-[#2c211a] via-[#1c1512] to-[#120d0b] shadow-[0_42px_90px_rgba(0,0,0,0.85),0_0_80px_rgba(242,190,92,0.28)]"
                 />
 
-                {/* Golden radiant seam glow spilling upward from the open center spine */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-24 z-20"
@@ -273,9 +390,7 @@ export function Chapter1Storybook({
                   }}
                 />
 
-                {/* Open Book Spread: Mobile shows clean single active leaf; Desktop shows true hinged 3D leaves */}
                 <div className="relative z-10 hidden md:block h-full w-1/2">
-                  {/* Static left foundation paper (dedication / opening flyleaf) */}
                   <div
                     onClick={turnPrev}
                     role="button"
@@ -308,12 +423,10 @@ export function Chapter1Storybook({
                   </div>
                 </div>
 
-                {/* Right-hand 3D Hinged Real Page Stack (Desktop) */}
                 <div
                   className="relative z-10 hidden md:block h-full w-1/2"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
-                  {/* Base back aged endpaper */}
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 rounded-r-lg shadow-[inset_22px_0_36px_rgba(62,42,18,0.28)]"
@@ -341,7 +454,6 @@ export function Chapter1Storybook({
                         }}
                         className="absolute inset-0 cursor-pointer select-none"
                       >
-                        {/* Front face (Right side when unturned) */}
                         <div
                           onClick={turnNext}
                           className="book-face absolute inset-0 rounded-r-lg p-9 flex flex-col justify-between border-l border-[#a88a5c]/35 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22),inset_-3px_0_8px_rgba(92,66,30,0.22)]"
@@ -382,17 +494,11 @@ export function Chapter1Storybook({
                                 )}
                               </figure>
                             ) : (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onOpenEditor();
-                                }}
-                                className="mt-4 clear-both flex w-full items-center gap-2 rounded border border-dashed border-[#8d6b3d]/45 bg-[#ecdcb8]/45 px-3 py-2 text-left text-[11px] text-[#5f472a] hover:bg-[#e5d0a3]/60 transition-colors cursor-pointer"
-                              >
-                                <ImagePlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                <span>Add photo &amp; description for this page</span>
-                              </button>
+                              <figure className="mt-4 clear-both">
+                                <div className="w-full h-28 rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 flex items-center justify-center">
+                                  <span className="text-[11px] text-[#6b5031] italic">Photo placeholder — add your image here</span>
+                                </div>
+                              </figure>
                             )}
                           </div>
                           <div className="flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
@@ -401,7 +507,6 @@ export function Chapter1Storybook({
                           </div>
                         </div>
 
-                        {/* Back face (Left side after turning) */}
                         <div
                           onClick={turnPrev}
                           className="book-face book-face-back absolute inset-0 rounded-l-lg p-9 flex flex-col justify-between border-r border-[#a88a5c]/35 shadow-[inset_-22px_0_34px_rgba(62,42,18,0.24)]"
@@ -435,7 +540,6 @@ export function Chapter1Storybook({
                   })}
                 </div>
 
-                {/* Mobile Single Folio Page with clean flip transition */}
                 <div className="relative z-10 flex md:hidden h-full w-full">
                   {(() => {
                     const pg = pages[Math.min(turnedCount, pages.length - 1)];
@@ -477,17 +581,11 @@ export function Chapter1Storybook({
                               )}
                             </figure>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenEditor();
-                              }}
-                              className="mt-3 flex w-full items-center gap-2 rounded border border-dashed border-[#8d6b3d]/45 bg-[#ecdcb8]/45 px-3 py-2 text-left text-[11px] text-[#5f472a] cursor-pointer"
-                            >
-                              <ImagePlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>Add photo &amp; description</span>
-                            </button>
+                            <figure className="mt-3">
+                              <div className="w-full h-24 rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 flex items-center justify-center">
+                                <span className="text-[11px] text-[#6b5031] italic">Photo placeholder</span>
+                              </div>
+                            </figure>
                           )}
                         </div>
                         <div className="flex items-center justify-between border-t border-[#a58657]/35 pt-3 text-xs text-[#6f5434]">
@@ -500,7 +598,6 @@ export function Chapter1Storybook({
                 </div>
               </div>
 
-              {/* Quiet Controls Beneath the Open Book */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
