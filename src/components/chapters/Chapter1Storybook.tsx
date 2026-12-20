@@ -223,10 +223,10 @@ export function Chapter1Storybook({
             </p>
             <button
               type="button"
-              onClick={() => onSelectChapter(2)}
+              onClick={onReturnToRoad}
               className="group inline-flex items-center gap-3 rounded-full border border-[#e8c682]/40 bg-[#e8c682]/10 px-8 py-4 text-sm font-medium text-[#fff5df] hover:bg-[#e8c682]/20 transition-all duration-300 cursor-pointer"
             >
-              <span>Continue to Our Memories</span>
+              <span>Return to the road</span>
               <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
             </button>
           </div>
