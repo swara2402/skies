@@ -138,7 +138,7 @@ export function Chapter7Possibility({
         {showSongLyrics && (
           <div
             id="chapter-seven-song-panel"
-            className="absolute right-0 top-12 w-[min( calc(100vw - 2rem), 21rem)] max-h-[min(70vh,34rem)] overflow-y-auto quiet-scroll rounded-2xl border border-[#d8c6a0]/30 bg-[#0a1024]/96 p-5 text-center shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+            className="absolute right-0 top-12 w-[min(21rem,calc(100vw-2rem))] max-h-[min(70vh,34rem)] overflow-y-auto quiet-scroll rounded-2xl border border-[#d8c6a0]/30 bg-[#0a1024]/96 p-5 text-center shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-xl"
           >
             <p className="font-display text-xl italic text-[#e8d7b2]">Under the Same Stars</p>
             <p className="mt-1 text-[10px] tracking-[0.16em] uppercase text-[#c6c3e2]/65">A little song from my heart</p>
