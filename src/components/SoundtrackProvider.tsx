@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 
 const TRACKS = Array.from({ length: 7 }, (_, index) => ({
   title: `Recording ${String(index + 1).padStart(2, '0')}`,
@@ -40,7 +39,6 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
-  const [error, setError] = useState(false);
 
   const loadAndPlay = useCallback(async (index: number) => {
     const audio = audioRef.current;
@@ -48,7 +46,6 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     const safeIndex = (index + TRACKS.length) % TRACKS.length;
     setCurrentTrack(safeIndex);
     setHasStarted(true);
-    setError(false);
     audio.src = TRACKS[safeIndex].src;
     audio.load();
     try {
@@ -56,7 +53,6 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
       setIsPlaying(true);
     } catch {
       setIsPlaying(false);
-      setError(true);
     }
   }, []);
 
@@ -74,10 +70,8 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     try {
       await audio.play();
       setIsPlaying(true);
-      setError(false);
     } catch {
       setIsPlaying(false);
-      setError(true);
     }
   }, [hasStarted, loadAndPlay]);
 
@@ -158,27 +152,9 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onError={() => {
-          setError(true);
           setIsPlaying(false);
         }}
       />
-      {hasStarted && (
-        <div className="fixed bottom-4 right-4 z-[70] flex items-center gap-2 rounded-full border border-white/15 bg-[#071127]/95 px-3 py-2 text-[#eef4ff] shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-sm">
-          <div className="min-w-0 max-w-[112px] sm:max-w-[150px]">
-            <p className="text-[9px] uppercase tracking-[0.16em] text-[#aebfdf]">Skies soundtrack</p>
-            <p className="truncate text-[11px] font-medium">{error ? 'Could not load recording' : TRACKS[currentTrack].title}</p>
-          </div>
-          <button type="button" onClick={previous} aria-label="Previous recording" className="rounded-full p-1.5 hover:bg-white/10">
-            <SkipBack className="h-3.5 w-3.5" />
-          </button>
-          <button type="button" onClick={toggle} aria-label={isPlaying ? 'Pause soundtrack' : 'Play soundtrack'} className="rounded-full bg-white/12 p-2 hover:bg-white/20">
-            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-          </button>
-          <button type="button" onClick={next} aria-label="Next recording" className="rounded-full p-1.5 hover:bg-white/10">
-            <SkipForward className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
     </SoundtrackContext.Provider>
   );
 }
