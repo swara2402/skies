@@ -20,7 +20,7 @@ export function RecordingListeningRoom() {
 
       <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
         <a
-          href="../"
+          href="/skies/"
           className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs text-[#d9e4fa] transition hover:border-white/30 hover:bg-white/[0.08]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
