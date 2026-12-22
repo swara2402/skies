@@ -25,7 +25,6 @@ import { Chapter5Eclipse } from './components/chapters/Chapter5Eclipse';
 import { Chapter6Promises } from './components/chapters/Chapter6Promises';
 import { Chapter7Possibility } from './components/chapters/Chapter7Possibility';
 import { TransitionCurtain } from './components/TransitionCurtain';
-import { RecordingListeningRoom } from './components/RecordingListeningRoom';
 import { CHAPTERS } from './data/defaultStory';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useStoryStore } from './hooks/useStoryStore';
