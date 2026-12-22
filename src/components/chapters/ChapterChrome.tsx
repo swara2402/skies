@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
+import { useSoundtrack } from '../SoundtrackProvider';
 
 interface ChapterChromeProps {
   chapterId: ChapterId;
@@ -12,16 +12,6 @@ interface ChapterChromeProps {
   tone?: 'dark' | 'soft';
 }
 
-const CHAPTER_SONGS: Record<ChapterId, { title: string; src: string }> = {
-  1: { title: 'Recording 01', src: import.meta.env.BASE_URL + 'chapter-01-saibo.opus' },
-  2: { title: 'Recording 02', src: import.meta.env.BASE_URL + 'chapter-02-prem-ki-naiyya.opus' },
-  3: { title: 'Recording 03', src: import.meta.env.BASE_URL + 'chapter-03-lat-lagayee.opus' },
-  4: { title: 'Recording 04', src: import.meta.env.BASE_URL + 'chapter-04-kaun-tujhe.opus' },
-  5: { title: 'Recording 05', src: import.meta.env.BASE_URL + 'chapter-05-agar-tum-saath-ho.opus' },
-  6: { title: 'Recording 06', src: import.meta.env.BASE_URL + 'chapter-06-tere-liye.opus' },
-  7: { title: 'Recording 07', src: import.meta.env.BASE_URL + 'chapter-07-dil-diyan-gallan.opus' },
-};
-
 export function ChapterChrome({
   chapterId,
   onReturnToRoad,
@@ -30,30 +20,16 @@ export function ChapterChrome({
   tone = 'dark',
 }: ChapterChromeProps) {
   const meta = CHAPTERS.find((c) => c.id === chapterId)!;
-  const song = CHAPTER_SONGS[chapterId];
-  const songRef = useRef<HTMLAudioElement | null>(null);
-  const [songPlaying, setSongPlaying] = useState(false);
-  const [songError, setSongError] = useState(false);
+  const { currentTrack, currentTitle, isPlaying, toggle, play } = useSoundtrack();
+  const chapterTrack = chapterId - 1;
+  const isThisChapterTrack = currentTrack === chapterTrack;
 
-  useEffect(() => {
-    return () => {
-      songRef.current?.pause();
-    };
-  }, []);
-
-  const toggleSong = async () => {
-    const audio = songRef.current;
-    if (!audio || songError) return;
-    if (!audio.paused) {
-      audio.pause();
+  const handleSongClick = () => {
+    if (isThisChapterTrack) {
+      toggle();
       return;
     }
-    try {
-      await audio.play();
-    } catch {
-      setSongError(true);
-      setSongPlaying(false);
-    }
+    void play();
   };
 
   const surfaceBtn =
@@ -79,28 +55,15 @@ export function ChapterChrome({
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <audio
-          ref={songRef}
-          src={song.src}
-          preload="none"
-          onPlay={() => setSongPlaying(true)}
-          onPause={() => setSongPlaying(false)}
-          onEnded={() => setSongPlaying(false)}
-          onError={() => {
-            setSongError(true);
-            setSongPlaying(false);
-          }}
-        />
         <button
           type="button"
-          onClick={toggleSong}
-          disabled={songError}
-          aria-label={songError ? `${song.title} could not be loaded` : `${songPlaying ? 'Pause' : 'Play'} ${song.title}`}
-          title={songError ? 'Recording could not be loaded' : song.title}
-          className={`inline-flex max-w-[116px] sm:max-w-none items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] sm:text-xs font-medium tracking-wide transition-colors duration-200 shrink-0 ${surfaceBtn} ${songError ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          onClick={handleSongClick}
+          aria-label={isThisChapterTrack && isPlaying ? 'Pause soundtrack' : `Play ${currentTitle}`}
+          title={isThisChapterTrack ? currentTitle : 'Start the continuous soundtrack'}
+          className={`inline-flex max-w-[132px] sm:max-w-none items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] sm:text-xs font-medium tracking-wide transition-colors duration-200 shrink-0 cursor-pointer ${surfaceBtn}`}
         >
-          {songPlaying ? <Pause className="h-3.5 w-3.5 shrink-0" /> : <Play className="h-3.5 w-3.5 shrink-0" />}
-          <span className="truncate">{song.title}</span>
+          {isThisChapterTrack && isPlaying ? <Pause className="h-3.5 w-3.5 shrink-0" /> : <Play className="h-3.5 w-3.5 shrink-0" />}
+          <span className="truncate">{isThisChapterTrack ? currentTitle : 'Play soundtrack'}</span>
         </button>
 
         <button
