@@ -30,10 +30,12 @@ import { useReducedMotion } from './hooks/useReducedMotion';
 import { useStoryStore } from './hooks/useStoryStore';
 import type { ChapterId, ChapterMeta } from './types/story';
 import { audioEngine } from './utils/audioEngine';
+import { useSoundtrack } from './components/SoundtrackProvider';
 
 export default function App() {
   const reducedMotion = useReducedMotion();
   const { story, updateStory } = useStoryStore();
+  const { play: playSoundtrack } = useSoundtrack();
 
   const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
   const [lastVisitedChapterId, setLastVisitedChapterId] = useState<ChapterId | null>(null);
@@ -164,9 +166,12 @@ export default function App() {
   );
 
   const handleBeginJourney = useCallback(() => {
+    // Start the first recording directly inside the user's click gesture.
+    // The remaining chapter recordings advance automatically from the shared player.
+    void playSoundtrack();
     setIntroVisible(false);
     setTargetProgress(CHAPTERS[0].roadStop);
-  }, []);
+  }, [playSoundtrack]);
 
   // Keyboard shortcut 'H' toggles Cinema/Zen HUD collapse on the road screen
   useEffect(() => {
