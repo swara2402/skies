@@ -349,3 +349,26 @@ body,
   backface-visibility: hidden;
   animation: eclipseLetterFold 420ms cubic-bezier(0.55, 0, 0.8, 0.2) both;
 }
+
+
+/* Chapter VII: keep the letter visible while it folds shut, then reseals. */
+@keyframes possibilityLetterFoldOut {
+  0% { opacity: 1; transform: perspective(1800px) rotateX(0deg) scaleY(1); transform-origin: top center; filter: blur(0); }
+  35% { opacity: 1; transform: perspective(1800px) rotateX(-18deg) scaleY(0.78); transform-origin: top center; }
+  100% { opacity: 0; transform: perspective(1800px) rotateX(-88deg) scaleY(0.12) translateY(-24px); transform-origin: top center; filter: blur(2px); }
+}
+@keyframes possibilityLetterUnfoldIn {
+  0% { opacity: 0; transform: perspective(1800px) rotateX(-82deg) scaleY(0.16) translateY(-24px); transform-origin: top center; filter: blur(2px); }
+  65% { opacity: 1; transform: perspective(1800px) rotateX(7deg) scaleY(1.02); transform-origin: top center; filter: blur(0); }
+  100% { opacity: 1; transform: perspective(1800px) rotateX(0deg) scaleY(1); transform-origin: top center; }
+}
+.possibility-letter-fold-out {
+  transform-origin: top center;
+  backface-visibility: hidden;
+  animation: possibilityLetterFoldOut 900ms cubic-bezier(0.65, 0, 0.85, 0.25) both;
+}
+.possibility-letter-unfold-in {
+  transform-origin: top center;
+  backface-visibility: hidden;
+  animation: possibilityLetterUnfoldIn 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
