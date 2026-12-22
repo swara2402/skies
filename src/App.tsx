@@ -25,6 +25,7 @@ import { Chapter5Eclipse } from './components/chapters/Chapter5Eclipse';
 import { Chapter6Promises } from './components/chapters/Chapter6Promises';
 import { Chapter7Possibility } from './components/chapters/Chapter7Possibility';
 import { TransitionCurtain } from './components/TransitionCurtain';
+import { RecordingListeningRoom } from './components/RecordingListeningRoom';
 import { CHAPTERS } from './data/defaultStory';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useStoryStore } from './hooks/useStoryStore';
@@ -196,6 +197,10 @@ export default function App() {
     setIntroVisible(false);
     driveInputRef.current.steer = val;
   };
+
+  if (window.location.pathname.replace(/\\/+$/, '').endsWith('/listen')) {
+    return <RecordingListeningRoom />;
+  }
 
   return (
     <main className="relative h-full w-full overflow-hidden bg-[#040814] text-[#eef4ff]">
