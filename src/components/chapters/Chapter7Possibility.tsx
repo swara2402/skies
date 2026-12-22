@@ -13,7 +13,7 @@ interface Chapter7PossibilityProps {
   onToggleAudio: () => void;
 }
 
-type EnvelopeStage = 'sealed' | 'unsealing' | 'flap' | 'sliding' | 'reading';
+type EnvelopeStage = 'sealed' | 'unsealing' | 'flap' | 'sliding' | 'reading' | 'folding';
 
 export function Chapter7Possibility({
   data,
@@ -58,9 +58,11 @@ export function Chapter7Possibility({
   };
 
   const foldLetterBack = () => {
+    if (stage !== 'reading') return;
     clearTimers();
     setShowQuestion(false);
-    setStage('sealed');
+    setStage('folding');
+    timersRef.current.push(window.setTimeout(() => setStage('sealed'), 900));
   };
 
   const toggleSong = async () => {
@@ -82,7 +84,7 @@ export function Chapter7Possibility({
   const isSealBroken = stage !== 'sealed';
   const isFlapOpen = stage === 'flap' || stage === 'sliding' || stage === 'reading';
   const isLetterSliding = stage === 'sliding';
-  const isReading = stage === 'reading';
+  const isReading = stage === 'reading' || stage === 'folding';
 
   return (
     <section
@@ -370,7 +372,7 @@ export function Chapter7Possibility({
           </div>
         ) : (
           /* Fully Unfolded Handmade Letter with Optional Real Photo Enclosure & Paced Question */
-          <div className="w-full max-w-2xl max-h-[calc(100vh-7rem)] overflow-y-auto quiet-scroll space-y-6 animate-blur-in">
+          <div className={`w-full max-w-2xl max-h-[calc(100vh-7rem)] overflow-y-auto quiet-scroll space-y-6 ${stage === 'folding' ? 'possibility-letter-fold-out' : 'animate-blur-in possibility-letter-unfold-in'}`}>
             <article className="storybook-letter-paper relative rounded-2xl px-7 py-9 sm:px-12 sm:py-12 shadow-[0_40px_100px_rgba(0,0,0,0.68)] border border-[#e3d7c3]/50">
               {/* Subtle realistic paper fold crease lines */}
               <div
@@ -490,7 +492,8 @@ export function Chapter7Possibility({
                 <button
                   type="button"
                   onClick={foldLetterBack}
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                  disabled={stage === 'folding'}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Fold &amp; re-seal letter
