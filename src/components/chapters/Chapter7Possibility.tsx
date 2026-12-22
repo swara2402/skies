@@ -369,7 +369,7 @@ export function Chapter7Possibility({
               <div className="mx-auto mt-7 w-full max-w-md rounded-2xl border border-[#d8c6a0]/25 bg-[linear-gradient(145deg,rgba(255,255,255,0.075),rgba(255,255,255,0.025))] px-5 py-5 shadow-[0_14px_45px_rgba(0,0,0,0.22)]">
                 <audio
                   ref={songRef}
-                  src="/WhatsApp%20Audio%202026-12-16%20at%2019.44.48.mp3"
+                  src={`${import.meta.env.BASE_URL}WhatsApp%20Audio%202026-12-16%20at%2019.44.48.mp3`}
                   preload="metadata"
                   onPlay={() => setSongPlaying(true)}
                   onPause={() => setSongPlaying(false)}
