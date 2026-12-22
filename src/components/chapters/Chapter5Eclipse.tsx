@@ -389,15 +389,15 @@ export function Chapter5Eclipse({
         </div>
 
         {/* Floating story text & scrubbable shadow path anchored over the dark horizon */}
-        <div className="pointer-events-auto w-full max-w-4xl text-center">
-          <article key={active.id} className="animate-blur-in">
+        <div className="pointer-events-auto flex w-full flex-1 min-h-0 flex-col items-center text-center">
+          <article key={active.id} className="animate-blur-in w-full max-w-2xl max-h-[48vh] overflow-y-auto quiet-scroll px-3 sm:px-5">
             <p className="text-[11px] tracking-[0.18em] text-[#f0be96]/82">
               {active.phaseName} · {activePhaseIdx + 1} / {phases.length}
             </p>
             <h2 className="font-display mt-2 text-3xl sm:text-4xl lg:text-5xl font-medium text-[#fcf5ee] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
               {active.heading}
             </h2>
-            <p className="mx-auto mt-4 max-w-3xl text-sm sm:text-base lg:text-lg leading-[1.9] text-[#f0e7df]/95 whitespace-pre-line drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
+            <p className="mx-auto mt-4 w-full max-w-2xl text-sm sm:text-[15px] leading-[1.8] text-[#f0e7df]/95 whitespace-pre-line break-words drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
               {active.body}
             </p>
             {active.photoDataUrl ? (
@@ -417,7 +417,7 @@ export function Chapter5Eclipse({
           </article>
 
           {/* Continuous Eclipse Shadow Scrubbing Slider */}
-          <div className="mt-7 flex flex-col items-center gap-4">
+          <div className="mt-4 flex shrink-0 flex-col items-center gap-3">
             <div className="relative w-full max-w-md px-1">
               <label htmlFor="eclipse-slider" className="sr-only">
                 Move through the solar eclipse
