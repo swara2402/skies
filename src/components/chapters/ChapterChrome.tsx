@@ -1,5 +1,4 @@
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
-import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
 
 interface ChapterChromeProps {
@@ -18,7 +17,6 @@ export function ChapterChrome({
   onToggleAudio,
   tone = 'dark',
 }: ChapterChromeProps) {
-  const meta = CHAPTERS.find((c) => c.id === chapterId)!;
   const surfaceBtn =
     tone === 'soft'
       ? 'border border-white/20 bg-black/25 text-[#eef4ff] hover:bg-black/40 hover:border-white/35'
