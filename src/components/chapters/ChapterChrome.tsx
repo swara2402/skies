@@ -1,7 +1,6 @@
-import { ArrowLeft, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
-import { useSoundtrack } from '../SoundtrackProvider';
 
 interface ChapterChromeProps {
   chapterId: ChapterId;
@@ -20,18 +19,6 @@ export function ChapterChrome({
   tone = 'dark',
 }: ChapterChromeProps) {
   const meta = CHAPTERS.find((c) => c.id === chapterId)!;
-  const { currentTrack, currentTitle, isPlaying, toggle, play } = useSoundtrack();
-  const chapterTrack = chapterId - 1;
-  const isThisChapterTrack = currentTrack === chapterTrack;
-
-  const handleSongClick = () => {
-    if (isThisChapterTrack) {
-      toggle();
-      return;
-    }
-    void play();
-  };
-
   const surfaceBtn =
     tone === 'soft'
       ? 'border border-white/20 bg-black/25 text-[#eef4ff] hover:bg-black/40 hover:border-white/35'
@@ -55,17 +42,6 @@ export function ChapterChrome({
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={handleSongClick}
-          aria-label={isThisChapterTrack && isPlaying ? 'Pause soundtrack' : `Play ${currentTitle}`}
-          title={isThisChapterTrack ? currentTitle : 'Start the continuous soundtrack'}
-          className={`inline-flex max-w-[132px] sm:max-w-none items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] sm:text-xs font-medium tracking-wide transition-colors duration-200 shrink-0 cursor-pointer ${surfaceBtn}`}
-        >
-          {isThisChapterTrack && isPlaying ? <Pause className="h-3.5 w-3.5 shrink-0" /> : <Play className="h-3.5 w-3.5 shrink-0" />}
-          <span className="truncate">{isThisChapterTrack ? currentTitle : 'Play soundtrack'}</span>
-        </button>
-
         <button
           type="button"
           onClick={onToggleAudio}
