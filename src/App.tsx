@@ -197,10 +197,6 @@ export default function App() {
     driveInputRef.current.steer = val;
   };
 
-  if (new URLSearchParams(window.location.search).get('listen') === '1' || window.location.pathname.replace(/\\/+$/, '').endsWith('/listen')) {
-    return <RecordingListeningRoom />;
-  }
-
   return (
     <main className="relative h-full w-full overflow-hidden bg-[#040814] text-[#eef4ff]">
       {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
