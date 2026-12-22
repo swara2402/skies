@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 
 const TRACKS = Array.from({ length: 7 }, (_, index) => ({
   title: `Recording ${String(index + 1).padStart(2, '0')}`,
@@ -34,7 +35,7 @@ export function useSoundtrack() {
   return value;
 }
 
-export function SoundtrackProvider({ children }: { children: React.ReactNode }) {
+export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [currentTrack, setCurrentTrack] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -175,9 +176,6 @@ export function SoundtrackProvider({ children }: { children: React.ReactNode }) 
           </button>
           <button type="button" onClick={next} aria-label="Next recording" className="rounded-full p-1.5 hover:bg-white/10">
             <SkipForward className="h-3.5 w-3.5" />
-          </button>
-          <button type="button" onClick={pause} aria-label="Stop soundtrack" className="rounded-full p-1.5 text-[#aebfdf] hover:bg-white/10">
-            <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
