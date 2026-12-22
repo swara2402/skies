@@ -56,16 +56,6 @@ export function Chapter1Storybook({
   const maxTurns = pages.length;
 
   useEffect(() => {
-    if (turnedCount >= maxTurns - 1 && isOpen && !showFinalTransition) {
-      const timer = setTimeout(() => {
-        setShowFinalTransition(true);
-        setIsOpen(false);
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [turnedCount, isOpen, maxTurns, showFinalTransition]);
-
-  useEffect(() => {
     if (showFinalTransition && finalPhase === 0) {
       const timer = setTimeout(() => setFinalPhase(1), 1200);
       return () => clearTimeout(timer);
@@ -82,7 +72,13 @@ export function Chapter1Storybook({
       setTurnedCount(0);
       return;
     }
-    if (turningDirection || turnedCount >= maxTurns - 1) return;
+    if (turningDirection) return;
+    if (turnedCount >= maxTurns - 1) {
+      // Let the reader decide when to leave the final page.
+      setShowFinalTransition(true);
+      setIsOpen(false);
+      return;
+    }
     setTurningDirection('next');
     window.setTimeout(() => {
       setTurnedCount((c) => Math.min(c + 1, maxTurns - 1));
@@ -561,11 +557,10 @@ export function Chapter1Storybook({
                   </span>
                   <button
                     type="button"
-                    disabled={turnedCount >= pages.length - 1}
                     onClick={turnNext}
                     className="inline-flex items-center gap-1 rounded-full border border-[#e8c682]/45 bg-[#e8c682]/14 px-4 py-2 text-xs font-medium text-[#fff4d8] hover:bg-[#e8c682]/22 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
-                    Next Page
+                    {turnedCount >= pages.length - 1 ? 'Continue' : 'Next Page'}
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
