@@ -13,13 +13,13 @@ interface ChapterChromeProps {
 }
 
 const CHAPTER_SONGS: Record<ChapterId, { title: string; src: string }> = {
-  1: { title: 'Saibo', src: '/chapter-01-saibo.opus' },
-  2: { title: 'Prem Ki Naiyya', src: '/chapter-02-prem-ki-naiyya.opus' },
-  3: { title: 'Lat Lag Gayee', src: '/chapter-03-lat-lagayee.opus' },
-  4: { title: 'Kaun Tujhe', src: '/chapter-04-kaun-tujhe.opus' },
-  5: { title: 'Agar Tum Saath Ho', src: '/chapter-05-agar-tum-saath-ho.opus' },
-  6: { title: 'Tere Liye', src: '/chapter-06-tere-liye.opus' },
-  7: { title: 'Dil Diyan Gallan', src: '/chapter-07-dil-diyan-gallan.opus' },
+  1: { title: 'Recording 01', src: '/chapter-01-saibo.opus' },
+  2: { title: 'Recording 02', src: '/chapter-02-prem-ki-naiyya.opus' },
+  3: { title: 'Recording 03', src: '/chapter-03-lat-lagayee.opus' },
+  4: { title: 'Recording 04', src: '/chapter-04-kaun-tujhe.opus' },
+  5: { title: 'Recording 05', src: '/chapter-05-agar-tum-saath-ho.opus' },
+  6: { title: 'Recording 06', src: '/chapter-06-tere-liye.opus' },
+  7: { title: 'Recording 07', src: '/chapter-07-dil-diyan-gallan.opus' },
 };
 
 export function ChapterChrome({
@@ -96,7 +96,7 @@ export function ChapterChrome({
           onClick={toggleSong}
           disabled={songError}
           aria-label={songError ? `${song.title} could not be loaded` : `${songPlaying ? 'Pause' : 'Play'} ${song.title}`}
-          title={songError ? 'Song could not be loaded' : song.title}
+          title={songError ? 'Recording could not be loaded' : song.title}
           className={`inline-flex max-w-[116px] sm:max-w-none items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] sm:text-xs font-medium tracking-wide transition-colors duration-200 shrink-0 ${surfaceBtn} ${songError ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
           {songPlaying ? <Pause className="h-3.5 w-3.5 shrink-0" /> : <Play className="h-3.5 w-3.5 shrink-0" />}
