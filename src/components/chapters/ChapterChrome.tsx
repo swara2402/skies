@@ -35,12 +35,6 @@ export function ChapterChrome({
         <span>Return to Road</span>
       </button>
 
-      <div className="hidden md:flex items-center gap-2.5 text-xs tracking-[0.06em] text-[#c7d5f0]/80 min-w-0">
-        <span className="font-display text-sm italic text-[#e8e2ff]">{meta.roman}</span>
-        <span aria-hidden="true" className="opacity-45">·</span>
-        <span className="truncate font-medium text-[#eef4ff]/90">{meta.title}</span>
-      </div>
-
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
