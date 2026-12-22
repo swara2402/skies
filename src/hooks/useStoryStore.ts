@@ -56,10 +56,9 @@ function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
     chapter4: {
       ...DEFAULT_STORY.chapter4,
       ...parsed.chapter4,
-      paragraphs:
-        Array.isArray(parsed.chapter4?.paragraphs) && parsed.chapter4.paragraphs.length > 0
-          ? parsed.chapter4.paragraphs
-          : DEFAULT_STORY.chapter4.paragraphs,
+      // Chapter IV's approved letter is canonical; do not let older browser
+      // storage overwrite the updated six-paragraph version.
+      paragraphs: DEFAULT_STORY.chapter4.paragraphs,
     },
     chapter5: {
       ...DEFAULT_STORY.chapter5,
