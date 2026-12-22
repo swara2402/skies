@@ -19,7 +19,7 @@ import {
 import { ArcticRoadScene } from './components/ArcticRoadScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
-import { Chapter3Constellations } from './components/chapters/Chapter3Constellations';
+import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
 import { Chapter4Moon } from './components/chapters/Chapter4Moon';
 import { Chapter5Eclipse } from './components/chapters/Chapter5Eclipse';
 import { Chapter6Promises } from './components/chapters/Chapter6Promises';
@@ -471,21 +471,8 @@ export default function App() {
           onToggleAudio={toggleAudio}
         />
       ) : activeChapter === 3 ? (
-        <Chapter3Constellations
-          data={story.chapter3}
-          onUpdateConstellationTitle={(id, title) =>
-            updateStory((prev) => ({
-              ...prev,
-              chapter3: {
-                ...prev.chapter3,
-                constellations: prev.chapter3.constellations.map((c) =>
-                  c.id === id ? { ...c, title } : c,
-                ),
-              },
-            }))
-          }
+        <Chapter3Chaos
           onReturnToRoad={returnToRoad}
-          onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
