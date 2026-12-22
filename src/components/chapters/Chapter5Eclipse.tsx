@@ -394,10 +394,10 @@ export function Chapter5Eclipse({
             <p className="text-[11px] tracking-[0.18em] text-[#f0be96]/82">
               {active.phaseName} · {activePhaseIdx + 1} / {phases.length}
             </p>
-            <h2 className="font-display mt-2 text-4xl sm:text-5xl lg:text-6xl font-medium text-[#fcf5ee] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+            <h2 className="font-display mt-2 text-3xl sm:text-4xl lg:text-5xl font-medium text-[#fcf5ee] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
               {active.heading}
             </h2>
-            <p className="mx-auto mt-4 max-w-3xl text-base sm:text-lg lg:text-[19px] leading-[1.9] text-[#f0e7df]/95 whitespace-pre-line drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
+            <p className="mx-auto mt-4 max-w-3xl text-sm sm:text-base lg:text-lg leading-[1.9] text-[#f0e7df]/95 whitespace-pre-line drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
               {active.body}
             </p>
             {active.photoDataUrl ? (
