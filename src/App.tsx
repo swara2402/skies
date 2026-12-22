@@ -198,7 +198,7 @@ export default function App() {
     driveInputRef.current.steer = val;
   };
 
-  if (window.location.pathname.replace(/\\/+$/, '').endsWith('/listen')) {
+  if (new URLSearchParams(window.location.search).get('listen') === '1' || window.location.pathname.replace(/\\/+$/, '').endsWith('/listen')) {
     return <RecordingListeningRoom />;
   }
 
