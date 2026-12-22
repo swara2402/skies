@@ -13,13 +13,13 @@ interface ChapterChromeProps {
 }
 
 const CHAPTER_SONGS: Record<ChapterId, { title: string; src: string }> = {
-  1: { title: 'Recording 01', src: '/chapter-01-saibo.opus' },
-  2: { title: 'Recording 02', src: '/chapter-02-prem-ki-naiyya.opus' },
-  3: { title: 'Recording 03', src: '/chapter-03-lat-lagayee.opus' },
-  4: { title: 'Recording 04', src: '/chapter-04-kaun-tujhe.opus' },
-  5: { title: 'Recording 05', src: '/chapter-05-agar-tum-saath-ho.opus' },
-  6: { title: 'Recording 06', src: '/chapter-06-tere-liye.opus' },
-  7: { title: 'Recording 07', src: '/chapter-07-dil-diyan-gallan.opus' },
+  1: { title: 'Recording 01', src: `${import.meta.env.BASE_URL}chapter-01-saibo.opus' },
+  2: { title: 'Recording 02', src: `${import.meta.env.BASE_URL}chapter-02-prem-ki-naiyya.opus' },
+  3: { title: 'Recording 03', src: `${import.meta.env.BASE_URL}chapter-03-lat-lagayee.opus' },
+  4: { title: 'Recording 04', src: `${import.meta.env.BASE_URL}chapter-04-kaun-tujhe.opus' },
+  5: { title: 'Recording 05', src: `${import.meta.env.BASE_URL}chapter-05-agar-tum-saath-ho.opus' },
+  6: { title: 'Recording 06', src: `${import.meta.env.BASE_URL}chapter-06-tere-liye.opus' },
+  7: { title: 'Recording 07', src: `${import.meta.env.BASE_URL}chapter-07-dil-diyan-gallan.opus' },
 };
 
 export function ChapterChrome({
