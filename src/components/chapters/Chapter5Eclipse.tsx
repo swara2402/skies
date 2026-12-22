@@ -44,12 +44,24 @@ export function Chapter5Eclipse({
   const smoothProgressRef = useRef<number>(PHASE_ANCHORS[0]);
 
   const [progress, setProgress] = useState<number>(PHASE_ANCHORS[0]);
+  const [displayedPhaseIdx, setDisplayedPhaseIdx] = useState(0);
+  const [isFolding, setIsFolding] = useState(false);
   const phases = data.phases;
 
   // Mistakes stay with the eclipse; the apology begins as the sunlight returns.
   const activePhaseIdx = useMemo(() => (progress < 0.72 ? 0 : 1), [progress]);
+  const active = phases[displayedPhaseIdx] ?? phases[0];
 
-  const active = phases[activePhaseIdx] ?? phases[0];
+  // Fold the current letter away before unfolding the next one.
+  useEffect(() => {
+    if (activePhaseIdx === displayedPhaseIdx) return;
+    setIsFolding(true);
+    const timer = window.setTimeout(() => {
+      setDisplayedPhaseIdx(activePhaseIdx);
+      setIsFolding(false);
+    }, 420);
+    return () => window.clearTimeout(timer);
+  }, [activePhaseIdx, displayedPhaseIdx]);
 
   const stars = useMemo(() => {
     const rand = mulberry32(20240408);
@@ -379,49 +391,42 @@ export function Chapter5Eclipse({
         tone="soft"
       />
 
-      {/* Quiet Header Floating Near Top */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-5 px-5 sm:px-8 pb-7 pt-2 pointer-events-none">
-        <div className="text-center animate-rise-fade">
-          <p className="text-[11px] tracking-[0.2em] text-[#f2c49e]/82 uppercase">
-            Chapter V · My Mistakes &amp; I&apos;m Sorry
-          </p>
-          <p className="mx-auto mt-1 max-w-lg text-xs text-[#e0d3c8]/72">{data.intro}</p>
-        </div>
+      {/* Quiet chapter heading stays in the open sky, above the eclipse. */}
+      <div className="pointer-events-none absolute inset-x-0 top-5 z-10 px-5 text-center animate-rise-fade">
+        <p className="text-[11px] tracking-[0.2em] text-[#f2c49e]/82 uppercase">
+          Chapter V · My Mistakes &amp; I&apos;m Sorry
+        </p>
+        <p className="mx-auto mt-1 max-w-lg text-xs text-[#e0d3c8]/72">{data.intro}</p>
+      </div>
 
-        {/* Floating story text & scrubbable shadow path anchored over the dark horizon */}
-        <div className="pointer-events-auto flex w-full flex-1 min-h-0 flex-col items-center text-center">
-          <article key={active.id} className="animate-blur-in w-full max-w-2xl max-h-[48vh] overflow-y-auto quiet-scroll px-3 sm:px-5">
-            <p className="text-[11px] tracking-[0.18em] text-[#f0be96]/82">
-              {active.phaseName} · {activePhaseIdx + 1} / {phases.length}
+      {/* The eclipse owns the upper sky; the letter lives in its own space below it. */}
+      <div className="absolute inset-x-0 bottom-0 z-10 flex h-[45%] min-h-[250px] flex-col items-center border-t border-[#f2c39d]/15 bg-gradient-to-b from-[#090811]/88 via-[#080811]/96 to-[#05050c] px-4 pb-5 pt-4 shadow-[0_-24px_70px_rgba(0,0,0,0.24)] sm:px-8">
+        <div className="pointer-events-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center text-center">
+          <div
+            key={active.id}
+            className={`w-full min-h-0 flex-1 overflow-y-auto quiet-scroll px-2 sm:px-5 ${isFolding ? 'eclipse-letter-fold' : 'eclipse-letter-unfold'}`}
+          >
+            <p className="text-[10px] tracking-[0.2em] text-[#f0be96]/82">
+              {active.phaseName} · {displayedPhaseIdx + 1} / {phases.length}
             </p>
-            <h2 className="font-display mt-2 text-3xl sm:text-4xl lg:text-5xl font-medium text-[#fcf5ee] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+            <h2 className="font-display mt-1 text-3xl sm:text-4xl lg:text-[42px] font-medium text-[#fcf5ee] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
               {active.heading}
             </h2>
-            <p className="mx-auto mt-4 w-full max-w-2xl text-sm sm:text-[15px] leading-[1.8] text-[#f0e7df]/95 whitespace-pre-line break-words drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
+            <p className="mx-auto mt-2 w-full max-w-2xl whitespace-pre-line break-words text-[13px] sm:text-sm leading-[1.75] text-[#f0e7df]/95 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
               {active.body}
             </p>
             {active.photoDataUrl ? (
-              <figure className="mx-auto mt-4 flex max-w-md items-center justify-center gap-3 rounded-xl border border-[#f2c39d]/20 bg-[#0b0912]/65 p-2 text-left">
-                <img
-                  src={active.photoDataUrl}
-                  alt={active.photoCaption || active.heading}
-                  className="h-20 w-20 shrink-0 rounded-lg bg-[#0b0912] object-contain"
-                />
-                {active.photoCaption && (
-                  <figcaption className="text-xs italic leading-snug text-[#ebd8c8]/88">
-                    {active.photoCaption}
-                  </figcaption>
-                )}
+              <figure className="mx-auto mt-3 flex max-w-md items-center justify-center gap-3 rounded-xl border border-[#f2c39d]/20 bg-[#0b0912]/65 p-2 text-left">
+                <img src={active.photoDataUrl} alt={active.photoCaption || active.heading} className="h-16 w-16 shrink-0 rounded-lg bg-[#0b0912] object-contain" />
+                {active.photoCaption && <figcaption className="text-xs italic leading-snug text-[#ebd8c8]/88">{active.photoCaption}</figcaption>}
               </figure>
             ) : null}
-          </article>
+          </div>
 
-          {/* Continuous Eclipse Shadow Scrubbing Slider */}
-          <div className="mt-4 flex shrink-0 flex-col items-center gap-3">
-            <div className="relative w-full max-w-md px-1">
-              <label htmlFor="eclipse-slider" className="sr-only">
-                Move through the solar eclipse
-              </label>
+          {/* Shadow path and page controls remain beneath the letter, never over the eclipse. */}
+          <div className="mt-3 flex w-full shrink-0 flex-col items-center gap-2">
+            <div className="relative w-full max-w-sm px-1">
+              <label htmlFor="eclipse-slider" className="sr-only">Move through the solar eclipse</label>
               <input
                 id="eclipse-slider"
                 type="range"
@@ -430,28 +435,25 @@ export function Chapter5Eclipse({
                 step={0.005}
                 value={progress}
                 onChange={(e) => setProgress(parseFloat(e.target.value))}
-                className="h-2 w-full appearance-none rounded-full bg-white/25 accent-[#f2c39d] cursor-pointer"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25 accent-[#f2c39d]"
               />
             </div>
-
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"
-                disabled={activePhaseIdx === 0}
-                onClick={() => jumpToPhase(activePhaseIdx - 1)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-4 py-1.5 text-xs font-medium text-[#efe5dc] transition-colors hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                disabled={activePhaseIdx === 0 || isFolding}
+                onClick={() => jumpToPhase(0)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-4 py-1.5 text-xs font-medium text-[#efe5dc] transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Back
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back
               </button>
               <button
                 type="button"
-                disabled={activePhaseIdx === phases.length - 1}
-                onClick={() => jumpToPhase(activePhaseIdx + 1)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#f2c39d]/45 bg-[#f2c39d]/14 px-4 py-1.5 text-xs font-medium text-[#fff4e8] transition-colors hover:bg-[#f2c39d]/26 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                disabled={activePhaseIdx === phases.length - 1 || isFolding}
+                onClick={() => jumpToPhase(1)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f2c39d]/45 bg-[#f2c39d]/14 px-4 py-1.5 text-xs font-medium text-[#fff4e8] transition-colors hover:bg-[#f2c39d]/26 disabled:cursor-not-allowed disabled:opacity-35"
               >
-                {activePhaseIdx < phases.length - 1 ? 'Let the Light In' : 'Light Restored'}
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Let the Light In <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
