@@ -28,6 +28,7 @@ export function Chapter7Possibility({
   const [replyDraft, setReplyDraft] = useState(data.personalReply);
   const [songPlaying, setSongPlaying] = useState(false);
   const [songFinished, setSongFinished] = useState(false);
+  const [showSongLyrics, setShowSongLyrics] = useState(false);
   const songRef = useRef<HTMLAudioElement | null>(null);
   const timersRef = useRef<number[]>([]);
 
@@ -110,43 +111,82 @@ export function Chapter7Possibility({
         onToggleAudio={onToggleAudio}
       />
 
-      <div className="relative z-20 flex justify-center px-5 pt-2 sm:pt-3">
-              <div className="mx-auto w-full max-w-md rounded-2xl border border-[#d8c6a0]/25 bg-[linear-gradient(145deg,rgba(255,255,255,0.075),rgba(255,255,255,0.025))] px-5 py-5 shadow-[0_14px_45px_rgba(0,0,0,0.22)]">
-                <audio
-                  ref={songRef}
-                  src={`${import.meta.env.BASE_URL}WhatsApp%20Audio%202026-12-16%20at%2019.44.48.mp3`}
-                  preload="metadata"
-                  onPlay={() => setSongPlaying(true)}
-                  onPause={() => setSongPlaying(false)}
-                  onEnded={() => {
-                    setSongPlaying(false);
-                    setSongFinished(true);
-                  }}
-                />
-                <div className="flex items-center justify-center gap-2 text-[#e8d7b2]">
-                  <Music2 className="h-4 w-4" aria-hidden="true" />
-                  <p className="font-display text-xl italic">One last thing from my heart</p>
-                  <span aria-hidden="true">♡</span>
-                </div>
-                <p className="mt-1 text-center text-[11px] tracking-wide text-[#c6c3e2]/75">
-                  Listen whenever you're ready.
-                </p>
-                <button
-                  type="button"
-                  onClick={toggleSong}
-                  className="mx-auto mt-4 inline-flex min-w-[154px] items-center justify-center gap-2 rounded-full border border-[#e3d0a5]/40 bg-[#d8c49a]/10 px-5 py-2.5 text-xs font-medium tracking-wide text-[#f5ead0] transition-all duration-300 hover:border-[#f0d9a4]/75 hover:bg-[#d8c49a]/18 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ead5a5]"
-                  aria-label={songPlaying ? 'Pause our song' : 'Play our song'}
-                >
-                  {songPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                  {songPlaying ? 'Pause our song' : 'Play our song'}
-                </button>
-                {songFinished && (
-                  <p className="mt-5 animate-rise-fade text-center font-display text-lg italic leading-relaxed text-[#f1dfb9]">
-                    Maybe someday, somewhere, somehow…<br />
-                    <span className="mt-1 inline-block text-sm text-[#d6c7a8]">♡</span>
-                  </p>
-                )}
-              </div>
+      <audio
+        ref={songRef}
+        src={`${import.meta.env.BASE_URL}WhatsApp%20Audio%202026-12-16%20at%2019.44.48.mp3`}
+        preload="metadata"
+        onPlay={() => setSongPlaying(true)}
+        onPause={() => setSongPlaying(false)}
+        onEnded={() => {
+          setSongPlaying(false);
+          setSongFinished(true);
+        }}
+      />
+
+      <div className="absolute right-4 top-[4.6rem] z-40 sm:right-8">
+        <button
+          type="button"
+          onClick={() => setShowSongLyrics((open) => !open)}
+          aria-expanded={showSongLyrics}
+          aria-controls="chapter-seven-song-panel"
+          className="inline-flex items-center gap-2 rounded-full border border-[#e3d0a5]/40 bg-[#0b1024]/85 px-4 py-2.5 text-xs font-medium tracking-wide text-[#f5ead0] shadow-lg backdrop-blur-md transition-all duration-300 hover:border-[#f0d9a4]/75 hover:bg-[#171b32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ead5a5]"
+        >
+          <Music2 className="h-3.5 w-3.5" aria-hidden="true" />
+          Our song ♡
+        </button>
+
+        {showSongLyrics && (
+          <div
+            id="chapter-seven-song-panel"
+            className="absolute right-0 top-12 w-[min( calc(100vw - 2rem), 21rem)] max-h-[min(70vh,34rem)] overflow-y-auto quiet-scroll rounded-2xl border border-[#d8c6a0]/30 bg-[#0a1024]/96 p-5 text-center shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+          >
+            <p className="font-display text-xl italic text-[#e8d7b2]">Under the Same Stars</p>
+            <p className="mt-1 text-[10px] tracking-[0.16em] uppercase text-[#c6c3e2]/65">A little song from my heart</p>
+            <p className="mt-4 text-xs leading-[1.9] text-[#eee8dc]">
+              We drove through nights, we chased the moon,<br />
+              I never thought we'd end so soon.<br />
+              And even when the skies turned grey,<br />
+              You're still my favourite yesterday.
+            </p>
+            <div className="my-3 text-[#d8c49a]/65">♡</div>
+            <p className="text-xs leading-[1.9] text-[#eee8dc]">
+              If there's a road that leads to you,<br />
+              I'd drive beneath a sky of blue.<br />
+              No perfect words, no grand goodbye,<br />
+              Just one more chance beneath the sky.<br />
+              And if you look up tonight,<br />
+              I'm somewhere wishing on the same starlight.
+            </p>
+            <div className="my-3 text-[#d8c49a]/65">♡</div>
+            <p className="text-xs leading-[1.9] text-[#eee8dc]">
+              I know we stumbled, I know we fell,<br />
+              There are a thousand things I'd tell.<br />
+              I can't undo the things I've done,<br />
+              But I'd still choose you, my favourite one.
+            </p>
+            <div className="my-3 text-[#d8c49a]/65">♡</div>
+            <p className="text-xs leading-[1.9] text-[#eee8dc]">
+              Maybe someday, somewhere, somehow,<br />
+              We'll find our way beneath the stars again.<br />
+              Until then, when you see the moon,<br />
+              Just know I still think of you.
+            </p>
+            <button
+              type="button"
+              onClick={toggleSong}
+              className="mx-auto mt-5 inline-flex min-w-[150px] items-center justify-center gap-2 rounded-full border border-[#e3d0a5]/40 bg-[#d8c49a]/10 px-5 py-2.5 text-xs font-medium tracking-wide text-[#f5ead0] transition-all duration-300 hover:border-[#f0d9a4]/75 hover:bg-[#d8c49a]/18"
+              aria-label={songPlaying ? 'Pause our song' : 'Play our song'}
+            >
+              {songPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {songPlaying ? 'Pause our song' : 'Play our song'}
+            </button>
+            {songFinished && (
+              <p className="mt-3 font-display text-sm italic text-[#f1dfb9]">
+                Maybe someday, somewhere, somehow… ♡
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-8 pb-10 pt-2 overflow-y-auto quiet-scroll">
