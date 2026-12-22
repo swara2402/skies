@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Music2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
 
