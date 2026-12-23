@@ -16,7 +16,7 @@ export const CHAPTERS: ChapterMeta[] = [
   { id: 4, roman: 'IV', title: 'How I See You', subtitle: 'Under moonlight', roadStop: 0.52, accent: '#dce6fa', transitionStyle: 'lunar-mist' },
   { id: 5, roman: 'V', title: "My Mistakes & I'm Sorry", subtitle: 'Through the eclipse', roadStop: 0.66, accent: '#f0b88f', transitionStyle: 'eclipse-shadow' },
   { id: 6, roman: 'VI', title: 'My Promise', subtitle: 'Shooting stars', roadStop: 0.8, accent: '#b6e2ff', transitionStyle: 'starlight-streak' },
-  { id: 7, roman: 'VII', title: 'The Possibility of Us', subtitle: 'A final letter', roadStop: 0.94, accent: '#d8ceff', transitionStyle: 'midnight-still' },
+  { id: 7, roman: 'VII', title: 'At Midnight', subtitle: 'A New Year letter', roadStop: 0.94, accent: '#f0d6a4', transitionStyle: 'midnight-still' },
 ];
 
 export const DEFAULT_STORY: SkiesStoryData = {
@@ -96,25 +96,25 @@ export const DEFAULT_STORY: SkiesStoryData = {
     ],
   },
   chapter7: {
-    envelopeSeal: '♥',
-    greeting: 'To Kaiuuuu,',
+    envelopeSeal: '✦',
+    greeting: 'To Kaiuuuu, as 2027 begins,',
     paragraphs: [
-      'I still choose you in my heart because I admire you, I care about you, and what we shared means so much to me. I do not think our story has to be called perfect to be worth remembering. I still see the gentleman I fell for, the person who made ordinary moments feel special, and someone I would be grateful to know more deeply.',
-      'There are so many things we have not experienced yet. More little trips, new places, long conversations, random food plans, silly pictures, days when we do absolutely nothing, and days we remember forever. I would love to make more memories with you — slowly, naturally, and only if that is something you want too.',
-      'I would do things differently. I would listen before reacting, communicate instead of shutting down, understand instead of assuming, and tell you when something hurts rather than turning it into an argument. I would be more patient, more thoughtful, and more careful with your feelings. I know promises matter only when they become actions.',
-      'I hope for a relationship where both of us feel safe to be honest, where we can talk without fear, laugh without holding back, respect each other’s space, celebrate each other’s dreams, and choose kindness even on difficult days. Not a perfect relationship — an honest one, built by two people who keep showing up.',
-      'I do not know what tomorrow holds. But I know what I would love to try, if you would want that too. There is no pressure in this letter, and no expectation that you answer before you are ready. I only wanted you to know that the possibility of us still means something to me.',
+      'Before the year turns, I wanted to give you something a little different — a small place to pause, look back at the road behind us, and welcome the one ahead. These pages hold pieces of our story, and I hope they remind you how many ordinary moments can become something worth keeping.',
+      'Thank you for the laughs, the little adventures, the conversations that went on longer than planned, and all the tiny things that became memories. I hope the coming year brings you reasons to feel proud, days that make you laugh until your cheeks hurt, new places to discover, dreams that move closer, and plenty of unexpected good things.',
+      'For 2027, I am wishing you more courage for the things you want, calm on the difficult days, good people around you, and the confidence to keep becoming the person you want to be. I hope you get to celebrate every little win — even the ones nobody else notices.',
+      'And if this next year gives us more roads to take together, I hope they include spontaneous plans, long drives, new food places, silly photos, familiar songs, and moments that feel like ours. No grand script for how everything should go. Just room for good days, honest conversations, laughter, and memories we have not made yet.',
+      'A new calendar cannot promise a perfect year. But it does give us another beginning, another collection of ordinary days, and a thousand little chances to make them meaningful. I am glad our paths crossed, and I hope the year ahead is kind to you — in all the ways you deserve.',
     ],
-    closingLine: 'With all my heart,',
-    question: 'Should we start again?',
-    reassurance: 'Take all the time you need. Any answer — or no answer right now — is completely okay.',
+    closingLine: 'Happy New Year, Kaiuuuu. Here is to 2027 — and all the little stories still waiting for us. ♡',
+    question: 'Happy New Year, Kaiuuuu ✨',
+    reassurance: 'May 2027 be full of laughter, courage, new adventures, and beautiful little moments. I hope this year is gentle with you.',
     selectedResponse: null,
     personalReply: '',
     photoGallery: [
-      { src: image('memory7_pic1.png'), caption: 'A little reminder of why I still choose you.' },
-      { src: image('memory7_pic2.png'), caption: 'So many moments, and so many more we have not lived yet.' },
-      { src: image('memory7_pic3.png'), caption: 'I would do the little things with more care.' },
-      { src: image('memory7_pic4.png'), caption: 'If there is a next chapter, I hope we write it gently.' },
+      { src: image('memory7_pic1.png'), caption: 'A few favourite pages from the story so far.' },
+      { src: image('memory7_pic2.png'), caption: 'So many little moments worth keeping.' },
+      { src: image('memory7_pic3.png'), caption: 'Here is to new places and new memories.' },
+      { src: image('memory7_pic4.png'), caption: 'The next pages are still unwritten.' },
     ],
   },
 };

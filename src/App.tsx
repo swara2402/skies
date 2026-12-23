@@ -246,7 +246,7 @@ export default function App() {
           {/* Serene Opening Title Overlay directly over live 3D highway */}
           {introVisible && (
             <div className="pointer-events-none absolute inset-x-0 top-[18%] sm:top-[20%] z-20 flex flex-col items-center px-6 text-center animate-blur-in">
-              <p className="text-xs tracking-[0.2em] text-[#c7d7f4]/80">Seven chapters along a northern road</p>
+              <p className="text-xs tracking-[0.2em] text-[#c7d7f4]/80">One more year. One more road to take together.</p>
               <h1 className="font-display mt-3 text-5xl sm:text-7xl font-medium tracking-tight text-[#f6f9ff] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
                 Skies
               </h1>
@@ -255,7 +255,7 @@ export default function App() {
                 onClick={handleBeginJourney}
                 className="pointer-events-auto mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#dbe8ff]/35 bg-[#07112a]/84 px-6 py-3 text-xs font-medium tracking-[0.06em] text-[#f5f8ff] shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#dbe8ff]/65 hover:bg-[#0d1c42]/92 cursor-pointer"
               >
-                <span>Begin the Journey</span>
+                <span>Begin Our New Year Journey</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>

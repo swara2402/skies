@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { MailOpen, Music2, Pause, Play, RotateCcw } from 'lucide-react';
-import { FINAL_RESPONSE_OPTIONS } from '../../data/defaultStory';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
 interface Chapter7PossibilityProps {
   data: SkiesStoryData['chapter7'];
-  onUpdateResponse: (choice: 'talk' | 'time' | 'slowly' | null, note: string) => void;
   onReturnToRoad: () => void;
   onOpenEditor: () => void;
   audioOn: boolean;
@@ -17,7 +15,6 @@ type EnvelopeStage = 'sealed' | 'unsealing' | 'flap' | 'sliding' | 'reading' | '
 
 export function Chapter7Possibility({
   data,
-  onUpdateResponse,
   onReturnToRoad,
   onOpenEditor,
   audioOn,
@@ -25,7 +22,6 @@ export function Chapter7Possibility({
 }: Chapter7PossibilityProps) {
   const [stage, setStage] = useState<EnvelopeStage>('sealed');
   const [showQuestion, setShowQuestion] = useState(false);
-  const [replyDraft, setReplyDraft] = useState(data.personalReply);
   const [songPlaying, setSongPlaying] = useState(false);
   const [songFinished, setSongFinished] = useState(false);
   const [showSongLyrics, setShowSongLyrics] = useState(false);
@@ -38,10 +34,6 @@ export function Chapter7Possibility({
   };
 
   useEffect(() => {
-    setReplyDraft(data.personalReply);
-  }, [data.personalReply]);
-
-  useEffect(() => {
     return () => clearTimers();
   }, []);
 
@@ -49,6 +41,9 @@ export function Chapter7Possibility({
     if (stage !== 'sealed') return;
     clearTimers();
     setStage('unsealing');
+    // The envelope click is a direct user gesture, so start the personal song here.
+    const song = songRef.current;
+    if (song) void song.play().catch(() => setSongPlaying(false));
     timersRef.current.push(
       window.setTimeout(() => setStage('flap'), 420),
       window.setTimeout(() => setStage('sliding'), 1120),
@@ -79,8 +74,6 @@ export function Chapter7Possibility({
     }
   };
 
-  const selectedOption = FINAL_RESPONSE_OPTIONS.find((opt) => opt.id === data.selectedResponse) ?? null;
-
   const isSealBroken = stage !== 'sealed';
   const isFlapOpen = stage === 'flap' || stage === 'sliding' || stage === 'reading';
   const isLetterSliding = stage === 'sliding';
@@ -91,9 +84,9 @@ export function Chapter7Possibility({
       className="relative flex h-full w-full flex-col overflow-hidden"
       style={{
         background:
-          'radial-gradient(ellipse at 50% 24%, rgba(199, 186, 255, 0.2), transparent 56%), radial-gradient(ellipse at 50% 88%, rgba(123, 232, 203, 0.08), transparent 48%), linear-gradient(180deg, #040611 0%, #0a1024 58%, #060916 100%)',
+          'radial-gradient(ellipse at 50% 18%, rgba(240, 214, 164, 0.22), transparent 42%), radial-gradient(ellipse at 18% 70%, rgba(199, 186, 255, 0.12), transparent 42%), radial-gradient(ellipse at 82% 72%, rgba(123, 232, 203, 0.10), transparent 42%), linear-gradient(180deg, #040611 0%, #0a1024 58%, #060916 100%)',
       }}
-      aria-label="Chapter 7: The Possibility of Us"
+      aria-label="Chapter 7: At Midnight"
     >
       {/* Gentle luminous star dust */}
       <div
@@ -193,9 +186,9 @@ export function Chapter7Possibility({
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-8 pb-10 pt-2 overflow-y-auto quiet-scroll">
         <div className={`mb-6 text-center transition-all duration-700 ${isReading ? 'mb-5' : 'mb-8'} animate-rise-fade`}>
-          <p className="text-[11px] tracking-[0.2em] text-[#d5caff]/82 uppercase">Chapter VII</p>
+          <p className="text-[11px] tracking-[0.2em] text-[#d5caff]/82 uppercase">Chapter VII · A New Year letter for 2027</p>
           <h1 className="font-display mt-1.5 text-3xl sm:text-5xl font-medium tracking-tight text-[#f7f4ff]">
-            The Possibility of Us
+            At Midnight
           </h1>
         </div>
 
@@ -212,7 +205,7 @@ export function Chapter7Possibility({
                   openEnvelope();
                 }
               }}
-              aria-label="Break seal and open the final letter"
+              aria-label="Open the New Year letter"
               className={`group relative h-[228px] w-[320px] sm:h-[268px] sm:w-[416px] select-none transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 stage === 'sealed' ? 'cursor-pointer hover:-translate-y-1.5' : 'cursor-default'
               } ${isLetterSliding ? 'translate-y-16 scale-95 opacity-95' : ''}`}
@@ -434,61 +427,28 @@ export function Chapter7Possibility({
               </p>
             </article>
 
-            {/* Carefully Paced Final Question */}
+            {/* New Year finale — no question or pressure, just a wish for the year ahead. */}
             <div
-              className={`rounded-2xl border border-[#d6c9ff]/22 bg-[#0b1026]/86 px-6 py-8 sm:px-10 text-center transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`rounded-2xl border border-[#e6d2a5]/25 bg-[radial-gradient(circle_at_50%_0%,rgba(240,214,164,0.13),rgba(11,16,38,0.9)_70%)] px-6 py-8 sm:px-10 text-center shadow-[0_18px_55px_rgba(0,0,0,0.28)] transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 showQuestion ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
               }`}
             >
-              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#f8f5ff] [text-wrap:balance]">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#e8d7b2]/75">A little wish for the year ahead</p>
+              <h2 className="font-display mt-3 text-3xl sm:text-4xl font-medium text-[#fff8e9] [text-wrap:balance]">
                 {data.question}
               </h2>
-              <p className="mx-auto mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#c6c3e2]/85">
+              <p className="mx-auto mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#d8d4e8]/90">
                 {data.reassurance}
               </p>
-
-
-
-              <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-                {FINAL_RESPONSE_OPTIONS.map((opt) => {
-                  const chosen = data.selectedResponse === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => onUpdateResponse(opt.id, replyDraft)}
-                      className={`w-full sm:w-auto rounded-full px-5 py-2.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                        chosen
-                          ? 'border border-[#d8ceff]/65 bg-[#c7baff]/22 text-white shadow-[0_0_24px_rgba(199,186,255,0.2)]'
-                          : 'border border-white/16 bg-white/4 text-[#e4e2f5] hover:border-white/32 hover:bg-white/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedOption && (
-                <div className="mt-6 pt-5 border-t border-white/10 animate-rise-fade">
-                  <p className="text-sm text-[#e8e3ff]">{selectedOption.gentleReply}</p>
-                  <label className="mt-4 block text-left">
-                    <span className="sr-only">Optional note</span>
-                    <textarea
-                      value={replyDraft}
-                      onChange={(e) => {
-                        setReplyDraft(e.target.value);
-                        onUpdateResponse(data.selectedResponse, e.target.value);
-                      }}
-                      rows={2}
-                      placeholder="Leave an optional thought here (saved only on this device)..."
-                      className="w-full resize-none rounded-xl border border-white/14 bg-[#060918]/75 px-4 py-3 text-sm text-[#eef4ff] placeholder:text-[#8f9ec0]/70 focus:border-[#c7baff]/50 focus:outline-none"
-                    />
-                  </label>
-                </div>
-              )}
-
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#aebad6]/80">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#d9cba9]/85">
+                <button
+                  type="button"
+                  onClick={toggleSong}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#e3d0a5]/45 bg-[#d8c49a]/12 px-5 py-2.5 text-xs font-medium tracking-wide text-[#fff2d5] transition-all duration-300 hover:border-[#f0d9a4]/80 hover:bg-[#d8c49a]/20"
+                >
+                  {songPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {songPlaying ? 'Pause our song' : 'Play our song again'}
+                </button>
                 <button
                   type="button"
                   onClick={foldLetterBack}
@@ -498,13 +458,12 @@ export function Chapter7Possibility({
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Fold &amp; re-seal letter
                 </button>
-                <span aria-hidden="true" className="opacity-40">·</span>
                 <button
                   type="button"
                   onClick={onReturnToRoad}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Return to the Arctic road
+                  Return to the road
                 </button>
               </div>
             </div>
