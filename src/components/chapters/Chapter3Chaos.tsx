@@ -21,10 +21,10 @@ interface Chapter3ChaosProps {
 }
 
 const chapters = [
-  { eyebrow: '01 / THE ORBIT', title: 'Different,\nbut in sync.', subtitle: 'We don’t have to be the same to fit together.' },
-  { eyebrow: '02 / THE BALANCE', title: 'Your strengths.\nMy strengths.', subtitle: 'Some things match. Some things balance. Both matter.' },
-  { eyebrow: '03 / THE SAFE PLACE', title: 'A place to\nbe ourselves.', subtitle: 'The little things that make being together feel like home.' },
-  { eyebrow: '04 / THE EVERYDAY', title: 'Our kind of\nuniverse.', subtitle: 'Not just big moments. The ordinary ones, too.' },
+  { eyebrow: '01 / THE ORBIT', title: 'Different,\nbut in sync.', subtitle: 'Different, and still in sync.' },
+  { eyebrow: '02 / THE BALANCE', title: 'Your strengths.\nMy strengths.', subtitle: 'Different strengths. Same team.' },
+  { eyebrow: '03 / THE SAFE PLACE', title: 'A place to\nbe ourselves.', subtitle: 'The little things that feel like home.' },
+  { eyebrow: '04 / THE EVERYDAY', title: 'Our kind of\nuniverse.', subtitle: 'The ordinary moments matter too.' },
 ];
 
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
@@ -120,8 +120,8 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <div className="space-y-3">
                   <Trait label="The organised one" note="You like having things sorted." />
                   <Trait label="The date initiator" note="You say, “I wanna go on a dateee.”" />
-                  <Trait label="The overthinker" note="You feel things deeply." />
-                  <Trait label="The adaptable one" note="Your social energy depends on the people." />
+                  <Trait label="The overthinker" note="You care deeply." />
+                  <Trait label="The adaptable one" note="You have your own rhythm." />
                 </div>
               </div>
               <div className="relative flex min-h-[130px] items-center justify-center">
@@ -139,7 +139,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 </div>
                 <div className="space-y-3">
                   <Trait label="The patient one" note="He often brings the calm." />
-                  <Trait label="The date planner" note="He takes your idea and plans the rest." />
+                  <Trait label="The date planner" note="He turns ideas into plans." />
                   <Trait label="The adventurous one" note="He brings a little more spontaneity." />
                   <Trait label="The detail rememberer" note="He remembers the tiny things." />
                 </div>
@@ -164,27 +164,27 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <div className="mb-3 flex items-center justify-between"><span className="c3-kicker">THE WAY WE BALANCE</span><Orbit className="h-5 w-5 text-violet-200" /></div>
                 <div className="font-serif text-2xl">Different strengths</div>
                 <div className="mt-4 flex items-center gap-2"><span className="rounded-full bg-violet-300/15 px-3 py-2 text-xs">You · organised</span><span className="text-violet-200/50">+</span><span className="rounded-full bg-amber-200/15 px-3 py-2 text-xs">Him · adventurous</span></div>
-                <p className="mt-4 text-xs leading-6 text-white/55">One brings structure; the other brings spontaneity.</p>
+                <p className="mt-4 text-xs leading-6 text-white/55">You bring the plan; he brings the adventure.</p>
               </button>
               <button onClick={() => setDetail('same')} className={`c3-glass rounded-[26px] p-5 text-left transition-all ${detail === 'same' ? 'ring-1 ring-amber-100/60 bg-amber-200/[.07]' : 'opacity-75 hover:opacity-100'}`}>
                 <div className="mb-3 flex items-center justify-between"><span className="c3-kicker">THE THINGS WE SHARE</span><Heart className="h-5 w-5 text-rose-200" /></div>
                 <div className="font-serif text-2xl">Same wavelength</div>
                 <div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-white/10 px-3 py-2 text-xs">Humour</span><span className="rounded-full bg-white/10 px-3 py-2 text-xs">Affection</span><span className="rounded-full bg-white/10 px-3 py-2 text-xs">Romance</span><span className="rounded-full bg-white/10 px-3 py-2 text-xs">Future goals</span></div>
-                <p className="mt-4 text-xs leading-6 text-white/55">Some of your favourite things are things you both love.</p>
+                <p className="mt-4 text-xs leading-6 text-white/55">You meet in the middle on the things you love.</p>
               </button>
             </div>
             <div className="c3-glass mt-3 min-h-[170px] rounded-[26px] p-5 sm:p-6">
               {detail === 'balance' ? (
                 <div className="c3-enter grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-                  <div className="text-center"><div className="text-4xl">🌙</div><div className="mt-2 font-serif text-xl">You</div><p className="mt-1 text-xs text-white/55">The one who gets things moving.</p></div>
+                  <div className="text-center"><div className="text-4xl">🌙</div><div className="mt-2 font-serif text-xl">You</div><p className="mt-1 text-xs text-white/55">The spark.</p></div>
                   <div className="flex items-center justify-center gap-3 text-[#e8d2a7]"><span className="h-px w-8 bg-current/40" /><Heart className="h-5 w-5" /><span className="h-px w-8 bg-current/40" /></div>
-                  <div className="text-center"><div className="text-4xl">☀️</div><div className="mt-2 font-serif text-xl">Him</div><p className="mt-1 text-xs text-white/55">The one who helps you slow down and explore.</p></div>
+                  <div className="text-center"><div className="text-4xl">☀️</div><div className="mt-2 font-serif text-xl">Him</div><p className="mt-1 text-xs text-white/55">The calm and the adventure.</p></div>
                 </div>
               ) : (
                 <div className="c3-enter text-center">
                   <div className="mb-3 flex justify-center gap-3 text-3xl"><span>😂</span><span>💗</span><span>🌠</span></div>
                   <p className="font-serif text-2xl text-[#f4e6c9]">Both dramatic. Both romantic. Both a little ridiculous.</p>
-                  <p className="mt-2 text-sm text-white/55">And somehow, you can talk for hours — or enjoy the quiet together.</p>
+                  <p className="mt-2 text-sm text-white/55">You can talk for hours, or simply enjoy the quiet.</p>
                 </div>
               )}
             </div>
@@ -203,17 +203,17 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               <div className="c3-glass rounded-[26px] p-5 sm:p-6">
                 <div className="mb-4 flex items-center gap-3"><ShieldCheck className="h-6 w-6 text-violet-200" /><span className="c3-kicker">WHAT I FIND WITH YOU</span></div>
                 <div className="space-y-4">
-                  <RevealItem icon="🫶" title="A little less worry" text="Knowing you're beside me makes the hard things feel less heavy." />
-                  <RevealItem icon="✨" title="A little more confidence" text="I feel braver knowing I have you in my corner." />
-                  <RevealItem icon="🏡" title="Room to be me" text="I don't have to edit my personality. I can just be myself." />
+                  <RevealItem icon="🫶" title="A little less worry" text="You make hard days feel lighter." />
+                  <RevealItem icon="✨" title="A little more confidence" text="You make me feel braver." />
+                  <RevealItem icon="🏡" title="Room to be me" text="I can be completely myself." />
                 </div>
               </div>
               <div className="c3-glass rounded-[26px] p-5 sm:p-6">
                 <div className="mb-4 flex items-center gap-3"><Heart className="h-6 w-6 text-rose-200" /><span className="c3-kicker">WHAT I HOPE YOU FIND WITH ME</span></div>
                 <div className="space-y-4">
-                  <RevealItem icon="🤍" title="A safe place" text="You never have to pretend you're okay when you're not." />
-                  <RevealItem icon="🌙" title="Someone to lean on" text="You can be soft, silly, quiet or vulnerable with me." />
-                  <RevealItem icon="🕯️" title="Care that goes both ways" text="I want to listen, understand and show up for you too." />
+                  <RevealItem icon="🤍" title="A safe place" text="You can be honest, even on hard days." />
+                  <RevealItem icon="🌙" title="Someone to lean on" text="You can be every version of yourself with me." />
+                  <RevealItem icon="🕯️" title="Care that goes both ways" text="I want to listen and show up for you." />
                 </div>
               </div>
             </div>
@@ -243,7 +243,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
             </div>
             <div className="c3-glass mt-5 max-w-2xl rounded-[24px] px-6 py-5">
               <p className="font-serif text-xl leading-relaxed text-[#f5e8d2] sm:text-2xl">Maybe “made for each other” doesn't mean being perfect.</p>
-              <p className="mt-2 text-sm leading-6 text-white/65">Maybe it means finding someone you can laugh with, grow with, be completely yourself with — and keep choosing to understand.</p>
+              <p className="mt-2 text-sm leading-6 text-white/65">Maybe it means laughing, growing, being yourselves, and trying to understand each other.</p>
             </div>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <button onClick={() => setScene(0)} className="c3-action inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-5 py-3 text-sm text-white"><ArrowLeft className="h-4 w-4" /> EXPERIENCE AGAIN</button>

@@ -246,7 +246,7 @@ export default function App() {
           {/* Serene Opening Title Overlay directly over live 3D highway */}
           {introVisible && (
             <div className="pointer-events-none absolute inset-x-0 top-[18%] sm:top-[20%] z-20 flex flex-col items-center px-6 text-center animate-blur-in">
-              <p className="text-xs tracking-[0.2em] text-[#c7d7f4]/80">One more year. One more road to take together.</p>
+              <p className="text-xs tracking-[0.2em] text-[#c7d7f4]/80">A new year. The same sky. More memories ahead.</p>
               <h1 className="font-display mt-3 text-5xl sm:text-7xl font-medium tracking-tight text-[#f6f9ff] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
                 Skies
               </h1>
