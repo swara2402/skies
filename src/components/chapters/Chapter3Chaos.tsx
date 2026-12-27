@@ -137,7 +137,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-smoke { animation:c3Smoke 8s ease-in-out infinite alternate }
         .c3-reveal { animation:c3Reveal 1.5s cubic-bezier(.2,.75,.2,1) both }
         .c3-photo-reveal { opacity:0; animation:c3PhotoReveal 2.1s cubic-bezier(.2,.75,.2,1) 2.1s forwards }
-        .c3-smoke-clear { animation:c3SmokeClear 5.4s ease-in-out 1.1s forwards }
+        .c3-smoke-clear { animation:c3Smoke 8s ease-in-out infinite alternate,c3SmokeClear 5.4s ease-in-out 1.1s forwards }
         .c3-curtain { animation:c3Curtain .86s ease-in-out both }
         .c3-glass { background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025)); border:1px solid rgba(230,210,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 55px rgba(0,0,0,.24); backdrop-filter:blur(16px) }
         .c3-kicker { color:#d7b9f4; font-size:10px; letter-spacing:.25em; text-transform:uppercase }
