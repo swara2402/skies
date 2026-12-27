@@ -88,7 +88,7 @@ const report = [
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [scene, setScene] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(`${import.meta.env.BASE_URL}images/our-universe-couple.jpg`);
+  const [photo, setPhoto] = useState<string | null>(`${import.meta.env.BASE_URL}images/memory3_pic1.jpg`);
   const [photoName, setPhotoName] = useState('our-universe-couple.jpg');
 
   const progress = useMemo(() => Math.min(scene, 4), [scene]);
