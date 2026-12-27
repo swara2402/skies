@@ -28,62 +28,66 @@ const steps = [
 ];
 
 const herTraits = [
-  { title: 'I feel things deeply', note: 'I am expressive, affectionate, and I want the people I love to know it.' },
-  { title: 'I need clarity', note: 'When something hurts, I want to talk it through and feel reassured rather than sit with uncertainty.' },
-  { title: 'I make the first move', note: 'I often initiate plans, conversations, and little moments together.' },
-  { title: 'I value honesty and loyalty', note: 'Trust, transparency, and knowing we are on the same team matter to me.' },
-  { title: 'I am learning to pause', note: 'I am working on listening first, understanding his pace, and giving space without assuming the worst.' },
+  { title: 'I feel everything deeply', note: 'I am expressive and affectionate. When I am upset, I need comfort, reassurance, and to feel understood.' },
+  { title: 'Unresolved things keep me awake', note: 'I find it hard to sleep when something between us feels unfinished. I value clarity and honest communication.' },
+  { title: 'I reach out and make plans', note: 'I often initiate our conversations and little plans. I love creating moments together, even the simple ones.' },
+  { title: 'Trust is non-negotiable', note: 'Transparency, loyalty, and not hiding important things matter to me. I want to feel that we are on the same team.' },
+  { title: 'I am learning his rhythm too', note: 'I am learning that giving him room to process does not have to mean I am being left behind. I want us to meet in the middle.' },
+  { title: 'I want to be fully myself', note: 'I value a bond where I can be unfiltered, feel emotionally safe, and still keep growing into the person I want to become.' },
 ];
 
 const hisTraits = [
-  { title: 'He is practical and patient', note: 'He often approaches things calmly and thinks before reacting.' },
-  { title: 'He needs room to process', note: 'After difficult moments, he may need some quiet or space before talking.' },
-  { title: 'He shows care through actions', note: 'His thoughtfulness often comes through in what he does, remembers, and follows through on.' },
-  { title: 'He makes an effort', note: 'He has consistently followed through and tried to understand things that do not come naturally to him.' },
-  { title: 'He can be wonderfully present', note: 'When you are together, conversations can stretch for hours, even if he is not always the first to text.' },
+  { title: 'He is logical and patient', note: 'He often approaches things calmly, thinks things through, and can bring steadiness when emotions run high.' },
+  { title: 'He needs time and space sometimes', note: 'After a difficult moment, he may need quiet to process before he is ready to talk. That is his rhythm, not automatically a lack of care.' },
+  { title: 'He can be quietly caring', note: 'His care has shown up in the way he supports you, remembers things, and stays present in ways that matter.' },
+  { title: 'He follows through', note: 'You have described him as someone who keeps his promises and makes a genuine effort to understand what does not come naturally to him.' },
+  { title: 'He is more present than his texting suggests', note: 'He may not always text first, but when you talk, he can happily stay in the conversation for hours.' },
+  { title: 'He has his own social rhythm', note: 'He is more introverted and values time to himself, while still being able to connect easily with people.' },
 ];
 
 const connections = [
   {
-    left: 'You want reassurance',
-    right: 'He sometimes needs space',
-    title: 'Reassurance + breathing room',
-    text: 'Your connection gets stronger when you can ask for a little reassurance and he can take the time he needs without either of you feeling abandoned or pressured.',
+    left: 'You need comfort now',
+    right: 'He needs space first',
+    title: 'Learning each other’s timing',
+    text: 'This is your biggest difference to handle gently. You can agree on a small reassurance before a pause, and a clear promise to return to the conversation. You get security; he gets room to think.',
     kind: 'growth',
   },
   {
-    left: 'You are expressive',
-    right: 'He is more practical',
-    title: 'Words + actions',
-    text: 'You often communicate love openly; he often shows it through thoughtful actions. Learning to recognise both languages helps each of you feel seen.',
+    left: 'You express love openly',
+    right: 'He is calmer and more practical',
+    title: 'Feeling + steadiness',
+    text: 'You bring emotional openness; he can bring patience and a measured perspective. Neither way is better. You both need to learn how the other person recognises care.',
     kind: 'balance',
   },
   {
-    left: 'You initiate',
+    left: 'You often initiate',
     right: 'He follows through',
-    title: 'The spark + the follow-through',
-    text: 'You often get the little plans moving, and he has shown that he can turn promises and plans into real effort.',
+    title: 'The first step + the effort after it',
+    text: 'You often start the plans and conversations. What matters is that he has shown he can follow through on promises and make a genuine effort too.',
     kind: 'strength',
   },
   {
-    left: 'You both care about the relationship',
-    right: 'You both work on recurring issues',
-    title: 'A shared willingness to grow',
-    text: 'One of your strongest signs is not never having disagreements. It is that you have both made genuine efforts to understand each other and change repeated patterns.',
+    left: 'You want to fix things',
+    right: 'You both work on patterns',
+    title: 'Choosing growth, not perfection',
+    text: 'You have said that recurring issues are genuinely worked on, and that both of you make an effort when something does not come naturally. That willingness matters more than never disagreeing.',
     kind: 'strength',
   },
 ];
 
 const report = [
-  { icon: Heart, title: 'Emotional connection', status: 'A meaningful strength', detail: 'You feel deeply connected and comfortable being yourselves together. Keep making room for each other’s different ways of expressing affection.' },
-  { icon: MessageCircle, title: 'Communication', status: 'Your biggest growth area', detail: 'You seek clarity quickly; he may need time to process. Agreeing on a gentle check-in can protect both your need for reassurance and his need for space.' },
-  { icon: ShieldCheck, title: 'Trust and loyalty', status: 'A strong foundation', detail: 'Transparency and trust matter deeply to you, and you describe the trust between you as very high. Keep protecting that through honesty.' },
-  { icon: HandHeart, title: 'Effort and consistency', status: 'A meaningful strength', detail: 'You have described him as someone who follows through, makes an effort, and works with you when the same issue comes up again.' },
-  { icon: Compass, title: 'Long-term potential', status: 'Built through choices', detail: 'Your potential is not decided by a score. It depends on whether both of you keep choosing respect, communication, patience, and mutual effort.' },
+  { icon: Heart, title: 'Emotional connection', status: 'A real strength', detail: 'You have described feeling deeply connected and being able to be unfiltered together. The long conversations and the comfort of being yourselves are meaningful parts of your bond.' },
+  { icon: MessageCircle, title: 'Communication', status: 'The biggest thing to protect', detail: 'You need clarity and comfort quickly; he often needs time alone to process. A simple “I need a little time, but we will talk” can stop space from feeling like silence and stop urgency from feeling like pressure.' },
+  { icon: ShieldCheck, title: 'Trust and loyalty', status: 'A strong foundation', detail: 'You describe trust between you as very high. Transparency and honesty matter deeply to you, so keep protecting that foundation with openness from both sides.' },
+  { icon: HandHeart, title: 'Effort and consistency', status: 'A meaningful strength', detail: 'Your latest answers describe follow-through, genuine effort to understand each other, and working to change recurring patterns. Those are actions that make a relationship stronger.' },
+  { icon: Compass, title: 'Different, but not disconnected', status: 'A complementary balance', detail: 'You are expressive and often initiate; he is more reserved, patient, and needs his own space. Those differences can balance each other when neither person has to abandon their needs.' },
+  { icon: Stars, title: 'Long-term potential', status: 'Something you keep creating', detail: 'There is no honest 100% score or guarantee. Your potential lives in the choices you keep making: respect, reassurance, patience, accountability, and effort from both sides.' },
 ];
 
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [scene, setScene] = useState(0);
+  const [transitioning, setTransitioning] = useState(false);
   const [photo, setPhoto] = useState<string | null>('/images/our-universe-couple.jpg');
   const [photoName, setPhotoName] = useState('our-universe-couple.jpg');
 
@@ -103,8 +107,14 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
     reader.readAsDataURL(file);
   };
 
-  const next = () => setScene((value) => Math.min(value + 1, 4));
-  const previous = () => setScene((value) => Math.max(value - 1, 0));
+  const moveToScene = (target: number) => {
+    if (transitioning || target < 0 || target > 4 || target === scene) return;
+    setTransitioning(true);
+    window.setTimeout(() => setScene(target), 360);
+    window.setTimeout(() => setTransitioning(false), 860);
+  };
+  const next = () => moveToScene(scene + 1);
+  const previous = () => moveToScene(scene - 1);
 
   return (
     <section className="relative flex h-full w-full flex-col overflow-hidden bg-[#070511] text-white">
@@ -115,6 +125,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         @keyframes c3Merge { 0% { transform:translateX(0) scale(.92); opacity:.65 } 50% { transform:translateX(34px) scale(1.12); opacity:1 } 100% { transform:translateX(0) scale(1) } }
         @keyframes c3Smoke { 0% { transform:translate3d(-7%,8%,0) scale(.8); opacity:.15; filter:blur(26px) } 50% { opacity:.72; filter:blur(38px) } 100% { transform:translate3d(8%,-5%,0) scale(1.25); opacity:.4; filter:blur(50px) } }
         @keyframes c3Reveal { 0% { opacity:0; transform:scale(.94); filter:blur(18px) } 100% { opacity:1; transform:scale(1); filter:blur(0) } }
+        @keyframes c3PhotoReveal { 0% { opacity:0; transform:scale(.96); filter:blur(24px) } 100% { opacity:1; transform:scale(1); filter:blur(0) } }
+        @keyframes c3SmokeClear { 0%,25% { opacity:.95; transform:scale(1.05); filter:blur(28px) } 100% { opacity:0; transform:scale(1.65); filter:blur(70px) } }
+        @keyframes c3Curtain { 0% { opacity:0; backdrop-filter:blur(0) } 35% { opacity:1; backdrop-filter:blur(14px) } 100% { opacity:0; backdrop-filter:blur(0) } }
         @keyframes c3Rise { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:translateY(0) } }
         .c3-enter { animation:c3Rise .65s cubic-bezier(.2,.75,.2,1) both }
         .c3-twinkle { animation:c3Twinkle 3.4s ease-in-out infinite }
@@ -123,6 +136,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-merge { animation:c3Merge 5s ease-in-out infinite }
         .c3-smoke { animation:c3Smoke 8s ease-in-out infinite alternate }
         .c3-reveal { animation:c3Reveal 1.5s cubic-bezier(.2,.75,.2,1) both }
+        .c3-photo-reveal { opacity:0; animation:c3PhotoReveal 2.1s cubic-bezier(.2,.75,.2,1) 2.1s forwards }
+        .c3-smoke-clear { animation:c3SmokeClear 5.4s ease-in-out 1.1s forwards }
+        .c3-curtain { animation:c3Curtain .86s ease-in-out both }
         .c3-glass { background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025)); border:1px solid rgba(230,210,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 55px rgba(0,0,0,.24); backdrop-filter:blur(16px) }
         .c3-kicker { color:#d7b9f4; font-size:10px; letter-spacing:.25em; text-transform:uppercase }
         .c3-title { font-family:Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.03 }
@@ -142,6 +158,8 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
       </div>
 
       <ChapterChrome chapterId={3} onReturnToRoad={onReturnToRoad} audioOn={audioOn} onToggleAudio={onToggleAudio} tone="soft" />
+
+      {transitioning && <div className="c3-curtain pointer-events-none fixed inset-0 z-50 bg-[radial-gradient(ellipse_at_center,rgba(176,112,220,.34),rgba(5,4,16,.96))]" aria-hidden="true" />}
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-6 pt-2 sm:px-7">
         <div className="mb-5 flex w-full max-w-5xl items-center justify-between gap-3">
@@ -256,15 +274,15 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
 
         {scene === 4 && (
           <div className="c3-enter flex w-full max-w-4xl flex-1 flex-col items-center justify-center text-center">
-            <div className="c3-kicker mb-4">04 / THE UNIVERSE OF US</div>
-            <h2 className="c3-title text-4xl sm:text-6xl">And then, there is <span className="text-fuchsia-200">us.</span></h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">The stars settle. The colours become one. And the smoke gives way to the two people at the centre of this little universe.</p>
+            <div className="c3-kicker mb-4">04 / THE REVEAL</div>
+            <h2 className="c3-title text-4xl sm:text-6xl">All those little things become <span className="text-fuchsia-200">us.</span></h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">Let the colours meet. Let the smoke gather. And then, slowly, let it reveal the two people at the centre of this universe.</p>
             <div className="relative mt-7 flex min-h-[260px] w-full items-center justify-center overflow-hidden rounded-[30px] border border-white/10 bg-[#080716] sm:min-h-[340px]">
-              <div className="c3-smoke absolute -left-10 top-2 h-56 w-64 rounded-full bg-fuchsia-500/65" />
-              <div className="c3-smoke absolute -right-10 bottom-0 h-56 w-64 rounded-full bg-blue-500/65" style={{ animationDelay: '-3s' }} />
-              <div className="c3-smoke absolute left-[28%] top-[20%] h-48 w-64 rounded-full bg-violet-400/55" style={{ animationDelay: '-5s' }} />
+              <div className="c3-smoke c3-smoke-clear absolute -left-10 top-2 h-56 w-64 rounded-full bg-fuchsia-500/75" />
+              <div className="c3-smoke c3-smoke-clear absolute -right-10 bottom-0 h-56 w-64 rounded-full bg-blue-500/75" style={{ animationDelay: '1.4s' }} />
+              <div className="c3-smoke c3-smoke-clear absolute left-[28%] top-[20%] h-48 w-64 rounded-full bg-violet-400/70" style={{ animationDelay: '1.8s' }} />
               {photo ? (
-                <img src={photo} alt="Your chosen photograph together" className="c3-reveal relative z-10 max-h-[430px] w-full object-contain" />
+                <img src={photo} alt="Your photograph together" className="c3-photo-reveal relative z-10 max-h-[430px] w-full object-contain" />
               ) : (
                 <div className="relative z-10 mx-5 flex max-w-sm flex-col items-center">
                   <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full border border-white/20 bg-white/[.07] shadow-[0_0_55px_rgba(205,157,255,.22)]"><Heart className="h-9 w-9 text-pink-100" /></div>
@@ -285,7 +303,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
             )}
             <p className="mt-6 font-serif text-2xl leading-relaxed text-[#f3e2f5] sm:text-3xl">“Two different universes. One beautiful possibility.”</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <button onClick={() => setScene(0)} className="c3-button inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-5 py-3 text-xs text-white/80"><ArrowLeft className="h-4 w-4" /> EXPERIENCE AGAIN</button>
+              <button onClick={() => moveToScene(0)} className="c3-button inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-5 py-3 text-xs text-white/80"><ArrowLeft className="h-4 w-4" /> EXPERIENCE AGAIN</button>
               <button onClick={onReturnToRoad} className="c3-button inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-6 py-3 text-xs font-semibold text-white">BACK TO OUR STARS <ArrowRight className="h-4 w-4" /></button>
             </div>
           </div>
