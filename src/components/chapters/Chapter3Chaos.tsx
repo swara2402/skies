@@ -46,16 +46,18 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
   const [phase, setPhase] = useState<'worlds' | 'mix' | 'together'>('worlds');
 
   useEffect(() => {
-    if (phase !== 'worlds') return;
     const interval = window.setInterval(() => setPairIndex((current) => (current + 1) % pairs.length), 2600);
-    const mixTimer = window.setTimeout(() => setPhase('mix'), 16500);
+    const mixTimer = window.setTimeout(() => {
+      window.clearInterval(interval);
+      setPhase('mix');
+    }, 16500);
     const togetherTimer = window.setTimeout(() => setPhase('together'), 20700);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(mixTimer);
       window.clearTimeout(togetherTimer);
     };
-  }, [phase]);
+  }, []);
 
   const pair = pairs[pairIndex];
 
