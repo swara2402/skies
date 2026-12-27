@@ -72,9 +72,10 @@ export const DEFAULT_STORY: SkiesStoryData = {
     photoCaption: 'The person I could look at under every sky.',
   },
   chapter5: {
-    intro: 'An eclipse does not erase the light. It gives us a moment to look honestly at the shadows, and then let the light return.',
+    intro: 'Some moments deserve honesty, too.',
     phases: [
-      { id: 'e1', phaseName: 'Page 1 · My Mistakes', heading: 'My Mistakes', body: 'I am sorry for the arguments, the harsh words, and the times I did not give your feelings enough space. You deserved patience and understanding too. I cannot undo those moments, and I do not expect a few words to fix everything. I simply want to take responsibility and show, through my actions, that I can do better.', lightLevel: 1 },
+      { id: 'e1', phaseName: 'Page 1 · The Shadow', heading: 'Where I Went Wrong', body: 'I am sorry for the arguments, my harsh words, and the times I reacted before understanding you. I wanted to fix things immediately, even when you needed space. I should have listened more and assumed less.', lightLevel: 0.12 },
+      { id: 'e2', phaseName: 'Page 2 · The Light Returns', heading: 'I See It More Clearly Now', body: 'I understand now that giving you space is also a way of caring. You try to understand me, and I want to give you that same patience. I cannot undo the past, but I can do better.', lightLevel: 1 },
     ],
   },
   chapter6: {
