@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CHAPTERS } from '../data/defaultStory';
 import type { ChapterId, ChapterMeta } from '../types/story';
 import { buildArcticWorld } from './three/buildArcticWorld';
@@ -276,6 +277,78 @@ export function ArcticRoadScene({
     canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     let disposed = false;
+    let loadedCar: THREE.Group | null = null;
+
+    // Replace the temporary scene car with the supplied BMW G90 M5 model.
+    // The GLB is gzip-compressed in public/models to keep the repository asset small.
+    const disposeLoadedCar = (model: THREE.Group) => {
+      const textures = new Set<THREE.Texture>();
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          Object.values(material).forEach((value) => {
+            if (value instanceof THREE.Texture) textures.add(value);
+          });
+          material.dispose();
+        });
+      });
+      textures.forEach((texture) => texture.dispose());
+    };
+
+    fetch(`${import.meta.env.BASE_URL}models/bmw_g90_m5_matte_black.glb.gz`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`BMW model request failed: ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((compressed) => {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('This browser does not support gzip model decompression.');
+        }
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer();
+      })
+      .then((glb) => new Promise<THREE.Group>((resolve, reject) => {
+        new GLTFLoader().parse(glb, '', (gltf) => resolve(gltf.scene), reject);
+      }))
+      .then((model) => {
+        if (disposed) {
+          disposeLoadedCar(model);
+          return;
+        }
+
+        // The supplied G90 model is already oriented nose-forward along local -Z.
+        // Keep its real proportions and sit its tyres exactly on the road.
+        const initialBounds = new THREE.Box3().setFromObject(model);
+        const initialSize = initialBounds.getSize(new THREE.Vector3());
+        const scale = 5.05 / Math.max(initialSize.z, 0.001);
+        model.scale.setScalar(scale);
+        model.updateMatrixWorld(true);
+
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        model.position.x -= center.x;
+        model.position.y -= bounds.min.y;
+        model.position.z -= center.z;
+
+        model.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            object.castShadow = true;
+            object.receiveShadow = true;
+          }
+        });
+
+        world.car.bodyTilt.clear();
+        world.car.wheels.forEach((wheel) => world.car.root.remove(wheel));
+        world.car.wheels.length = 0;
+        world.car.bodyTilt.add(model);
+        loadedCar = model;
+      })
+      .catch((error: unknown) => {
+        console.warn('Could not load the BMW G90 M5 model; keeping the scene fallback car.', error);
+      });
+
     let frameId = 0;
     let lastNow = performance.now();
 
@@ -567,6 +640,7 @@ export function ArcticRoadScene({
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
 
+      if (loadedCar) disposeLoadedCar(loadedCar);
       world.disposables.geometries.forEach((g) => g.dispose());
       world.disposables.materials.forEach((m) => m.dispose());
       world.disposables.textures.forEach((tx) => tx.dispose());
