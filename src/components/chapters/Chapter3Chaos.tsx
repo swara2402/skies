@@ -78,6 +78,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-float { animation:c3Float 7s ease-in-out infinite }
         .c3-smoke { animation:c3Smoke 9s ease-in-out infinite }
         .c3-his { opacity:0; animation:c3DriftLeft .9s cubic-bezier(.2,.75,.2,1) forwards }
+        .c3-her-panel { opacity:0; animation:c3Reveal 1.1s cubic-bezier(.2,.75,.2,1) 9s forwards }
         .c3-her { opacity:0; animation:c3DriftRight .9s cubic-bezier(.2,.75,.2,1) forwards }
         .c3-mix { opacity:0; animation:c3Reveal 1s cubic-bezier(.2,.75,.2,1) forwards }
         .c3-report { opacity:0; animation:c3Reveal 1s cubic-bezier(.2,.75,.2,1) forwards }
@@ -115,7 +116,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               <div className="space-y-5">{hisTraits.map((trait, i) => <article key={trait.title} className="c3-his border-b border-white/[.09] pb-4 last:border-0" style={{ animationDelay: `${1.1 + i * 1.35}s` }}><h3 className="text-sm font-semibold text-blue-100">{trait.title}</h3><p className="mt-2 text-xs leading-6 text-white/60">{trait.note}</p></article>)}</div>
             </div>
 
-            <div className="relative rounded-[30px] border border-fuchsia-200/20 bg-gradient-to-b from-fuchsia-500/[.15] via-[#211127]/80 to-[#100914]/90 p-5 sm:p-7">
+            <div className="c3-her-panel relative rounded-[30px] border border-fuchsia-200/20 bg-gradient-to-b from-fuchsia-500/[.15] via-[#211127]/80 to-[#100914]/90 p-5 sm:p-7">
               <div className="mb-7 flex items-center gap-4">
                 <div className="c3-float h-14 w-14 rounded-full bg-gradient-to-br from-pink-100 via-fuchsia-500 to-purple-950 shadow-[0_0_45px_rgba(229,92,196,.48)]" style={{ animationDelay: '1.2s' }} />
                 <div><div className="c3-kicker text-pink-200">HER UNIVERSE</div><h2 className="c3-title mt-1 text-4xl text-white">HER.</h2></div>
