@@ -158,11 +158,11 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
 
   // Materials — varied roughness & metalness for authentic studio PBR silhouette
   const paintMat = new THREE.MeshPhysicalMaterial({
-    color: 0x162238,
-    metalness: 0.72,
-    roughness: 0.24,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.14,
+    color: 0x252b35,
+    metalness: 0.82,
+    roughness: 0.2,
+    clearcoat: 1,
+    clearcoatRoughness: 0.11,
   });
   const trimMat = new THREE.MeshStandardMaterial({
     color: 0x9eb2d4,
@@ -241,18 +241,19 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
 
   // 1. Primary silhouette: sculpted coupe profile extruded along X
   const profile = new THREE.Shape();
-  profile.moveTo(-2.15, 0.26);
-  profile.lineTo(-2.1, 0.72);
-  profile.quadraticCurveTo(-1.82, 0.98, -1.25, 1.02);
-  profile.quadraticCurveTo(-0.75, 1.44, -0.05, 1.46);
-  profile.lineTo(0.8, 1.44);
-  profile.quadraticCurveTo(1.38, 1.38, 1.72, 0.95);
-  profile.lineTo(2.12, 0.82);
-  profile.quadraticCurveTo(2.24, 0.56, 2.18, 0.28);
+  profile.moveTo(-2.38, 0.27);
+  profile.lineTo(-2.34, 0.72);
+  profile.quadraticCurveTo(-2.16, 0.91, -1.56, 0.94);
+  profile.lineTo(-1.18, 1.02);
+  profile.quadraticCurveTo(-0.86, 1.47, -0.25, 1.49);
+  profile.lineTo(0.72, 1.48);
+  profile.quadraticCurveTo(1.15, 1.43, 1.48, 1.12);
+  profile.lineTo(1.82, 0.98);
+  profile.quadraticCurveTo(2.24, 0.94, 2.4, 0.75);
   profile.closePath();
 
   const bodyGeo = new THREE.ExtrudeGeometry(profile, {
-    depth: 1.68,
+    depth: 1.82,
     bevelEnabled: true,
     bevelThickness: 0.12,
     bevelSize: 0.07,
@@ -271,30 +272,65 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
   bodyTilt.add(bodyMesh);
 
   // 2. Underbody rocker / diffuser sill
-  const sillGeo = new THREE.BoxGeometry(1.9, 0.16, 4.18);
+  const sillGeo = new THREE.BoxGeometry(1.96, 0.17, 4.58);
   disposables.geometries.push(sillGeo);
   const sillMesh = new THREE.Mesh(sillGeo, darkTrimMat);
   sillMesh.position.set(0, 0.36, 0.02);
   bodyTilt.add(sillMesh);
 
   // 3. Secondary read: Greenhouse cabin glass canopy
-  const cabinGeo = new THREE.BoxGeometry(1.56, 0.42, 2.12);
+  const cabinGeo = new THREE.BoxGeometry(1.58, 0.44, 2.38);
   disposables.geometries.push(cabinGeo);
   const cabinMesh = new THREE.Mesh(cabinGeo, glassMat);
-  cabinMesh.position.set(0, 1.24, -0.22);
+  cabinMesh.position.set(0, 1.25, -0.08);
   bodyTilt.add(cabinMesh);
 
+  // Four-door M5 glasshouse: separate side windows and visible B-pillars.
+  [-1, 1].forEach((side) => {
+    const sideWindowGeo = new THREE.BoxGeometry(0.035, 0.34, 0.88);
+    const rearWindowGeo = new THREE.BoxGeometry(0.035, 0.34, 0.82);
+    const pillarGeo = new THREE.BoxGeometry(0.075, 0.43, 0.09);
+    disposables.geometries.push(sideWindowGeo, rearWindowGeo, pillarGeo);
+    const frontWindow = new THREE.Mesh(sideWindowGeo, glassMat);
+    frontWindow.position.set(side * 0.795, 1.27, -0.82);
+    const rearWindow = new THREE.Mesh(rearWindowGeo, glassMat);
+    rearWindow.position.set(side * 0.795, 1.27, 0.22);
+    const bPillar = new THREE.Mesh(pillarGeo, darkTrimMat);
+    bPillar.position.set(side * 0.82, 1.27, -0.3);
+    bodyTilt.add(frontWindow, rearWindow, bPillar);
+  });
+
+  // Signature twin kidney grille and dark vertical slats.
+  const kidneyFrameGeo = new THREE.BoxGeometry(0.39, 0.43, 0.085);
+  const kidneySlatGeo = new THREE.BoxGeometry(0.025, 0.34, 0.02);
+  disposables.geometries.push(kidneyFrameGeo, kidneySlatGeo);
+  [-0.255, 0.255].forEach((x) => {
+    const frame = new THREE.Mesh(kidneyFrameGeo, darkTrimMat);
+    frame.position.set(x, 0.79, -2.43);
+    bodyTilt.add(frame);
+    for (let i = 0; i < 5; i += 1) {
+      const slat = new THREE.Mesh(kidneySlatGeo, trimMat);
+      slat.position.set(x - 0.13 + i * 0.065, 0.79, -2.485);
+      bodyTilt.add(slat);
+    }
+  });
+  const frontSplitterGeo = new THREE.BoxGeometry(1.95, 0.1, 0.12);
+  disposables.geometries.push(frontSplitterGeo);
+  const frontSplitter = new THREE.Mesh(frontSplitterGeo, darkTrimMat);
+  frontSplitter.position.set(0, 0.48, -2.39);
+  bodyTilt.add(frontSplitter);
+
   // Sloped rear window glass (facing camera!)
-  const rearGlassGeo = new THREE.BoxGeometry(1.52, 0.06, 0.98);
+  const rearGlassGeo = new THREE.BoxGeometry(1.55, 0.06, 0.82);
   disposables.geometries.push(rearGlassGeo);
   const rearGlass = new THREE.Mesh(rearGlassGeo, glassMat);
-  rearGlass.position.set(0, 1.21, 1.05);
+  rearGlass.position.set(0, 1.2, 1.18);
   rearGlass.rotation.x = 0.42;
   bodyTilt.add(rearGlass);
 
   // Front windshield glass
   const frontGlass = new THREE.Mesh(rearGlassGeo, glassMat);
-  frontGlass.position.set(0, 1.22, -1.16);
+  frontGlass.position.set(0, 1.22, -1.28);
   frontGlass.rotation.x = -0.46;
   bodyTilt.add(frontGlass);
 
@@ -342,7 +378,7 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
   const exhaustGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.12, 12);
   exhaustGeo.rotateX(Math.PI / 2);
   disposables.geometries.push(exhaustGeo);
-  [-0.58, 0.58].forEach((xPos) => {
+  [-0.68, -0.48, 0.48, 0.68].forEach((xPos) => {
     const pipe = new THREE.Mesh(exhaustGeo, trimMat);
     pipe.position.set(xPos, 0.36, 2.18);
     bodyTilt.add(pipe);
@@ -358,11 +394,11 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
 
   [-0.64, 0.64].forEach((xPos) => {
     const lens = new THREE.Mesh(headGeo, headLightMat);
-    lens.position.set(xPos, 0.68, -2.18);
+    lens.position.set(xPos, 0.82, -2.36);
     bodyTilt.add(lens);
 
     const cone = new THREE.Mesh(coneGeo, headlightConeMat);
-    cone.position.set(xPos, 0.68, -2.25);
+    cone.position.set(xPos, 0.82, -2.43);
     bodyTilt.add(cone);
   });
 
@@ -388,10 +424,10 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
 
   const wheels: THREE.Group[] = [];
   const wheelCoords: Array<[number, number, number]> = [
-    [-0.92, 0.36, -1.32],
-    [0.92, 0.36, -1.32],
-    [-0.92, 0.36, 1.34],
-    [0.92, 0.36, 1.34],
+    [-0.96, 0.39, -1.42],
+    [0.96, 0.39, -1.42],
+    [-0.96, 0.39, 1.42],
+    [0.96, 0.39, 1.42],
   ];
 
   wheelCoords.forEach(([wx, wy, wz]) => {
