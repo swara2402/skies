@@ -504,16 +504,6 @@ export default function App() {
       ) : (
         <Chapter7Possibility
           data={story.chapter7}
-          onUpdateResponse={(choice, note) =>
-            updateStory((prev) => ({
-              ...prev,
-              chapter7: {
-                ...prev.chapter7,
-                selectedResponse: choice,
-                personalReply: note,
-              },
-            }))
-          }
           onReturnToRoad={returnToRoad}
           onOpenEditor={() => {}}
           audioOn={audioOn}
