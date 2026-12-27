@@ -348,8 +348,64 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
     bodyTilt.add(pipe);
   });
 
+  // 6. BMW M5 identity: twin kidney grille, sculpted front fascia and roundel.
+  // The car faces local -Z; these details are mounted on its front plane.
+  const kidneyShape = new THREE.Shape();
+  kidneyShape.moveTo(-0.28, -0.25);
+  kidneyShape.bezierCurveTo(-0.42, -0.22, -0.43, 0.17, -0.25, 0.25);
+  kidneyShape.bezierCurveTo(-0.08, 0.31, 0.08, 0.23, 0.1, 0.04);
+  kidneyShape.bezierCurveTo(0.12, -0.12, 0.03, -0.25, -0.1, -0.26);
+  kidneyShape.closePath();
+  const kidneyGeo = new THREE.ShapeGeometry(kidneyShape, 20);
+  const kidneyFrameMat = new THREE.MeshStandardMaterial({ color: 0x9eabc0, metalness: 0.88, roughness: 0.22 });
+  const kidneyInnerMat = new THREE.MeshStandardMaterial({ color: 0x05080e, metalness: 0.42, roughness: 0.32 });
+  disposables.geometries.push(kidneyGeo);
+  disposables.materials.push(kidneyFrameMat, kidneyInnerMat);
+  [-0.22, 0.22].forEach((xPos) => {
+    const frame = new THREE.Mesh(kidneyGeo, kidneyFrameMat);
+    frame.position.set(xPos, 0.79, -2.255);
+    frame.rotation.y = Math.PI;
+    frame.scale.set(0.82, 0.9, 1);
+    bodyTilt.add(frame);
+    const inner = new THREE.Mesh(kidneyGeo, kidneyInnerMat);
+    inner.position.set(xPos, 0.79, -2.263);
+    inner.rotation.y = Math.PI;
+    inner.scale.set(0.72, 0.8, 1);
+    bodyTilt.add(inner);
+    // Vertical grille slats catch the light as the car moves.
+    for (let slat = -1; slat <= 1; slat += 1) {
+      const slatMesh = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.34, 0.012), trimMat);
+      slatMesh.position.set(xPos + slat * 0.085, 0.79, -2.273);
+      bodyTilt.add(slatMesh);
+      disposables.geometries.push(slatMesh.geometry);
+    }
+  });
+
+  // BMW-style circular hood roundel.
+  const roundelGeo = new THREE.CircleGeometry(0.105, 24);
+  const roundelMat = new THREE.MeshStandardMaterial({ color: 0xdce6f5, metalness: 0.65, roughness: 0.28 });
+  const roundel = new THREE.Mesh(roundelGeo, roundelMat);
+  roundel.position.set(0, 1.035, -1.76);
+  roundel.rotation.x = -0.22;
+  bodyTilt.add(roundel);
+  disposables.geometries.push(roundelGeo);
+  disposables.materials.push(roundelMat);
+
+  // M5 lower front splitter and wide air intakes.
+  const splitterGeo = new THREE.BoxGeometry(1.92, 0.11, 0.16);
+  const splitter = new THREE.Mesh(splitterGeo, darkTrimMat);
+  splitter.position.set(0, 0.39, -2.19);
+  bodyTilt.add(splitter);
+  disposables.geometries.push(splitterGeo);
+  [-0.79, 0.79].forEach((xPos) => {
+    const intake = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.19, 0.035), darkTrimMat);
+    intake.position.set(xPos, 0.53, -2.205);
+    bodyTilt.add(intake);
+    disposables.geometries.push(intake.geometry);
+  });
+
   // 6. Front headlights + volumetric beams
-  const headGeo = new THREE.BoxGeometry(0.38, 0.09, 0.09);
+  const headGeo = new THREE.BoxGeometry(0.48, 0.075, 0.09);
   disposables.geometries.push(headGeo);
   const coneGeo = new THREE.ConeGeometry(3.2, 22, 20, 1, true);
   coneGeo.translate(0, -11, 0);
@@ -377,6 +433,16 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
   const tailGlow = new THREE.PointLight(0xff425c, 2.2, 9, 2);
   tailGlow.position.set(0, 0.72, 2.9);
   bodyTilt.add(tailGlow);
+
+  // Quad M performance exhaust outlets (two per side).
+  const quadExhaustGeo = new THREE.CylinderGeometry(0.085, 0.085, 0.13, 16);
+  quadExhaustGeo.rotateX(Math.PI / 2);
+  disposables.geometries.push(quadExhaustGeo);
+  [-0.72, -0.48, 0.48, 0.72].forEach((xPos) => {
+    const outlet = new THREE.Mesh(quadExhaustGeo, trimMat);
+    outlet.position.set(xPos, 0.39, 2.2);
+    bodyTilt.add(outlet);
+  });
 
   // 7. Four rotating wheels with alloy rims
   const tireGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 22);
