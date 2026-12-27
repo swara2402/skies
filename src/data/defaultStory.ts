@@ -72,9 +72,10 @@ export const DEFAULT_STORY: SkiesStoryData = {
     photoCaption: 'The person I could look at under every sky.',
   },
   chapter5: {
-    intro: 'An eclipse does not erase the light. It gives us a moment to look honestly at the shadows, and then let the light return.',
+    intro: 'I know love is not only in the lovely memories. It is also in being honest about the moments when I could have loved you more carefully.',
     phases: [
-      { id: 'e1', phaseName: 'Page 1 · My Mistakes', heading: 'My Mistakes', body: 'I am sorry for the arguments, the harsh words, and the times I did not give your feelings enough space. You deserved patience and understanding too. I cannot undo those moments, and I do not expect a few words to fix everything. I simply want to take responsibility and show, through my actions, that I can do better.', lightLevel: 1 },
+      { id: 'e1', phaseName: 'Page 1 · The Shadow', heading: 'Where I Went Wrong', body: 'I am sorry for the arguments, the harsh words, and the times my emotions came out before I had really understood yours. When something felt wrong, I wanted us to fix it right away. I did not always understand that you sometimes needed a little space first. I could have listened instead of assuming, been gentler instead of reacting, and made room for your feelings too. I know that could have hurt you, and I am genuinely sorry.', lightLevel: 0.12 },
+      { id: 'e2', phaseName: 'Page 2 · The Light Returns', heading: 'I See It More Clearly Now', body: 'I cannot take those moments back, and I do not want to cover them with pretty words. I am learning that giving you room is not the same as caring less, and that understanding you matters more than getting an immediate answer. You have made an effort to understand me in ways that do not always come naturally to you. I should meet that effort with the same patience and care. I do not expect you to forget what hurt; I just want my actions, over time, to show that I have understood.', lightLevel: 1 },
     ],
   },
   chapter6: {
