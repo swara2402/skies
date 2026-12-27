@@ -88,7 +88,7 @@ const report = [
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [scene, setScene] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
-  const [photo, setPhoto] = useState<string | null>('/images/our-universe-couple.jpg');
+  const [photo, setPhoto] = useState<string | null>(`${import.meta.env.BASE_URL}images/our-universe-couple.jpg`);
   const [photoName, setPhotoName] = useState('our-universe-couple.jpg');
 
   const progress = useMemo(() => Math.min(scene, 4), [scene]);
@@ -128,6 +128,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         @keyframes c3PhotoReveal { 0% { opacity:0; transform:scale(.96); filter:blur(24px) } 100% { opacity:1; transform:scale(1); filter:blur(0) } }
         @keyframes c3SmokeClear { 0%,25% { opacity:.95; transform:scale(1.05); filter:blur(28px) } 100% { opacity:0; transform:scale(1.65); filter:blur(70px) } }
         @keyframes c3Curtain { 0% { opacity:0; backdrop-filter:blur(0) } 35% { opacity:1; backdrop-filter:blur(14px) } 100% { opacity:0; backdrop-filter:blur(0) } }
+        @keyframes c3SmokeGather { 0% { opacity:0; transform:scale(.55) translateY(24px); filter:blur(48px) } 45% { opacity:.9; transform:scale(1.12) translateY(0); filter:blur(34px) } 100% { opacity:.22; transform:scale(1.5) translateY(-12px); filter:blur(62px) } }
+        @keyframes c3ReportRise { 0%,35% { opacity:0; transform:translateY(18px); filter:blur(10px) } 100% { opacity:1; transform:translateY(0); filter:blur(0) } }
+        @keyframes c3BlendPulse { 0%,100% { transform:scale(.92); filter:hue-rotate(0deg) blur(24px) } 50% { transform:scale(1.18); filter:hue-rotate(28deg) blur(38px) } }
         @keyframes c3Rise { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:translateY(0) } }
         .c3-enter { animation:c3Rise .65s cubic-bezier(.2,.75,.2,1) both }
         .c3-twinkle { animation:c3Twinkle 3.4s ease-in-out infinite }
@@ -139,6 +142,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-photo-reveal { opacity:0; animation:c3PhotoReveal 2.1s cubic-bezier(.2,.75,.2,1) 2.1s forwards }
         .c3-smoke-clear { animation:c3Smoke 8s ease-in-out infinite alternate,c3SmokeClear 5.4s ease-in-out 1.1s forwards }
         .c3-curtain { animation:c3Curtain .86s ease-in-out both }
+        .c3-report-smoke { animation:c3SmokeGather 3.2s cubic-bezier(.2,.7,.2,1) both }
+        .c3-report-card { opacity:0; animation:c3ReportRise .9s ease-out both }
+        .c3-blend-pulse { animation:c3BlendPulse 7s ease-in-out infinite }
         .c3-glass { background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025)); border:1px solid rgba(230,210,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 55px rgba(0,0,0,.24); backdrop-filter:blur(16px) }
         .c3-kicker { color:#d7b9f4; font-size:10px; letter-spacing:.25em; text-transform:uppercase }
         .c3-title { font-family:Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.03 }
@@ -250,14 +256,24 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         {scene === 3 && (
           <div className="c3-enter w-full max-w-4xl flex-1">
             <div className="mb-6 text-center">
-              <div className="c3-kicker mb-3">03 / THE COMPATIBILITY REPORT</div>
-              <h2 className="c3-title text-4xl sm:text-6xl">Why this can <span className="text-fuchsia-200">work.</span></h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-violet-100/65">Not a made-up percentage. A real look at the strengths you have described, and the places that deserve care.</p>
+              <div className="c3-kicker mb-3">03 / WHAT OUR UNIVERSES CREATE</div>
+              <h2 className="c3-title text-4xl sm:text-6xl">A little bit of you.<br/><span className="text-fuchsia-200">A little bit of him.</span></h2>
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-violet-100/65">Watch the two colours become one. Out of that shared universe, the real story of your compatibility begins to appear.</p>
+            </div>
+            <div className="relative mb-6 flex h-36 items-center justify-center overflow-hidden rounded-[28px] border border-white/10 bg-[#080716] sm:h-44">
+              <div className="c3-report-smoke c3-blend-pulse absolute -left-12 top-0 h-40 w-64 rounded-full bg-fuchsia-500/65 blur-3xl" />
+              <div className="c3-report-smoke c3-blend-pulse absolute -right-12 bottom-0 h-40 w-64 rounded-full bg-blue-500/65 blur-3xl" style={{ animationDelay: '.25s' }} />
+              <div className="c3-report-smoke absolute left-[30%] top-[-20%] h-44 w-72 rounded-full bg-violet-400/65 blur-3xl" style={{ animationDelay: '.5s' }} />
+              <div className="relative z-10 rounded-full border border-white/25 bg-gradient-to-br from-pink-200/90 via-violet-300/90 to-blue-200/90 px-6 py-3 text-xs tracking-[.28em] text-[#20152f] shadow-[0_0_65px_rgba(206,158,255,.45)]">YOUR SHARED UNIVERSE</div>
+            </div>
+            <div className="mb-4 text-center">
+              <div className="c3-kicker">THE COMPATIBILITY THAT GROWS BETWEEN YOU</div>
+              <p className="mt-2 text-xs text-white/45">Not a score. Not a claim that everything is easy. The patterns you have actually described.</p>
             </div>
             <div className="space-y-3">
               {report.map((item, index) => {
                 const Icon = item.icon;
-                return <div key={item.title} className="c3-glass flex gap-4 rounded-[22px] p-4 sm:p-5">
+                return <div key={item.title} style={{ animationDelay: `${1.1 + index * .18}s` }} className="c3-report-card c3-glass flex gap-4 rounded-[22px] p-4 sm:p-5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-300/20 to-indigo-300/20 text-fuchsia-100"><Icon className="h-5 w-5" /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-serif text-xl sm:text-2xl">{item.title}</h3><span className="text-[9px] tracking-[.12em] text-fuchsia-200/75">{item.status}</span></div>
@@ -267,7 +283,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               })}
             </div>
             <div className="mt-5 rounded-[22px] border border-fuchsia-200/20 bg-fuchsia-300/[.06] px-5 py-5 text-center">
-              <p className="font-serif text-2xl leading-snug text-[#f7e8f5]">“You are not compatible because you never struggle. You are building compatibility every time you choose to understand each other.”</p>
+              <p className="font-serif text-2xl leading-snug text-[#f7e8f5]">“You are not perfect because you are the same. You have something worth building because you keep trying to understand each other.”</p>
             </div>
           </div>
         )}
