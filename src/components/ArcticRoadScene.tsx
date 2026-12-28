@@ -278,6 +278,7 @@ export function ArcticRoadScene({
 
     let disposed = false;
     let loadedCar: THREE.Group | null = null;
+    const loadedCarSideIndicators: THREE.MeshStandardMaterial[] = [];
 
     // Replace the temporary scene car with the supplied BMW G90 M5 model.
     // The GLB is gzip-compressed in public/models to keep the repository asset small.
@@ -337,6 +338,34 @@ export function ArcticRoadScene({
         model.position.x -= center.x;
         model.position.y -= bounds.min.y;
         model.position.z -= center.z;
+
+        // Add discreet amber side repeater lamps to the real GLB. The source
+        // asset has no reliably named indicator meshes, so place them from its
+        // measured bounds near the front and rear side sections.
+        const sideLampGeometry = new THREE.BoxGeometry(0.035, Math.max(0.045, initialSize.y * scale * 0.035), Math.max(0.14, initialSize.z * scale * 0.055));
+        const halfWidth = Math.max(0.5, initialSize.x * scale * 0.5);
+        const bodyHeight = Math.max(0.5, initialSize.y * scale);
+        const halfLength = Math.max(1, initialSize.z * scale * 0.5);
+        [-1, 1].forEach((side) => {
+          const sideLampMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffa12b,
+            emissive: 0xff7a12,
+            emissiveIntensity: 0.05,
+            roughness: 0.38,
+            metalness: 0.05,
+            toneMapped: false,
+          });
+          sideLampMaterial.userData.side = side < 0 ? 'left' : 'right';
+          [-0.34, 0.34].forEach((longitudinal) => {
+            const lamp = new THREE.Mesh(sideLampGeometry, sideLampMaterial);
+            lamp.name = side < 0 ? 'BMW_Left_Side_Indicator' : 'BMW_Right_Side_Indicator';
+            lamp.position.set(side * (halfWidth + 0.008), bodyHeight * 0.48, longitudinal * halfLength);
+            lamp.castShadow = false;
+            lamp.receiveShadow = false;
+            model.add(lamp);
+          });
+        });
+        loadedCarSideIndicators.push(sideLampMaterial);
 
         model.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;
@@ -558,6 +587,12 @@ export function ArcticRoadScene({
         const rightSignalOn = isParkedInBay || autoPullingInto === 1 || (Math.abs(manualSteer) > 0.05 && manualSteer > 0);
         world.car.leftBlinkMat.emissiveIntensity = leftSignalOn ? blinkWave : 0;
         world.car.rightBlinkMat.emissiveIntensity = rightSignalOn ? blinkWave : 0;
+        // The imported G90 M5 uses dedicated amber side repeaters; flash the
+        // corresponding side while steering or pulling into a chapter bay.
+        loadedCarSideIndicators.forEach((material) => {
+          const isLeft = material.userData.side === 'left';
+          material.emissiveIntensity = (isLeft ? leftSignalOn : rightSignalOn) ? (blinkWave > 0 ? 3.4 : 0.05) : 0.05;
+        });
 
         // Rotate all four wheels forward & visibly steer the front two (indices 0 & 1)
         wheelAngle += forwardMps * dt * 2.4;
