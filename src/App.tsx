@@ -182,9 +182,6 @@ export default function App() {
       if (e.key === 'h' || e.key === 'H') {
         setHudCollapsed((v) => !v);
       }
-      if (introVisible && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) {
-        setIntroVisible(false);
-      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -243,21 +240,31 @@ export default function App() {
             </div>
           </header>
 
-          {/* Serene Opening Title Overlay directly over live 3D highway */}
+          {/* Cinematic BMW reveal: the live 3D car is presented before the road journey begins. */}
           {introVisible && (
-            <div className="pointer-events-none absolute inset-x-0 top-[18%] sm:top-[20%] z-20 flex flex-col items-center px-6 text-center animate-blur-in">
-              <p className="text-xs tracking-[0.2em] text-[#c7d7f4]/80">A new year. The same sky. More memories ahead.</p>
-              <h1 className="font-display mt-3 text-5xl sm:text-7xl font-medium tracking-tight text-[#f6f9ff] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-                Skies
-              </h1>
-              <button
-                type="button"
-                onClick={handleBeginJourney}
-                className="pointer-events-auto mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#dbe8ff]/35 bg-[#07112a]/84 px-6 py-3 text-xs font-medium tracking-[0.06em] text-[#f5f8ff] shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#dbe8ff]/65 hover:bg-[#0d1c42]/92 cursor-pointer"
-              >
-                <span>Begin Our New Year Journey</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+            <div className="absolute inset-0 z-20 flex items-start justify-center overflow-hidden bg-gradient-to-b from-[#030714]/45 via-[#030714]/12 to-[#030714]/35 px-5 pt-[15vh] sm:items-center sm:justify-start sm:px-[9vw] sm:pt-0">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_72%,rgba(20,31,54,.04),rgba(2,6,18,.25)_62%,rgba(2,6,18,.58))]" />
+              <div className="relative z-10 w-full max-w-[440px] text-center sm:text-left animate-blur-in">
+                <p className="text-[9px] font-semibold tracking-[.34em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
+                <h1 className="font-display mt-3 text-5xl font-medium tracking-tight text-[#f8f5ef] drop-shadow-[0_12px_36px_rgba(0,0,0,0.75)] sm:text-7xl">Skies</h1>
+                <p className="mt-2 font-display text-lg italic text-[#e8e0d4]/90 sm:text-2xl">One road. Seven little chapters. Our story.</p>
+                <div className="mx-auto mt-5 h-px w-20 bg-gradient-to-r from-transparent via-[#d8c5a5]/80 to-transparent sm:mx-0" />
+                <div className="mt-4 flex flex-col items-center gap-3 sm:items-start">
+                  <span className="text-[9px] tracking-[.28em] text-[#d7dfef]/70">THE BMW M5 · READY WHEN YOU ARE</span>
+                  <button
+                    type="button"
+                    onClick={handleBeginJourney}
+                    className="pointer-events-auto inline-flex items-center gap-3 rounded-full border border-[#e5d2b0]/55 bg-[#080d19]/90 px-7 py-3.5 text-[10px] font-semibold tracking-[.16em] text-[#fffaf0] shadow-[0_12px_44px_rgba(0,0,0,.6)] transition-all duration-500 hover:scale-[1.035] hover:border-[#f5dfb8] hover:bg-[#111a2a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5d2b0]"
+                  >
+                    <span>START OUR JOURNEY</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <div className="pointer-events-none absolute bottom-[19%] left-1/2 -translate-x-1/2 text-center sm:bottom-[12%]">
+                <div className="font-display text-xs italic tracking-[.18em] text-white/55">G90 · M5</div>
+                <div className="mt-1 text-[8px] tracking-[.32em] text-white/35">MATTE BLACK EDITION</div>
+              </div>
             </div>
           )}
 
