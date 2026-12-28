@@ -350,7 +350,8 @@ export function ArcticRoadScene({
             const identity = `${meshName} ${material.name || ''}`.toLowerCase();
             const protectedFinish = /glass|window|windscreen|windshield|tire|tyre|rubber|wheel|rim|chrome|metal|light|lamp|led|interior|seat|leather|carbon|grille|grill|brake|engine|exhaust|badge|logo|plate|plastic|trim|shadow|emblem/i.test(identity);
             const namedBody = /body|paint|exterior|bonnet|hood|door|fender|bumper|boot|trunk|shell|chassis/i.test(identity);
-            const base = material.color;
+            const colorMaterial = material as THREE.MeshStandardMaterial;
+            const base = colorMaterial.color;
             const greenTint = base && base.g > base.r * 1.12 && base.g > base.b * 1.08;
             const hasUnlabelledPaintTexture = !protectedFinish && !namedBody && Boolean((material as THREE.MeshStandardMaterial).map);
             const isExteriorPaint = namedBody || (!protectedFinish && (greenTint || hasUnlabelledPaintTexture));
