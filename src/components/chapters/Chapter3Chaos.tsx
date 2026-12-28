@@ -88,6 +88,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-mixing .c3-panel { animation:c3Left 2.5s cubic-bezier(.2,.75,.2,1) forwards; }
         .c3-mixing .c3-panel-right { animation-name:c3Right; }
         .c3-mixing .c3-mist { animation:c3Smoke 4s ease-in-out forwards; }
+        .c3-merge-gif { opacity:0; pointer-events:none; }
+        .c3-mixing .c3-merge-gif { opacity:1; animation:c3Text .8s ease both; }
+        .c3-together .c3-merge-gif { opacity:0; }
         .c3-mixing .c3-particle { animation:c3Particle 2.2s ease-out forwards; }
         .c3-together .c3-panel { opacity:0; }
         .c3-together .c3-mist { opacity:.78; }
@@ -157,19 +160,22 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </article>
             </div>
 
-            <div className="c3-final absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-1 text-center quiet-scroll">
-              <div className="mb-2 inline-flex items-center gap-2 text-[9px] tracking-[.25em] text-fuchsia-100/80"><Sparkles className="h-3.5 w-3.5" /> TWO WORLDS BECOME ONE</div>
-              <div className="relative mb-3 w-full max-w-[min(72vw,430px)] overflow-hidden rounded-[24px] border border-fuchsia-100/25 bg-[#090817]/70 p-1.5 shadow-[0_0_70px_rgba(174,105,255,.3)] sm:mb-4">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(233,151,255,.3),transparent_55%),radial-gradient(ellipse_at_bottom,rgba(94,132,255,.3),transparent_55%)]" />
-                <img src={`${import.meta.env.BASE_URL}images/memory3_pic1.jpg`} alt="The two of you together" className="c3-photo relative z-10 max-h-[31vh] w-full rounded-[19px] object-contain sm:max-h-[39vh]" />
+            <div className="c3-final absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-2 py-2 text-center quiet-scroll">
+              <div className="mb-3 inline-flex items-center gap-2 text-[9px] tracking-[.25em] text-fuchsia-100/80">
+                <Sparkles className="h-3.5 w-3.5" /> TWO WORLDS BECOME ONE
               </div>
-              <div className="c3-kicker mb-1">YOUR COMPATIBILITY</div>
-              <h2 className="c3-title max-w-2xl text-2xl leading-tight text-[#f7e8f5] sm:text-4xl">Different worlds. <span className="text-fuchsia-200">A shared universe.</span></h2>
-              <p className="mx-auto mt-2 max-w-2xl px-2 text-[11px] leading-relaxed text-white/75 sm:mt-3 sm:text-sm sm:leading-6">You bring expression, warmth, and a wish to talk things through. He brings patience, practical care, and a steadier rhythm. Your differences can balance each other when you both make room for them.</p>
-              <p className="mx-auto mt-2 max-w-2xl px-2 text-[11px] leading-relaxed text-white/65 sm:text-sm sm:leading-6">Your growing point is communication: reassurance can help when he needs space, and a little breathing room can help when emotions run high. Neither of you should have to guess or feel unheard. What makes this meaningful is the effort you both make to understand, follow through, laugh, and keep growing.</p>
-              <p className="mt-3 font-serif text-base text-fuchsia-100 sm:mt-4 sm:text-xl">“You bring the chaos, he brings the calm. Together, you make your own universe.”</p>
-              <button type="button" onClick={onReturnToRoad} className="mt-4 inline-flex shrink-0 items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" /></button>
-            </div>
+              <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+                <div className="pointer-events-none absolute inset-0 rounded-[30px] bg-[radial-gradient(ellipse_at_center,rgba(205,137,255,.22),transparent_65%)] blur-2xl" />
+                <img
+                  src={`${import.meta.env.BASE_URL}images/compatibility-poster(1).webp`}
+                  alt="Our Universes Together — our compatibility poster"
+                  className="c3-photo relative z-10 max-h-full max-w-full rounded-[22px] object-contain shadow-[0_0_65px_rgba(190,125,255,.28)]"
+                />
+              </div>
+              <button type="button" onClick={onReturnToRoad} className="mt-3 inline-flex shrink-0 items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
+                BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>>
           </div>
 
           <footer className="mt-2 flex shrink-0 flex-col items-center justify-center gap-2">
@@ -188,6 +194,15 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                   <div className="h-9 flex items-center text-[9px] tracking-[.12em] text-white/35">Each point stays. The next one joins below. ✦</div>
                 )}
               </>
+            )}
+            {phase === 'mixing' && (
+              <div className="c3-merge-gif pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#070511]/35">
+                <img
+                  src={`${import.meta.env.BASE_URL}images/cosmic-reveal-optimized(1).gif`}
+                  alt="Two cosmic universes merging"
+                  className="max-h-[72vh] w-[min(88vw,680px)] rounded-2xl object-contain drop-shadow-[0_0_55px_rgba(210,150,255,.5)]"
+                />
+              </div>
             )}
             {phase === 'mixing' && <p className="animate-pulse text-[10px] tracking-[.22em] text-fuchsia-100/80">WATCH YOUR UNIVERSES FIND EACH OTHER…</p>}
             {phase === 'together' && <div className="flex items-center gap-2 text-fuchsia-100/45"><Stars className="h-3 w-3" /><span className="text-[8px] tracking-[.2em]">STILL BECOMING · STILL CHOOSING</span><Stars className="h-3 w-3" /></div>}
