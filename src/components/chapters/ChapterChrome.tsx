@@ -34,7 +34,7 @@ export function ChapterChrome({
         <span>Return to Road</span>
       </button>
 
-      <div className="hidden min-w-0 flex-1 flex-col items-center gap-1.5 px-2 sm:flex">
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1">
         <div className="flex w-full max-w-[330px] items-center justify-between gap-1" aria-label={`Chapter ${chapterId} of 7`}>
           {CHAPTERS.map((chapter) => (
             <span
@@ -47,7 +47,7 @@ export function ChapterChrome({
             />
           ))}
         </div>
-        <span className="text-[9px] tracking-[.2em] text-white/55">{String(chapterId).padStart(2, '0')} / 07 · {CHAPTERS[chapterId - 1]?.title}</span>
+        <span className="max-w-[118px] truncate text-[8px] tracking-[.12em] text-white/55 sm:max-w-none sm:text-[9px] sm:tracking-[.2em]">{String(chapterId).padStart(2, '0')} / 07 · {CHAPTERS[chapterId - 1]?.title}</span>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
