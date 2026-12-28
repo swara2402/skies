@@ -318,9 +318,9 @@ export function ArcticRoadScene({
           return;
         }
 
-        // Correct the source model's inverted roll while keeping its nose direction.
-        // A 180-degree roll around local Z turns the roof upright without reversing the car.
+        // Keep the roof upright, then turn the nose down the road (away from the camera).
         model.rotation.z = Math.PI;
+        model.rotation.y = Math.PI;
         model.updateMatrixWorld(true);
 
         // Keep the real model proportions and sit its tyres exactly on the road.
@@ -346,10 +346,21 @@ export function ArcticRoadScene({
             const materials = Array.isArray(object.material) ? object.material : [object.material];
             materials.forEach((material) => {
               if (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial) {
-                material.color.set(0x08090b);
-                material.metalness = 0.28;
-                material.roughness = 0.72;
-                material.needsUpdate = true;
+                const base = material.color;
+                const isGreenPaint = base.g > base.r * 1.15 && base.g > base.b * 1.12;
+                const isBodyPart = /body|paint|exterior|bonnet|hood|door|fender|bumper|boot|trunk/i.test(
+                  `${object.name} ${material.name}`,
+                );
+
+                if (isGreenPaint || isBodyPart) {
+                  // Remove the green base-colour texture/vertex tint from exterior paint.
+                  material.map = null;
+                  material.vertexColors = false;
+                  material.color.set(0x08090b);
+                  material.metalness = 0.22;
+                  material.roughness = 0.78;
+                  material.needsUpdate = true;
+                }
               }
             });
           }
