@@ -318,8 +318,12 @@ export function ArcticRoadScene({
           return;
         }
 
-        // The supplied G90 model is already oriented nose-forward along local -Z.
-        // Keep its real proportions and sit its tyres exactly on the road.
+        // Correct the source model's inverted roll while keeping its nose direction.
+        // A 180-degree roll around local Z turns the roof upright without reversing the car.
+        model.rotation.z = Math.PI;
+        model.updateMatrixWorld(true);
+
+        // Keep the real model proportions and sit its tyres exactly on the road.
         const initialBounds = new THREE.Box3().setFromObject(model);
         const initialSize = initialBounds.getSize(new THREE.Vector3());
         const scale = 5.05 / Math.max(initialSize.z, 0.001);
@@ -336,6 +340,18 @@ export function ArcticRoadScene({
           if (object instanceof THREE.Mesh) {
             object.castShadow = true;
             object.receiveShadow = true;
+
+            // Enforce the requested deep matte-black finish instead of relying on
+            // the source GLB's inconsistent paint materials.
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            materials.forEach((material) => {
+              if (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial) {
+                material.color.set(0x08090b);
+                material.metalness = 0.28;
+                material.roughness = 0.72;
+                material.needsUpdate = true;
+              }
+            });
           }
         });
 
