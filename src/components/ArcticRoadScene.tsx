@@ -356,6 +356,7 @@ export function ArcticRoadScene({
             toneMapped: false,
           });
           sideLampMaterial.userData.side = side < 0 ? 'left' : 'right';
+          loadedCarSideIndicators.push(sideLampMaterial);
           [-0.34, 0.34].forEach((longitudinal) => {
             const lamp = new THREE.Mesh(sideLampGeometry, sideLampMaterial);
             lamp.name = side < 0 ? 'BMW_Left_Side_Indicator' : 'BMW_Right_Side_Indicator';
@@ -365,7 +366,6 @@ export function ArcticRoadScene({
             model.add(lamp);
           });
         });
-        loadedCarSideIndicators.push(sideLampMaterial);
 
         model.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;
