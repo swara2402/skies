@@ -74,7 +74,20 @@ export const DEFAULT_STORY: SkiesStoryData = {
   chapter5: {
     intro: 'An eclipse does not erase the light. It gives us a moment to look honestly at the shadows, and then let the light return.',
     phases: [
-      { id: 'e1', phaseName: 'Page 1 · My Mistakes', heading: 'My Mistakes', body: 'I am sorry for the arguments, the harsh words, and the times I did not give your feelings enough space. You deserved patience and understanding too. I cannot undo those moments, and I do not expect a few words to fix everything. I simply want to take responsibility and show, through my actions, that I can do better.', lightLevel: 1 },
+      {
+        id: 'e1',
+        phaseName: 'Part 1 · My Mistake',
+        heading: 'I Know Where I Went Wrong',
+        body: 'Sometimes I reacted from the middle of my feelings instead of pausing to understand yours. I wanted things to be okay immediately, and I did not always make enough room for the way you process things. I let misunderstandings grow, assumed instead of asking, and sometimes made a difficult moment heavier with my words. I can see that now. Your need for space was not the same as not caring, and my need for reassurance did not mean I had to rush you. I should have met you with more patience.',
+        lightLevel: 0.35,
+      },
+      {
+        id: 'e2',
+        phaseName: 'Part 2 · I’m Sorry',
+        heading: 'I’m Truly Sorry',
+        body: 'I am sorry for the times I hurt you, for the harsh words, and for making you feel unheard when I should have tried harder to understand. You deserved gentleness, honesty, and the chance to explain your side without feeling pushed. I am not saying this to erase what happened or to ask you to forget it. I just want you to know that I recognise my part in it. I want my actions to show the change — listening properly, giving you breathing room, speaking more carefully, and making it easier for us to talk instead of turning every misunderstanding into another hurt.',
+        lightLevel: 1,
+      },
     ],
   },
   chapter6: {
