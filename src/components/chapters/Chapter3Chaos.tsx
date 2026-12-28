@@ -175,7 +175,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               <button type="button" onClick={onReturnToRoad} className="mt-3 inline-flex shrink-0 items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
                 BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            </div>>
+            </div>
           </div>
 
           <footer className="mt-2 flex shrink-0 flex-col items-center justify-center gap-2">
