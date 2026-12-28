@@ -1,4 +1,5 @@
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { CHAPTERS } from '../../data/defaultStory';
 import type { ChapterId } from '../../types/story';
 
 interface ChapterChromeProps {
@@ -33,6 +34,21 @@ export function ChapterChrome({
         <span>Return to Road</span>
       </button>
 
+      <div className="hidden min-w-0 flex-1 flex-col items-center gap-1.5 px-2 sm:flex">
+        <div className="flex w-full max-w-[330px] items-center justify-between gap-1" aria-label={`Chapter ${chapterId} of 7`}>
+          {CHAPTERS.map((chapter) => (
+            <span
+              key={chapter.id}
+              className="h-[3px] flex-1 rounded-full transition-all duration-700"
+              style={{
+                backgroundColor: chapter.id <= chapterId ? chapter.accent : 'rgba(255,255,255,.16)',
+                boxShadow: chapter.id === chapterId ? `0 0 10px ${chapter.accent}88` : 'none',
+              }}
+            />
+          ))}
+        </div>
+        <span className="text-[9px] tracking-[.2em] text-white/55">{String(chapterId).padStart(2, '0')} / 07 · {CHAPTERS[chapterId - 1]?.title}</span>
+      </div>
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
