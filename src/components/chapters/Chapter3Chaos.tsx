@@ -10,87 +10,96 @@ interface Chapter3ChaosProps {
 
 const pairs = [
   {
-    you: 'You stay patient and think things through.',
-    her: 'She feels deeply and says what is on her heart.',
-    blend: 'Your steadiness can hold space for her feelings; her openness can help you let yours be seen.'
+    him: 'He thinks things through and often stays patient.',
+    her: 'She feels deeply and wants to talk things through.',
+    blend: 'His calm can steady the moment; her openness makes sure feelings are not left unsaid.',
   },
   {
-    you: 'You sometimes need quiet to process.',
-    her: 'She needs reassurance when something feels unresolved.',
-    blend: 'A little reassurance before a pause can give you room to breathe without leaving her guessing.'
+    him: 'He sometimes needs quiet and space to process.',
+    her: 'She feels better with reassurance when something is unresolved.',
+    blend: 'A little reassurance before a pause gives him room to breathe without leaving her guessing.',
   },
   {
-    you: 'You show love through actions and follow-through.',
+    him: 'He shows care through actions and following through.',
     her: 'She notices the little things and makes moments special.',
-    blend: 'Your actions make her feel cared for; her attention makes the ordinary feel meaningful.'
+    blend: 'His actions make her feel cared for; her thoughtfulness makes ordinary moments meaningful.',
   },
   {
-    you: 'You bring a quieter, steadier rhythm.',
-    her: 'She brings warmth, initiative, and expression.',
-    blend: 'You do not have to move alike to move together.'
+    him: 'He is practical, steady, and often quieter with emotions.',
+    her: 'She is expressive, affectionate, and full of ideas.',
+    blend: 'They do not have to express love in the same way to recognise it in each other.',
   },
   {
-    you: 'You make an effort to understand and grow.',
-    her: 'She is learning to understand your rhythm, too.',
-    blend: 'Meeting halfway is not one person changing; it is both making space for each other.'
+    him: 'He makes an effort to understand and work through things.',
+    her: 'She is learning to pause, listen, and understand his rhythm.',
+    blend: 'Both are learning to meet halfway — not by becoming different people, but by making room for each other.',
   },
   {
-    you: 'You both keep working through what matters.',
-    her: 'She wants something honest, safe, and lasting.',
-    blend: 'The strongest part is not perfection. It is the willingness to keep showing up.'
-  }
+    him: 'He follows through and keeps showing up for what matters.',
+    her: 'She wants something honest, safe, playful, and lasting.',
+    blend: 'The strongest part is not perfection. It is the willingness to keep choosing understanding and putting in effort.',
+  },
 ];
 
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
-  const [pairIndex, setPairIndex] = useState(0);
-  const [phase, setPhase] = useState<'worlds' | 'mix' | 'together'>('worlds');
+  const [revealedCount, setRevealedCount] = useState(0);
+  const [phase, setPhase] = useState<'building' | 'mixing' | 'together'>('building');
+
+  // Reveal one new paired point at a time. Earlier points stay pinned in place.
+  useEffect(() => {
+    if (phase !== 'building' || revealedCount >= pairs.length) return;
+    const timer = window.setTimeout(() => setRevealedCount((count) => Math.min(count + 1, pairs.length)), revealedCount === 0 ? 900 : 1450);
+    return () => window.clearTimeout(timer);
+  }, [phase, revealedCount]);
 
   useEffect(() => {
-    const interval = window.setInterval(() => setPairIndex((current) => (current + 1) % pairs.length), 2600);
-    const mixTimer = window.setTimeout(() => {
-      window.clearInterval(interval);
-      setPhase('mix');
-    }, 16500);
-    const togetherTimer = window.setTimeout(() => setPhase('together'), 20700);
-    return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(mixTimer);
-      window.clearTimeout(togetherTimer);
-    };
-  }, []);
+    if (phase !== 'mixing') return;
+    const timer = window.setTimeout(() => setPhase('together'), 4600);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
-  const pair = pairs[pairIndex];
+  const startMix = () => {
+    if (revealedCount !== pairs.length || phase !== 'building') return;
+    setPhase('mixing');
+  };
 
   return (
     <section className={`relative flex h-full w-full flex-col overflow-hidden bg-[#070511] text-white c3-scene c3-${phase}`}>
       <style>{`
         @keyframes c3Twinkle { 0%,100% { opacity:.2; transform:scale(.8) } 50% { opacity:1; transform:scale(1.35) } }
         @keyframes c3Float { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-10px) } }
-        @keyframes c3Orbit { to { transform:rotate(360deg) } }
-        @keyframes c3Text { from { opacity:0; transform:translateY(9px); filter:blur(5px) } to { opacity:1; transform:translateY(0); filter:blur(0) } }
-        @keyframes c3Smoke { 0% { opacity:0; transform:scale(.35); filter:blur(55px) } 45% { opacity:.95; transform:scale(1.35); filter:blur(42px) } 100% { opacity:.72; transform:scale(1.8); filter:blur(65px) } }
-        @keyframes c3Photo { from { opacity:0; transform:scale(.9); filter:blur(20px) saturate(.5) } to { opacity:1; transform:scale(1); filter:blur(0) saturate(1.2) } }
-        @keyframes c3Left { to { opacity:0; transform:translateX(38%) scale(.65); filter:blur(14px) } }
-        @keyframes c3Right { to { opacity:0; transform:translateX(-38%) scale(.65); filter:blur(14px) } }
+        @keyframes c3Text { from { opacity:0; transform:translateY(12px); filter:blur(7px) } to { opacity:1; transform:translateY(0); filter:blur(0) } }
+        @keyframes c3Smoke { 0% { opacity:0; transform:scale(.35); filter:blur(58px) } 42% { opacity:.95; transform:scale(1.35); filter:blur(42px) } 100% { opacity:.86; transform:scale(1.9); filter:blur(62px) } }
+        @keyframes c3Photo { from { opacity:0; transform:scale(.88); filter:blur(22px) saturate(.5) } to { opacity:1; transform:scale(1); filter:blur(0) saturate(1.15) } }
+        @keyframes c3Left { to { opacity:0; transform:translateX(42%) scale(.72); filter:blur(18px) } }
+        @keyframes c3Right { to { opacity:0; transform:translateX(-42%) scale(.72); filter:blur(18px) } }
+        @keyframes c3Particle { 0% { opacity:0; transform:translate(0,0) scale(.4) } 35% { opacity:1 } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.6) } }
         .c3-star { animation:c3Twinkle 3s ease-in-out infinite }
-        .c3-orbit { animation:c3Orbit 35s linear infinite }
         .c3-float { animation:c3Float 6s ease-in-out infinite }
-        .c3-line { animation:c3Text .65s ease both }
-        .c3-panel { transition:opacity 1.2s ease, transform 1.5s cubic-bezier(.2,.75,.2,1), filter 1.2s ease }
-        .c3-mist { opacity:0; }
-        .c3-mist-a { background:#d946ef; }
-        .c3-mist-b { background:#3b82f6; }
-        .c3-final { opacity:0; pointer-events:none; }
-        .c3-mix .c3-panel { animation:c3Left 2.2s ease-in forwards; }
-        .c3-mix .c3-panel-right { animation-name:c3Right; }
-        .c3-mix .c3-mist { animation:c3Smoke 3.7s ease-in-out forwards; }
-        .c3-together .c3-panel { opacity:0; }
-        .c3-together .c3-mist { opacity:.75; }
-        .c3-together .c3-final { opacity:1; pointer-events:auto; animation:c3Text 1.2s ease both; }
-        .c3-photo { animation:c3Photo 2s cubic-bezier(.2,.75,.2,1) both; }
-        .c3-glass { background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025)); border:1px solid rgba(230,210,255,.17); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 55px rgba(0,0,0,.25); backdrop-filter:blur(16px) }
+        .c3-line { animation:c3Text .7s cubic-bezier(.2,.75,.2,1) both }
+        .c3-glass { background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025)); border:1px solid rgba(230,210,255,.17); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 55px rgba(0,0,0,.25); backdrop-filter:blur(16px) }
         .c3-kicker { color:#d7b9f4; font-size:9px; letter-spacing:.25em; text-transform:uppercase }
         .c3-title { font-family:Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.02 }
+        .c3-panel { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
+        .c3-mist { opacity:0; }
+        .c3-mist-a { background:#e879d5; }
+        .c3-mist-b { background:#668cff; }
+        .c3-final { opacity:0; pointer-events:none; }
+        .c3-mixing .c3-panel { animation:c3Left 2.5s cubic-bezier(.2,.75,.2,1) forwards; }
+        .c3-mixing .c3-panel-right { animation-name:c3Right; }
+        .c3-mixing .c3-mist { animation:c3Smoke 4s ease-in-out forwards; }
+        .c3-mixing .c3-particle { animation:c3Particle 2.2s ease-out forwards; }
+        .c3-together .c3-panel { opacity:0; }
+        .c3-together .c3-mist { opacity:.78; }
+        .c3-together .c3-final { opacity:1; pointer-events:auto; animation:c3Text 1.2s ease both; }
+        .c3-photo { animation:c3Photo 2s cubic-bezier(.2,.75,.2,1) both; }
+        .c3-point { animation:c3Text .65s cubic-bezier(.2,.75,.2,1) both; }
+        @media(max-height:700px) {
+          .c3-heading { margin-bottom:10px!important; }
+          .c3-point-text { font-size:clamp(9px,1.45vh,13px)!important; line-height:1.25!important; }
+          .c3-list { gap:5px!important; }
+          .c3-card { padding:10px!important; }
+        }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important } }
       `}</style>
 
@@ -99,62 +108,90 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         <div className="absolute -right-28 top-[18%] h-96 w-96 rounded-full bg-blue-500/20 blur-[110px]" />
         <div className="absolute bottom-[-220px] left-[28%] h-96 w-96 rounded-full bg-violet-600/15 blur-[110px]" />
         {Array.from({ length: 46 }, (_, i) => <span key={i} className="c3-star absolute h-[2px] w-[2px] rounded-full bg-white" style={{ left: `${(i * 43 + 7) % 100}%`, top: `${(i * 67 + 11) % 100}%`, animationDelay: `${(i % 9) * .31}s`, opacity: .25 + (i % 4) * .12 }} />)}
-        <div className="c3-mist c3-mist-a absolute left-[15%] top-[34%] h-48 w-56 rounded-full" />
-        <div className="c3-mist c3-mist-b absolute right-[15%] top-[34%] h-48 w-56 rounded-full" />
-        <div className="c3-mist absolute left-[36%] top-[32%] h-56 w-64 rounded-full bg-violet-400" />
+        <div className="c3-mist c3-mist-a absolute left-[13%] top-[34%] h-56 w-64 rounded-full blur-3xl" />
+        <div className="c3-mist c3-mist-b absolute right-[13%] top-[34%] h-56 w-64 rounded-full blur-3xl" />
+        <div className="c3-mist absolute left-[36%] top-[32%] h-64 w-72 rounded-full bg-violet-400 blur-3xl" />
+        {Array.from({ length: 24 }, (_, i) => <span key={i} className="c3-particle absolute left-1/2 top-1/2 h-1 w-1 rounded-full bg-fuchsia-100 shadow-[0_0_12px_3px_rgba(220,170,255,.8)]" style={{ opacity: 0, ['--dx' as string]: `${((i * 37) % 260) - 130}px`, ['--dy' as string]: `${((i * 61) % 220) - 110}px`, animationDelay: `${(i % 8) * .08}s` }} />)}
       </div>
 
       <ChapterChrome chapterId={3} onReturnToRoad={onReturnToRoad} audioOn={audioOn} onToggleAudio={onToggleAudio} tone="soft" />
 
       <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 pb-3 pt-1 sm:px-7">
         <div className="relative mx-auto flex h-full w-full max-w-5xl flex-col justify-center">
-          <header className="mb-5 shrink-0 text-center sm:mb-7">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-fuchsia-200/20 bg-white/[.055] px-3 py-1.5 text-[9px] tracking-[.23em] text-fuchsia-100/85"><Orbit className="h-3 w-3" /> TWO WORLDS · ONE STORY</div>
-            <h1 className="c3-title text-4xl sm:text-6xl">THE UNIVERSE <span className="bg-gradient-to-r from-[#f6b8df] via-[#e4c8ff] to-[#a9bdff] bg-clip-text text-transparent">OF US.</span></h1>
+          <header className="c3-heading mb-3 shrink-0 text-center sm:mb-5">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-fuchsia-200/20 bg-white/[.055] px-3 py-1.5 text-[9px] tracking-[.23em] text-fuchsia-100/85"><Orbit className="h-3 w-3" /> TWO WORLDS · ONE UNIVERSE</div>
+            <h1 className="c3-title text-4xl sm:text-6xl">OUR <span className="bg-gradient-to-r from-[#f6b8df] via-[#e4c8ff] to-[#a9bdff] bg-clip-text text-transparent">UNIVERSES.</span></h1>
+            <p className="mt-2 text-[10px] tracking-[.16em] text-white/55 sm:text-xs">Two people. Their own little worlds. Every point matters.</p>
           </header>
 
           <div className="relative min-h-0 flex-1">
-            <div className="c3-panel absolute inset-0 grid grid-cols-2 gap-2.5 sm:gap-5">
-              <article className="c3-glass flex min-h-0 flex-col items-center justify-center rounded-[24px] border-blue-200/20 bg-gradient-to-b from-blue-500/15 to-[#090916]/80 p-3 text-center sm:rounded-[32px] sm:p-7">
-                <div className="c3-float mb-2 h-9 w-9 rounded-full bg-gradient-to-br from-sky-100 via-indigo-500 to-blue-950 shadow-[0_0_35px_rgba(100,130,255,.6)] sm:mb-4 sm:h-14 sm:w-14" />
+            <div className="c3-panel absolute inset-0 grid grid-cols-2 gap-2 sm:gap-5">
+              <article className="c3-card c3-glass flex min-h-0 flex-col rounded-[20px] p-2.5 text-center sm:rounded-[30px] sm:p-5">
+                <div className="c3-float mx-auto mb-1 h-7 w-7 rounded-full bg-gradient-to-br from-sky-100 via-indigo-500 to-blue-950 shadow-[0_0_30px_rgba(100,130,255,.6)] sm:mb-2 sm:h-11 sm:w-11" />
                 <div className="c3-kicker text-blue-200">HIS UNIVERSE</div>
-                <h2 className="c3-title mb-4 mt-1 text-3xl text-white sm:mb-7 sm:text-5xl">YOU.</h2>
-                <div key={`you-${pairIndex}`} className="c3-line flex min-h-[112px] flex-col justify-center sm:min-h-[145px]">
-                  <p className="font-serif text-lg leading-snug text-blue-100 sm:text-2xl">{pair.you}</p>
+                <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HIM.</h2>
+                <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-hidden">
+                  {pairs.slice(0, revealedCount).map((point, index) => (
+                    <div key={index} className="c3-point rounded-xl border border-blue-200/15 bg-blue-950/25 px-2 py-2 sm:px-3 sm:py-2.5">
+                      <div className="mb-1 text-[8px] tracking-[.18em] text-blue-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
+                      <p className="c3-point-text font-serif text-[11px] leading-snug text-blue-50 sm:text-base">{point.him}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="mt-2 h-px w-10 bg-blue-200/35" />
-                <p className="mt-3 text-[9px] leading-relaxed text-white/40 sm:text-xs">His world · his way of loving</p>
+                <p className="mt-2 shrink-0 text-[8px] text-blue-100/40 sm:text-[10px]">His way of seeing the world</p>
               </article>
 
-              <article className="c3-panel-right c3-glass flex min-h-0 flex-col items-center justify-center rounded-[24px] border-pink-200/20 bg-gradient-to-b from-fuchsia-500/15 to-[#100914]/80 p-3 text-center sm:rounded-[32px] sm:p-7">
-                <div className="c3-float mb-2 h-9 w-9 rounded-full bg-gradient-to-br from-pink-100 via-fuchsia-500 to-purple-950 shadow-[0_0_35px_rgba(229,92,196,.6)] sm:mb-4 sm:h-14 sm:w-14" />
+              <article className="c3-panel-right c3-card c3-glass flex min-h-0 flex-col rounded-[20px] p-2.5 text-center sm:rounded-[30px] sm:p-5">
+                <div className="c3-float mx-auto mb-1 h-7 w-7 rounded-full bg-gradient-to-br from-pink-100 via-fuchsia-500 to-purple-950 shadow-[0_0_30px_rgba(229,92,196,.6)] sm:mb-2 sm:h-11 sm:w-11" />
                 <div className="c3-kicker text-pink-200">HER UNIVERSE</div>
-                <h2 className="c3-title mb-4 mt-1 text-3xl text-white sm:mb-7 sm:text-5xl">HER.</h2>
-                <div key={`her-${pairIndex}`} className="c3-line flex min-h-[112px] flex-col justify-center sm:min-h-[145px]">
-                  <p className="font-serif text-lg leading-snug text-pink-100 sm:text-2xl">{pair.her}</p>
+                <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HER.</h2>
+                <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-hidden">
+                  {pairs.slice(0, revealedCount).map((point, index) => (
+                    <div key={index} className="c3-point rounded-xl border border-pink-200/15 bg-fuchsia-950/20 px-2 py-2 sm:px-3 sm:py-2.5">
+                      <div className="mb-1 text-[8px] tracking-[.18em] text-pink-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
+                      <p className="c3-point-text font-serif text-[11px] leading-snug text-pink-50 sm:text-base">{point.her}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="mt-2 h-px w-10 bg-pink-200/35" />
-                <p className="mt-3 text-[9px] leading-relaxed text-white/40 sm:text-xs">Her world · her way of loving</p>
+                <p className="mt-2 shrink-0 text-[8px] text-pink-100/40 sm:text-[10px]">Her way of seeing the world</p>
               </article>
             </div>
 
-            <div className="c3-final absolute inset-0 flex flex-col items-center justify-center text-center">
+            <div className="c3-final absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-1 text-center quiet-scroll">
               <div className="mb-2 inline-flex items-center gap-2 text-[9px] tracking-[.25em] text-fuchsia-100/80"><Sparkles className="h-3.5 w-3.5" /> TWO WORLDS BECOME ONE</div>
-              <div className="relative mb-3 w-full max-w-[min(68vw,390px)] overflow-hidden rounded-[24px] border border-fuchsia-100/25 bg-[#090817]/70 p-1.5 shadow-[0_0_70px_rgba(174,105,255,.25)] sm:mb-4 sm:max-w-[430px]">
+              <div className="relative mb-3 w-full max-w-[min(72vw,430px)] overflow-hidden rounded-[24px] border border-fuchsia-100/25 bg-[#090817]/70 p-1.5 shadow-[0_0_70px_rgba(174,105,255,.3)] sm:mb-4">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(233,151,255,.3),transparent_55%),radial-gradient(ellipse_at_bottom,rgba(94,132,255,.3),transparent_55%)]" />
-                <img src={`${import.meta.env.BASE_URL}images/memory3_pic1.jpg`} alt="The two of you together" className="c3-photo relative z-10 max-h-[37vh] w-full rounded-[19px] object-contain sm:max-h-[42vh]" />
+                <img src={`${import.meta.env.BASE_URL}images/memory3_pic1.jpg`} alt="The two of you together" className="c3-photo relative z-10 max-h-[31vh] w-full rounded-[19px] object-contain sm:max-h-[39vh]" />
               </div>
-              <div className="c3-kicker mb-2">YOUR COMPATIBILITY</div>
-              <h2 className="c3-title max-w-2xl text-2xl leading-tight text-[#f7e8f5] sm:text-4xl">Not the same. <span className="text-fuchsia-200">Still a beautiful fit.</span></h2>
-              <p className="mx-auto mt-2 max-w-2xl px-2 text-[11px] leading-relaxed text-white/70 sm:mt-3 sm:text-sm sm:leading-6">{pair.blend} Your connection has trust, laughter, effort, and room to be yourselves. The part to keep learning is communication: she needs clarity, you need space, and both deserve to feel understood.</p>
-              <p className="mt-3 font-serif text-base text-fuchsia-100 sm:mt-5 sm:text-xl">“Two different universes. One connection worth choosing.”</p>
+              <div className="c3-kicker mb-1">YOUR COMPATIBILITY</div>
+              <h2 className="c3-title max-w-2xl text-2xl leading-tight text-[#f7e8f5] sm:text-4xl">Different worlds. <span className="text-fuchsia-200">A shared universe.</span></h2>
+              <p className="mx-auto mt-2 max-w-2xl px-2 text-[11px] leading-relaxed text-white/75 sm:mt-3 sm:text-sm sm:leading-6">You bring expression, warmth, and a wish to talk things through. He brings patience, practical care, and a steadier rhythm. Your differences can balance each other when you both make room for them.</p>
+              <p className="mx-auto mt-2 max-w-2xl px-2 text-[11px] leading-relaxed text-white/65 sm:text-sm sm:leading-6">Your growing point is communication: reassurance can help when he needs space, and a little breathing room can help when emotions run high. Neither of you should have to guess or feel unheard. What makes this meaningful is the effort you both make to understand, follow through, laugh, and keep growing.</p>
+              <p className="mt-3 font-serif text-base text-fuchsia-100 sm:mt-4 sm:text-xl">“You bring the chaos, he brings the calm. Together, you make your own universe.”</p>
+              <button type="button" onClick={onReturnToRoad} className="mt-4 inline-flex shrink-0 items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" /></button>
             </div>
           </div>
 
-          <footer className="mt-3 flex shrink-0 items-center justify-center gap-2 text-fuchsia-100/45">
-            <Stars className="h-3.5 w-3.5" /><span className="text-[8px] tracking-[.25em]">STILL BECOMING · STILL CHOOSING</span><Stars className="h-3.5 w-3.5" />
+          <footer className="mt-2 flex shrink-0 flex-col items-center justify-center gap-2">
+            {phase === 'building' && (
+              <>
+                <div className="flex items-center gap-2 text-fuchsia-100/50">
+                  <Stars className="h-3 w-3" />
+                  <span className="text-[8px] tracking-[.2em]">{revealedCount === pairs.length ? 'ALL YOUR POINTS ARE HERE' : `PINNING YOUR POINTS · ${revealedCount} / ${pairs.length}`}</span>
+                  <Stars className="h-3 w-3" />
+                </div>
+                {revealedCount === pairs.length ? (
+                  <button type="button" onClick={startMix} className="inline-flex items-center gap-2 rounded-full border border-fuchsia-100/45 bg-gradient-to-r from-fuchsia-500/25 to-indigo-500/25 px-7 py-2.5 text-xs font-semibold tracking-[.18em] text-white shadow-[0_0_28px_rgba(196,132,255,.2)] transition hover:scale-105 hover:border-fuchsia-100/75">
+                    <Heart className="h-3.5 w-3.5" /> MIX OUR UNIVERSES <Sparkles className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <div className="h-9 flex items-center text-[9px] tracking-[.12em] text-white/35">Each point stays. The next one joins below. ✦</div>
+                )}
+              </>
+            )}
+            {phase === 'mixing' && <p className="animate-pulse text-[10px] tracking-[.22em] text-fuchsia-100/80">WATCH YOUR UNIVERSES FIND EACH OTHER…</p>}
+            {phase === 'together' && <div className="flex items-center gap-2 text-fuchsia-100/45"><Stars className="h-3 w-3" /><span className="text-[8px] tracking-[.2em]">STILL BECOMING · STILL CHOOSING</span><Stars className="h-3 w-3" /></div>}
           </footer>
-          <button onClick={onReturnToRoad} className="mt-2 inline-flex shrink-0 items-center justify-center gap-2 self-center rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" /></button>
         </div>
       </main>
     </section>
