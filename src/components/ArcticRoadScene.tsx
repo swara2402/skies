@@ -319,7 +319,9 @@ export function ArcticRoadScene({
         }
 
         // Keep the roof upright, then turn the nose down the road (away from the camera).
-        model.rotation.z = Math.PI;
+        // The source GLB is already upright. Rotating around Z here flips the
+        // entire vehicle upside down (the previous patch caused the exposed roof/
+        // underbody appearance). Keep the road-facing yaw correction only.
         model.rotation.y = Math.PI;
         model.updateMatrixWorld(true);
 
@@ -337,33 +339,40 @@ export function ArcticRoadScene({
         model.position.z -= center.z;
 
         model.traverse((object) => {
-          if (object instanceof THREE.Mesh) {
-            object.castShadow = true;
-            object.receiveShadow = true;
+          if (!(object instanceof THREE.Mesh)) return;
+          object.castShadow = true;
+          object.receiveShadow = true;
 
-            // Enforce the requested deep matte-black finish instead of relying on
-            // the source GLB's inconsistent paint materials.
-            const materials = Array.isArray(object.material) ? object.material : [object.material];
-            materials.forEach((material) => {
-              if (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial) {
-                const base = material.color;
-                const isGreenPaint = base.g > base.r * 1.15 && base.g > base.b * 1.12;
-                const isBodyPart = /body|paint|exterior|bonnet|hood|door|fender|bumper|boot|trunk/i.test(
-                  `${object.name} ${material.name}`,
-                );
+          const meshName = object.name || '';
+          const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
+          const correctedMaterials = sourceMaterials.map((sourceMaterial) => {
+            const material = sourceMaterial.clone();
+            const identity = `${meshName} ${material.name || ''}`.toLowerCase();
+            const protectedFinish = /glass|window|windscreen|windshield|tire|tyre|rubber|wheel|rim|chrome|metal|light|lamp|led|interior|seat|leather|carbon|grille|grill|brake|engine|exhaust|badge|logo|plate|plastic|trim|shadow|emblem/i.test(identity);
+            const namedBody = /body|paint|exterior|bonnet|hood|door|fender|bumper|boot|trunk|shell|chassis/i.test(identity);
+            const base = material.color;
+            const greenTint = base && base.g > base.r * 1.12 && base.g > base.b * 1.08;
+            const hasUnlabelledPaintTexture = !protectedFinish && !namedBody && Boolean((material as THREE.MeshStandardMaterial).map);
+            const isExteriorPaint = namedBody || (!protectedFinish && (greenTint || hasUnlabelledPaintTexture));
 
-                if (isGreenPaint || isBodyPart) {
-                  // Remove the green base-colour texture/vertex tint from exterior paint.
-                  material.map = null;
-                  material.vertexColors = false;
-                  material.color.set(0x08090b);
-                  material.metalness = 0.22;
-                  material.roughness = 0.78;
-                  material.needsUpdate = true;
-                }
+            if (isExteriorPaint && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
+              // Remove source paint maps/tints that were washing the body grey-green.
+              material.map = null;
+              material.color.set(0x090a0c);
+              material.metalness = 0.18;
+              material.roughness = 0.84;
+              if (material instanceof THREE.MeshPhysicalMaterial) {
+                material.clearcoat = 0.08;
+                material.clearcoatRoughness = 0.92;
               }
-            });
-          }
+              material.transparent = false;
+              material.opacity = 1;
+              material.alphaMap = null;
+              material.needsUpdate = true;
+            }
+            return material;
+          });
+          object.material = Array.isArray(object.material) ? correctedMaterials : correctedMaterials[0];
         });
 
         world.car.bodyTilt.clear();
