@@ -325,7 +325,7 @@ export function Chapter1Storybook({
 
                 <div className="relative h-full w-full overflow-hidden rounded-r-xl rounded-l-sm border border-[#d6b36d]/45 shadow-[0_32px_70px_rgba(0,0,0,0.82),0_0_55px_rgba(235,180,76,0.28)] transition-transform duration-500 group-hover:scale-[1.03]">
                   {!coverErr ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={ASSETS.storybookCover}
                       alt="Ancient celestial hardcover book"
                       referrerPolicy="no-referrer"
@@ -434,7 +434,7 @@ export function Chapter1Storybook({
                       <div className="mt-3 h-px w-12 bg-[#8d6b3d]/55" />
                       <div className="mt-5 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md border border-[#9c7849]/35 bg-[#b99b6d]/20 p-3 shadow-inner">
                         {currentPage.photoDataUrl ? (
-                          <img src={currentPage.photoDataUrl} alt={currentPage.photoCaption || currentPage.heading} className="h-full w-full max-h-full max-w-full rounded-sm object-contain shadow-md" />
+                          <img loading="lazy" decoding="async" src={currentPage.photoDataUrl} alt={currentPage.photoCaption || currentPage.heading} className="h-full w-full max-h-full max-w-full rounded-sm object-contain shadow-md" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center rounded border border-dashed border-[#8d6b3d]/40 bg-[#ecdcb8]/30 px-4 text-center font-display text-sm italic text-[#6b5031]">
                             A photograph will live here
@@ -504,7 +504,7 @@ export function Chapter1Storybook({
                           <p className="text-[10px] tracking-[0.18em] text-[#6d5131]">THE PHOTOGRAPH</p>
                           <div className="mt-3 flex min-h-[20vh] flex-1 items-center justify-center overflow-hidden rounded-md border border-[#9c7849]/35 bg-[#b99b6d]/20 p-2">
                             {pg.photoDataUrl ? (
-                              <img src={pg.photoDataUrl} alt={pg.photoCaption || pg.heading} className="max-h-[34vh] max-w-full rounded-sm object-contain shadow-md" />
+                              <img loading="lazy" decoding="async" src={pg.photoDataUrl} alt={pg.photoCaption || pg.heading} className="max-h-[34vh] max-w-full rounded-sm object-contain shadow-md" />
                             ) : (
                               <span className="px-3 text-center font-display text-sm italic text-[#6b5031]">A photograph will live here</span>
                             )}
