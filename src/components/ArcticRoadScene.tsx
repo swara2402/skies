@@ -165,6 +165,10 @@ export function ArcticRoadScene({
 
     const world = buildArcticWorld(scene, renderer.capabilities.getMaxAnisotropy());
 
+    // Do not display the procedural stand-in while the supplied BMW GLB loads.
+    // The road scene should show the real vehicle, never a second placeholder car.
+    world.car.root.visible = false;
+
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const camera = new THREE.PerspectiveCamera(52, width / Math.max(1, height), 0.2, 1200);
@@ -469,6 +473,7 @@ export function ArcticRoadScene({
           loadedCarWheelNodes.push(wheel);
           world.car.wheels.push(wheel);
         }
+        world.car.root.visible = true;
         loadedCar = model;
         // The imported vehicle arrives asynchronously; warm its materials before
         // the landing overlay is dismissed so the first drive frame stays smooth.
