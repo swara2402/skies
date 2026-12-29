@@ -17,7 +17,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ArcticRoadScene } from './components/ArcticRoadScene';
-import { BMWShowroomScene } from './components/BMWShowroomScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
 import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
@@ -206,7 +205,7 @@ export default function App() {
       {activeChapter === null ? (
         <div className="relative h-full w-full">
           {introVisible ? (
-            <BMWShowroomScene />
+            <div className="absolute inset-0 bg-[#050812]" />
           ) : (
             <ArcticRoadScene
               initialProgress={roadProgress}
@@ -252,6 +251,13 @@ export default function App() {
               <div className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px)', backgroundSize: '72px 72px' }} />
               <div className="relative isolate flex h-[min(78vh,760px)] w-full max-w-[1440px] items-center overflow-hidden rounded-[26px] border border-[#c6b99f]/45 bg-[radial-gradient(ellipse_at_76%_50%,rgba(82,98,124,.34),transparent_48%),linear-gradient(110deg,#111827_0%,#080d19_52%,#050812_100%)] shadow-[0_28px_100px_rgba(0,0,0,.55)]">
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-[65%] bg-gradient-to-l from-[#9aaac4]/10 via-transparent to-transparent" />
+                <img
+                  src={`${import.meta.env.BASE_URL}bmw.webp`}
+                  alt="Matte-black BMW M5"
+                  draggable={false}
+                  className="pointer-events-none absolute right-[-2%] top-1/2 z-0 h-[82%] w-[68%] -translate-y-1/2 object-contain object-center drop-shadow-[0_28px_48px_rgba(0,0,0,.72)] sm:right-[-1%] sm:h-[88%] sm:w-[68%] lg:right-[1%] lg:w-[67%]"
+                />
+
                 <div className="relative z-10 ml-5 w-[39%] max-w-[440px] px-4 text-left animate-blur-in sm:ml-10 lg:ml-16">
                 <p className="text-[9px] font-semibold tracking-[.38em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
                 <h1 className="font-display mt-3 text-6xl font-medium tracking-tight text-[#f8f5ef] drop-shadow-[0_12px_36px_rgba(0,0,0,.75)] sm:text-7xl">Skies</h1>
