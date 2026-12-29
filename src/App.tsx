@@ -252,13 +252,14 @@ export default function App() {
                 <div className="pointer-events-none absolute inset-x-[25%] bottom-[11%] h-[2px] bg-gradient-to-r from-transparent via-[#9fb8d4]/35 to-transparent blur-sm" />
 
                 {/* Oversized model mark behind the car */}
-                <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[4%] select-none font-display text-[clamp(170px,25vw,390px)] leading-none tracking-[-.09em] text-[#9eb0c5]/[.17]">M5</div>
+                <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[4%] hidden select-none font-display text-[clamp(170px,25vw,390px)] sm:block leading-none tracking-[-.09em] text-[#9eb0c5]/[.17]">M5</div>
 
                 {/* Supplied BMW image is the hero; keep it independent of the copy column. */}
-                <div className="pointer-events-none absolute bottom-[12%] right-[-1%] z-[2] flex h-[68%] w-[68%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
+                <div className="pointer-events-none absolute bottom-[5%] right-[-12%] z-[2] flex h-[42%] w-[112%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
                   <img
                     src={`${import.meta.env.BASE_URL}bmw.webp`}
                     alt="BMW M5"
+                    fetchPriority="high"
                     draggable={false}
                     className="h-full w-full object-contain object-bottom drop-shadow-[0_28px_32px_rgba(0,0,0,.58)]"
                   />
@@ -266,29 +267,29 @@ export default function App() {
                 <div className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#9cb4cf]/20 blur-2xl" />
 
                 {/* Editorial copy column */}
-                <div className="absolute left-[5.5%] top-1/2 z-10 w-[43%] max-w-[500px] -translate-y-1/2 animate-blur-in sm:left-[5.6%] sm:w-[39%] lg:left-[5.6%]">
-                  <div className="mb-5 flex items-center gap-4">
+                <div className="absolute left-[7%] top-[6%] z-10 w-[86%] max-w-[500px] animate-blur-in sm:left-[5.6%] sm:top-1/2 sm:w-[39%] sm:-translate-y-1/2 lg:left-[5.6%]">
+                  <div className="mb-3 flex items-center gap-3 sm:mb-5 sm:gap-4">
                     <p className="text-[9px] font-semibold tracking-[.34em] text-[#dce4ee] sm:text-[10px]">A NEW YEAR&nbsp;&nbsp; A NEW DRIVE</p>
                     <span aria-hidden="true" className="flex h-[8px] w-[42px] -skew-x-[28deg] overflow-hidden">
                       <i className="w-1/3 bg-[#53a9df]" /><i className="w-1/3 bg-[#e9edf2]" /><i className="w-1/3 bg-[#d94b50]" />
                     </span>
                   </div>
-                  <h1 className="font-display text-6xl font-medium leading-[.95] tracking-[-.045em] text-[#f5f5f4] drop-shadow-[0_8px_30px_rgba(0,0,0,.5)] sm:text-7xl lg:text-[clamp(76px,6vw,104px)]">Skies</h1>
-                  <p className="mt-4 max-w-[440px] font-display text-lg italic leading-snug text-[#d5dce5] sm:text-2xl">One road. Seven little chapters. Our story.</p>
-                  <div className="mt-7 h-px w-20 bg-gradient-to-r from-[#c8d5e3]/65 to-transparent" />
-                  <p className="mt-6 text-[9px] font-medium tracking-[.28em] text-[#c2ccda]/70 sm:text-[10px]">BMW G90 · M5</p>
-                  <p className="mt-2 text-[9px] tracking-[.2em] text-[#c2ccda]/65 sm:text-[10px]">MATTE BLACK · READY WHEN YOU ARE</p>
+                  <h1 className="font-display text-[clamp(44px,12vw,58px)] font-medium leading-[.92] tracking-[-.045em] text-[#f5f5f4] drop-shadow-[0_8px_30px_rgba(0,0,0,.5)] sm:text-7xl lg:text-[clamp(76px,6vw,104px)]">Skies</h1>
+                  <p className="mt-2 max-w-[440px] font-display text-base italic leading-snug text-[#d5dce5] sm:mt-4 sm:text-2xl">One road. Seven little chapters. Our story.</p>
+                  <div className="mt-4 h-px w-20 bg-gradient-to-r from-[#c8d5e3]/65 to-transparent sm:mt-7" />
+                  <p className="mt-4 text-[9px] font-medium tracking-[.28em] text-[#c2ccda]/80 sm:mt-6 sm:text-[10px]">BMW G90 · M5</p>
+                  <p className="mt-1.5 text-[9px] tracking-[.2em] text-[#c2ccda]/78 sm:mt-2 sm:text-[10px]">MATTE BLACK · READY WHEN YOU ARE</p>
                   <button
                     type="button"
                     onClick={handleBeginJourney}
-                    className="pointer-events-auto mt-8 inline-flex items-center justify-center gap-4 rounded-full border border-white/75 bg-gradient-to-b from-[#fff] to-[#dce3eb] px-7 py-4 text-[10px] font-bold tracking-[.13em] text-[#182232] shadow-[0_8px_30px_rgba(207,222,239,.22)] transition-all duration-300 hover:scale-[1.035] hover:from-white hover:to-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-8 sm:py-[17px]"
+                    className="pointer-events-auto mt-5 inline-flex items-center justify-center gap-4 rounded-full border border-white/75 bg-gradient-to-b from-[#fff] to-[#dce3eb] px-6 py-3.5 text-[10px] font-bold tracking-[.13em] text-[#182232] shadow-[0_8px_30px_rgba(207,222,239,.22)] transition-all duration-300 hover:scale-[1.035] hover:from-white hover:to-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-8 sm:px-8 sm:py-[17px]"
                   >
                     <span>START OUR JOURNEY</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap text-[8px] font-medium tracking-[.28em] text-[#b9c6d6]/55 sm:text-[9px]">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
+                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap text-[8px] font-medium tracking-[.28em] text-[#b9c6d6]/70 sm:block sm:text-[9px]">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
               </section>
             </div>
           )}
@@ -297,7 +298,7 @@ export default function App() {
           {nearbyChapter && !introVisible && (
             <div
               className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 animate-rise-fade"
-              style={{ bottom: hudCollapsed ? '76px' : '158px' }}
+              style={{ bottom: hudCollapsed ? 'calc(env(safe-area-inset-bottom) + 76px)' : 'calc(env(safe-area-inset-bottom) + clamp(208px, 24vh, 240px))' }}
             >
               {!isParkedAtStop && (
                 <button
