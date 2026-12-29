@@ -1,12 +1,16 @@
 import type { ChapterMeta, SkiesStoryData } from '../types/story';
+import auroraBackdrop from '../assets/images/aurora_chapter_backdrop_1797687595840.jpg';
+import storybookCover from '../assets/images/storybook_linen_cover_1797687595934.jpg';
+import milkyWayBg from '../assets/images/milky_way_chapter_bg_1797687596275.jpg';
+import lunarBackdrop from '../assets/images/lunar_surface_backdrop_1797687596252.jpg';
 
 const image = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 export const ASSETS = {
-  auroraBackdrop: import.meta.env.BASE_URL + 'src/assets/images/aurora_chapter_backdrop_1797687595840.jpg',
-  storybookCover: import.meta.env.BASE_URL + 'src/assets/images/storybook_linen_cover_1797687595934.jpg',
-  milkyWayBg: import.meta.env.BASE_URL + 'src/assets/images/milky_way_chapter_bg_1797687596275.jpg',
-  lunarBackdrop: import.meta.env.BASE_URL + 'src/assets/images/lunar_surface_backdrop_1797687596252.jpg',
+  auroraBackdrop,
+  storybookCover,
+  milkyWayBg,
+  lunarBackdrop,
 } as const;
 
 export const CHAPTERS: ChapterMeta[] = [
