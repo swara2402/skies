@@ -200,8 +200,8 @@ async function main() {
     if (chapter === 7) {
       await clickButtonByText('Break the seal & open letter');
       await waitFor(() => evaluate(`document.querySelector('[aria-label="Space reserved for your final line"]') !== null`), 'Chapter VII final-line space', 15000);
-      const fireworks = await evaluate(`document.querySelectorAll('.skies-firework').length`);
-      if (fireworks < 3) throw new Error('Chapter VII finale fireworks are missing');
+      const fireworks = await waitFor(() => evaluate(`document.querySelectorAll('.skies-firework').length`), 'Chapter VII fireworks reveal', 8000);
+      if (fireworks < 3) throw new Error(`Chapter VII finale fireworks are missing (found ${fireworks})`);
       console.log('PASS Chapter VII envelope, final-line space and fireworks');
     }
 
