@@ -614,6 +614,7 @@ export function ArcticRoadScene({
         }
 
         // Hold a clean front-facing showroom composition until the user starts the journey.
+        const approachFactor = isTransitioningRef.current ? 1 : 0;
         if (introVisibleRef.current && !isParkedInBay) {
           _camDesired.set(carX + _tan.x * 10 + _right.x * 5.2, 3.25, carZ + _tan.z * 10 + _right.z * 5.2);
           camera.position.x = THREE.MathUtils.damp(camera.position.x, _camDesired.x, 3.2, dt);
@@ -626,7 +627,6 @@ export function ArcticRoadScene({
           camera.lookAt(_lookCurrent);
         } else {
         // Smooth chase camera with silky damped parking blend (zero abrupt pops entering/exiting bay!)
-        const approachFactor = isTransitioningRef.current ? 1 : 0;
         parkBlendSmooth = THREE.MathUtils.damp(parkBlendSmooth, isParkedInBay ? 1 : 0, 2.8, dt);
         const parkSide = closestBeacon.side;
         const camBack = THREE.MathUtils.lerp(11.4 + Math.abs(speed) * 14, 7.6, approachFactor) + parkBlendSmooth * 2.2;
