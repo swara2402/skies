@@ -13,15 +13,15 @@ export function BMWShowroomScene() {
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 2.05;
+    renderer.toneMappingExposure = 1.65;
     renderer.setClearColor(0x050812, 1);
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050812);
     const camera = new THREE.PerspectiveCamera(34, (host.clientWidth || window.innerWidth) / Math.max(1, host.clientHeight || window.innerHeight), 0.1, 100);
-    camera.position.set(-5.8, 2.65, -11.8);
-    camera.lookAt(-2, 0.95, 0);
+    camera.position.set(-8.0, 2.8, -12.8);
+    camera.lookAt(-3.5, 1.0, 0);
     scene.add(new THREE.HemisphereLight(0xe4edff, 0x303744, 2.5));
     const key = new THREE.DirectionalLight(0xf4f7ff, 5.0);
     key.position.set(5, 9, 7);
@@ -58,11 +58,11 @@ export function BMWShowroomScene() {
         car.updateMatrixWorld(true);
         const initial = new THREE.Box3().setFromObject(car);
         const size = initial.getSize(new THREE.Vector3());
-        car.scale.setScalar(6.25 / Math.max(size.z, 0.001));
+        car.scale.setScalar(5.55 / Math.max(size.z, 0.001));
         car.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(car);
         const center = bounds.getCenter(new THREE.Vector3());
-        car.position.set(-center.x, -bounds.min.y, -center.z);
+        car.position.set(-center.x - 5.0, -bounds.min.y, -center.z);
         car.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
           const materials = Array.isArray(node.material) ? node.material : [node.material];
@@ -77,7 +77,7 @@ export function BMWShowroomScene() {
             const texturedPaint = !protectedFinish && !namedBody && Boolean(m.map);
             if ((namedBody || (!protectedFinish && (greenTint || texturedPaint))) && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
               material.map = null;
-              material.color.set(0x292d35);
+              material.color.set(0x101318);
               material.metalness = 0.28;
               material.roughness = 0.68;
               if (material instanceof THREE.MeshPhysicalMaterial) {
