@@ -17,6 +17,7 @@ interface ArcticRoadSceneProps {
   driveInputRef: React.MutableRefObject<{ forward: number; steer: number; autoCruise: boolean }>;
   reducedMotion: boolean;
   isTransitioning: boolean;
+  introVisible: boolean;
 }
 
 const _pos = new THREE.Vector3();
@@ -52,6 +53,7 @@ export function ArcticRoadScene({
   driveInputRef,
   reducedMotion,
   isTransitioning,
+  introVisible,
 }: ArcticRoadSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -66,6 +68,7 @@ export function ArcticRoadScene({
   const onEnterChapterRef = useRef(onEnterChapter);
   const reducedMotionRef = useRef(reducedMotion);
   const isTransitioningRef = useRef(isTransitioning);
+  const introVisibleRef = useRef(introVisible);
 
   useEffect(() => {
     targetRef.current = targetProgress;
@@ -88,6 +91,9 @@ export function ArcticRoadScene({
   useEffect(() => {
     isTransitioningRef.current = isTransitioning;
   }, [isTransitioning]);
+  useEffect(() => {
+    introVisibleRef.current = introVisible;
+  }, [introVisible]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -179,7 +185,11 @@ export function ArcticRoadScene({
     world.car.root.position.set(startCarX, 0, startCarZ);
     world.car.root.rotation.y = Math.atan2(-_tan.x, -_tan.z);
 
-    if (startBeacon) {
+    if (introVisibleRef.current && !startBeacon) {
+      // Showroom angle: face the front of the BMW and offset it left for the landing copy.
+      camera.position.set(startCarX + _tan.x * 10 + _right.x * 5.2, 3.25, startCarZ + _tan.z * 10 + _right.z * 5.2);
+      _lookCurrent.set(startCarX, 1.15, startCarZ);
+    } else if (startBeacon) {
       const s = startBeacon.side;
       camera.position.set(
         startCarX - _tan.x * 13.6 + _right.x * (-s * 3.8),
@@ -603,6 +613,18 @@ export function ArcticRoadScene({
           }
         }
 
+        // Hold a clean front-facing showroom composition until the user starts the journey.
+        if (introVisibleRef.current && !isParkedInBay) {
+          _camDesired.set(carX + _tan.x * 10 + _right.x * 5.2, 3.25, carZ + _tan.z * 10 + _right.z * 5.2);
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, _camDesired.x, 3.2, dt);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, _camDesired.y, 3.2, dt);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, _camDesired.z, 3.2, dt);
+          _lookDesired.set(carX, 1.15, carZ);
+          _lookCurrent.x = THREE.MathUtils.damp(_lookCurrent.x, _lookDesired.x, 4.2, dt);
+          _lookCurrent.y = THREE.MathUtils.damp(_lookCurrent.y, _lookDesired.y, 4.2, dt);
+          _lookCurrent.z = THREE.MathUtils.damp(_lookCurrent.z, _lookDesired.z, 4.2, dt);
+          camera.lookAt(_lookCurrent);
+        } else {
         // Smooth chase camera with silky damped parking blend (zero abrupt pops entering/exiting bay!)
         const approachFactor = isTransitioningRef.current ? 1 : 0;
         parkBlendSmooth = THREE.MathUtils.damp(parkBlendSmooth, isParkedInBay ? 1 : 0, 2.8, dt);
@@ -633,6 +655,7 @@ export function ArcticRoadScene({
         _lookCurrent.y = THREE.MathUtils.damp(_lookCurrent.y, _lookDesired.y, 5.2, dt);
         _lookCurrent.z = THREE.MathUtils.damp(_lookCurrent.z, _lookDesired.z, 5.2, dt);
         camera.lookAt(_lookCurrent);
+        }
 
         const desiredFov = 51 + Math.abs(speed) * 95 + approachFactor * 6;
         if (Math.abs(camera.fov - desiredFov) > 0.05) {
