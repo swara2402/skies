@@ -114,7 +114,7 @@ export function ArcticRoadScene({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.75));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
@@ -146,11 +146,11 @@ export function ArcticRoadScene({
     moonKeyLight.castShadow = !isSoftwareGl;
     moonKeyLight.shadow.mapSize.set(1024, 1024);
     moonKeyLight.shadow.camera.near = 10;
-    moonKeyLight.shadow.camera.far = 280;
-    moonKeyLight.shadow.camera.left = -45;
-    moonKeyLight.shadow.camera.right = 45;
-    moonKeyLight.shadow.camera.top = 45;
-    moonKeyLight.shadow.camera.bottom = -45;
+    moonKeyLight.shadow.camera.far = 145;
+    moonKeyLight.shadow.camera.left = -28;
+    moonKeyLight.shadow.camera.right = 28;
+    moonKeyLight.shadow.camera.top = 34;
+    moonKeyLight.shadow.camera.bottom = -34;
     moonKeyLight.shadow.bias = -0.0005;
     moonKeyLight.shadow.normalBias = 0.02;
     scene.add(moonKeyLight);
@@ -208,7 +208,9 @@ export function ArcticRoadScene({
     camera.lookAt(_lookCurrent);
 
     if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
+      void renderer.compileAsync(scene, camera).catch(() => {
+        // Shader pre-warming is best-effort; the regular render path remains available.
+      });
     }
 
     // Driving simulation state
@@ -269,6 +271,7 @@ export function ArcticRoadScene({
       const h = Math.max(1, container.clientHeight || window.innerHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.75));
       renderer.setSize(w, h);
     };
 
@@ -508,10 +511,13 @@ export function ArcticRoadScene({
 
         // Automatically glide into the destination parking bay like a natural lane exit!
         let desiredParkLat = 0;
-        if (targetStop !== null) {
-          const targetBeacon = world.stopBeacons.find((b) => Math.abs(b.t - targetStop) < 0.008);
-          if (targetBeacon && Math.abs(targetStop - t) < 0.055) {
-            desiredParkLat = targetBeacon.side * targetBeacon.parkingLatOffset;
+        if (targetStop !== null && Math.abs(targetStop - t) < 0.055) {
+          for (let i = 0; i < world.stopBeacons.length; i += 1) {
+            const targetBeacon = world.stopBeacons[i];
+            if (Math.abs(targetBeacon.t - targetStop) < 0.008) {
+              desiredParkLat = targetBeacon.side * targetBeacon.parkingLatOffset;
+              break;
+            }
           }
         }
 
@@ -599,18 +605,18 @@ export function ArcticRoadScene({
         world.car.rightBlinkMat.emissiveIntensity = rightSignalOn ? blinkWave : 0;
         // The imported G90 M5 uses dedicated amber side repeaters; flash the
         // corresponding side while steering or pulling into a chapter bay.
-        loadedCarSideIndicators.forEach((material) => {
+        for (let i = 0; i < loadedCarSideIndicators.length; i += 1) {
+          const material = loadedCarSideIndicators[i];
           const isLeft = material.userData.side === 'left';
           material.emissiveIntensity = (isLeft ? leftSignalOn : rightSignalOn) ? (blinkWave > 0 ? 3.4 : 0.05) : 0.05;
-        });
+        }
 
         // Rotate all four wheels forward & visibly steer the front two (indices 0 & 1)
         wheelAngle += forwardMps * dt * 2.4;
         for (let i = 0; i < world.car.wheels.length; i += 1) {
-          world.car.wheels[i].rotation.x = -wheelAngle;
-          if (i < 2) {
-            world.car.wheels[i].rotation.y = wheelSteerAngle;
-          }
+          const wheel = world.car.wheels[i];
+          wheel.rotation.x = -wheelAngle;
+          if (i < 2) wheel.rotation.y = wheelSteerAngle;
         }
 
         // Hold a clean front-facing showroom composition until the user starts the journey.
