@@ -417,7 +417,7 @@ export function Chapter5Eclipse({
             </p>
             {active.photoDataUrl ? (
               <figure className="mx-auto mt-3 flex max-w-md items-center justify-center gap-3 rounded-xl border border-[#f2c39d]/20 bg-[#0b0912]/65 p-2 text-left">
-                <img src={active.photoDataUrl} alt={active.photoCaption || active.heading} className="h-16 w-16 shrink-0 rounded-lg bg-[#0b0912] object-contain" />
+                <img loading="lazy" decoding="async" src={active.photoDataUrl} alt={active.photoCaption || active.heading} className="h-16 w-16 shrink-0 rounded-lg bg-[#0b0912] object-contain" />
                 {active.photoCaption && <figcaption className="text-xs italic leading-snug text-[#ebd8c8]/88">{active.photoCaption}</figcaption>}
               </figure>
             ) : null}
