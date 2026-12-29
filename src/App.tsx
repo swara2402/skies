@@ -128,7 +128,10 @@ export default function App() {
       setRoadProgress(meta.roadStop);
       roadProgressRef.current = meta.roadStop;
 
-      if (reducedMotion) {
+      // Chapter I should feel like arriving at a quiet memory, not being
+      // swallowed by a dramatic full-screen curtain. Let its own book reveal
+      // carry the moment; keep the other chapters' signature transitions.
+      if (id === 1 || reducedMotion) {
         setActiveChapter(id);
         setJourneyPhase('reading');
         transitionLockRef.current = false;

@@ -238,7 +238,7 @@ export function Chapter1Storybook({
 
   return (
     <section
-      className="relative flex h-full w-full flex-col overflow-hidden"
+      className="chapter-one-arrival relative flex h-full w-full flex-col overflow-hidden"
       style={{
         background:
           'radial-gradient(ellipse at 50% 48%, rgba(212, 152, 68, 0.2), rgba(20, 16, 26, 0.92) 48%, #04060e 100%)',
