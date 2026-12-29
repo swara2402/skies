@@ -182,6 +182,21 @@ async function main() {
     await waitFor(() => evaluate(`![...document.querySelectorAll('div')].some(el => el.style.animation?.includes('curtainFadePulse'))`), `chapter ${chapter} entrance curtain clears`, 5000);
     console.log(`PASS Auto-Drive -> Park -> Visit chapter ${chapter}`);
 
+    if (chapter === 3) {
+      await waitFor(() => evaluate(`document.querySelectorAll('.c3-point').length >= 12 && [...document.querySelectorAll('h1')].some(el => el.innerText.includes('OUR UNIVERSES'))`), 'Chapter III paired universe points render', 18000);
+      await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.includes('MIX OUR UNIVERSES') && !b.disabled)`), 'Chapter III mix control becomes available', 18000);
+      await clickButtonByText('MIX OUR UNIVERSES');
+      await waitFor(() => evaluate(`document.querySelector('.c3-together') !== null`), 'Chapter III universe merge completes', 10000);
+      const reveal = await waitFor(() => evaluate(`(() => {
+        const image = document.querySelector('.c3-final img');
+        return image && image.complete && image.naturalWidth > 0
+          ? { width: image.naturalWidth, height: image.naturalHeight, src: image.getAttribute('src') }
+          : false;
+      })()`), 'Chapter III compatibility poster loads', 12000);
+      if (!reveal || !reveal.src.includes('compatibility-poster')) throw new Error(`Chapter III compatibility poster failed to load: ${JSON.stringify(reveal)}`);
+      console.log('PASS Chapter III paired points, merge transition and compatibility poster');
+    }
+
     if (chapter === 4 || chapter === 5 || chapter === 7) {
       const layout = await evaluate(`(() => {
         const header = document.querySelector('header');
