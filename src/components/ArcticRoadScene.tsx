@@ -392,11 +392,32 @@ export function ArcticRoadScene({
           });
         });
 
+        const wheelNodes: THREE.Object3D[] = [];
         model.traverse((object) => {
-          if (!(object instanceof THREE.Mesh)) return;
-          object.castShadow = true;
-          object.receiveShadow = true;
+          if (object instanceof THREE.Mesh) {
+            object.castShadow = true;
+            object.receiveShadow = true;
+          }
 
+          const objectName = object.name || '';
+          const normalizedName = objectName.toLowerCase();
+          const isWheelNode = /(wheel|tire|tyre|rim)/i.test(normalizedName);
+          let hasWheelAncestor = false;
+          let ancestor = object.parent;
+          while (ancestor && ancestor !== model) {
+            if (/(wheel|tire|tyre|rim)/i.test(ancestor.name || '')) {
+              hasWheelAncestor = true;
+              break;
+            }
+            ancestor = ancestor.parent;
+          }
+          if (isWheelNode && !hasWheelAncestor && object !== model) {
+            object.userData.skiesBaseRotation = object.rotation.clone();
+            object.userData.skiesFrontWheel = /front|_f[lr]\b|\b[lr]f\b/i.test(normalizedName);
+            wheelNodes.push(object);
+          }
+
+          if (!(object instanceof THREE.Mesh)) return;
           const meshName = object.name || '';
           const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
           const correctedMaterials = sourceMaterials.map((sourceMaterial) => {
@@ -408,7 +429,7 @@ export function ArcticRoadScene({
             const base = colorMaterial.color;
             const greenTint = base && base.g > base.r * 1.12 && base.g > base.b * 1.08;
             const hasUnlabelledPaintTexture = !protectedFinish && !namedBody && Boolean((material as THREE.MeshStandardMaterial).map);
-            const isExteriorPaint = namedBody || (!protectedFinish && (greenTint || hasUnlabelledPaintTexture));
+            const isExteriorPaint = namedBody || (!protectedFinish && (greenTint || hasUnlabelledPaintTexture || !material.map));
 
             if (isExteriorPaint && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
               // Remove source paint maps/tints that were washing the body grey-green.
@@ -433,6 +454,7 @@ export function ArcticRoadScene({
         world.car.bodyTilt.clear();
         world.car.wheels.forEach((wheel) => world.car.root.remove(wheel));
         world.car.wheels.length = 0;
+        world.car.wheels.push(...wheelNodes);
         world.car.bodyTilt.add(model);
         loadedCar = model;
         // The imported vehicle arrives asynchronously; warm its materials before
@@ -637,8 +659,15 @@ export function ArcticRoadScene({
         wheelAngle = (wheelAngle + forwardMps * dt * 2.4) % (Math.PI * 2);
         for (let i = 0; i < world.car.wheels.length; i += 1) {
           const wheel = world.car.wheels[i];
-          wheel.rotation.x = -wheelAngle;
-          if (i < 2) wheel.rotation.y = wheelSteerAngle;
+          const baseRotation = wheel.userData.skiesBaseRotation as THREE.Euler | undefined;
+          if (baseRotation) {
+            wheel.rotation.copy(baseRotation);
+            wheel.rotateX(-wheelAngle);
+            if (wheel.userData.skiesFrontWheel) wheel.rotateY(wheelSteerAngle);
+          } else {
+            wheel.rotation.x = -wheelAngle;
+            if (i < 2) wheel.rotation.y = wheelSteerAngle;
+          }
         }
 
         // Hold a clean front-facing showroom composition until the user starts the journey.
