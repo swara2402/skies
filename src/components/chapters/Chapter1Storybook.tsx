@@ -378,26 +378,37 @@ export function Chapter1Storybook({
                 }}
               >
                 {turningDirection && (
-                    <div
-                      aria-hidden="true"
-                      className="book-leaf absolute left-1/2 top-3 bottom-3 z-40 w-1/2 rounded-r-lg"
-                      style={{
-                        transformOrigin: 'left center',
-                        animation: `${turningDirection === 'next' ? 'bookPageTurnForward' : 'bookPageTurnBackward'} 850ms cubic-bezier(0.42, 0, 0.2, 1) forwards`,
-                      }}
-                    >
-                      <div className="book-face absolute inset-0 overflow-hidden rounded-r-lg border-l border-[#a88a5c]/35 p-6 sm:p-9 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22)]" style={{ background: 'linear-gradient(105deg, #fff0d0 0%, #f1dfb9 55%, #dfc795 100%)', color: '#2b1e12' }}>
-                        <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">{currentPage.momentLabel}</p>
-                        <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium">{currentPage.heading}</h2>
-                        <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64]">{currentPage.body}</p>
-                      </div>
-                      <div className="book-face book-face-back absolute inset-0 overflow-hidden rounded-r-lg border-l border-[#a88a5c]/35 p-6 sm:p-9 shadow-[inset_20px_0_32px_rgba(62,42,18,0.22)]" style={{ background: 'linear-gradient(105deg, #fff0d0 0%, #f1dfb9 55%, #dfc795 100%)', color: '#2b1e12' }}>
-                        <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].momentLabel}</p>
-                        <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].heading}</h2>
-                        <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64]">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].body}</p>
+                  <div
+                    aria-hidden="true"
+                    className="book-leaf absolute left-1/2 top-3 bottom-3 z-40 w-1/2"
+                    style={{
+                      transformOrigin: 'left center',
+                      transformStyle: 'preserve-3d',
+                      animation: `${turningDirection === 'next' ? 'bookPageTurnForward' : 'bookPageTurnBackward'} 900ms cubic-bezier(0.32, 0.02, 0.18, 1) forwards`,
+                    }}
+                  >
+                    <div className="book-face book-face-front absolute inset-0 overflow-hidden rounded-r-lg border-y border-r border-[#a88a5c]/45 p-6 sm:p-9 shadow-[inset_18px_0_28px_rgba(62,42,18,0.18),8px_8px_18px_rgba(0,0,0,0.22)]" style={{ background: 'linear-gradient(100deg, #fff3d9 0%, #f1dfb9 58%, #dfc795 100%)', color: '#2b1e12' }}>
+                      <div className="flex h-full flex-col justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">{currentPage.momentLabel}</p>
+                          <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium">{currentPage.heading}</h2>
+                          <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64] whitespace-pre-line">{currentPage.body}</p>
+                        </div>
+                        <p className="border-t border-[#a58657]/35 pt-3 text-right text-xs italic text-[#6f5434]">{currentPage.footnote}</p>
                       </div>
                     </div>
-                  )}
+                    <div className="book-face book-face-back absolute inset-0 overflow-hidden rounded-l-lg border-y border-l border-[#a88a5c]/45 p-6 sm:p-9 shadow-[inset_-18px_0_28px_rgba(62,42,18,0.18),-8px_8px_18px_rgba(0,0,0,0.2)]" style={{ background: 'linear-gradient(260deg, #fff0d0 0%, #f1dfb9 55%, #dfc795 100%)', color: '#2b1e12' }}>
+                      <div className="flex h-full flex-col justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] tracking-[0.18em] text-[#6d5131]">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].momentLabel}</p>
+                          <h2 className="font-display mt-5 text-2xl sm:text-[32px] font-medium">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].heading}</h2>
+                          <p className="mt-4 font-display text-[15px] sm:text-[17px] leading-[1.64] whitespace-pre-line">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].body}</p>
+                        </div>
+                        <p className="border-t border-[#a58657]/35 pt-3 text-left text-xs italic text-[#6f5434]">{pages[Math.max(0, Math.min(turnedCount + (turningDirection === 'next' ? 1 : -1), pages.length - 1))].footnote}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-2xl border border-[#c9a15a]/45 bg-gradient-to-b from-[#2c211a] via-[#1c1512] to-[#120d0b] shadow-[0_42px_90px_rgba(0,0,0,0.85),0_0_80px_rgba(242,190,92,0.28)]"

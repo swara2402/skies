@@ -93,31 +93,51 @@ body::after {
   color: #1d2230;
 }
 
-/* Real 3D storybook page-turn motion */
+/* A physical-feeling book leaf: hinge at the centre spine, with two real faces. */
 @keyframes bookPageTurnForward {
-  0% { transform: rotateY(0deg); }
-  100% { transform: rotateY(-180deg); }
+  0% { transform: rotateY(0deg) translateZ(0); }
+  35% { transform: rotateY(-62deg) translateZ(18px); }
+  68% { transform: rotateY(-142deg) translateZ(12px); }
+  100% { transform: rotateY(-180deg) translateZ(0); }
 }
 @keyframes bookPageTurnBackward {
-  0% { transform: rotateY(0deg); }
-  100% { transform: rotateY(180deg); }
+  0% { transform: rotateY(0deg) translateZ(0); }
+  35% { transform: rotateY(62deg) translateZ(18px); }
+  68% { transform: rotateY(142deg) translateZ(12px); }
+  100% { transform: rotateY(180deg) translateZ(0); }
 }
-
-/* 3D Page Turn utilities */
 .book-stage {
-  perspective: 2200px;
+  perspective: 1800px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+  isolation: isolate;
 }
 .book-leaf {
+  position: absolute;
   transform-style: preserve-3d;
   transform-origin: left center;
-  transition: transform 0.85s var(--ease-page);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  will-change: transform;
+  overflow: visible;
+}
+.book-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 22px;
+  pointer-events: none;
+  transform: translateZ(1px);
+  background: linear-gradient(270deg, rgba(75,49,20,.26), rgba(255,255,255,.34) 42%, transparent);
+  opacity: .72;
 }
 .book-face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+.book-face-front { transform: rotateY(0deg) translateZ(0.5px); }
 .book-face-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(0.5px);
 }
 
 /* Gentle star twinkle */
