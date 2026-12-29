@@ -83,7 +83,7 @@ export function Chapter1Storybook({
     window.setTimeout(() => {
       setTurnedCount((c) => Math.min(c + 1, maxTurns - 1));
       setTurningDirection(null);
-    }, 850);
+    }, 900);
   };
 
   const turnPrev = () => {
@@ -100,7 +100,7 @@ export function Chapter1Storybook({
       window.setTimeout(() => {
         setTurnedCount((c) => Math.max(c - 1, 0));
         setTurningDirection(null);
-      }, 850);
+      }, 900);
     } else {
       setIsOpen(false);
     }
