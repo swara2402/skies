@@ -296,15 +296,15 @@ export function Chapter4Moon({
 
       {/* Real Full Moon floating calmly in the night sky */}
       <div
-        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-8 pt-3 sm:pt-5 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-6 sm:pb-8 sm:pt-24 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           showPortraitStory ? 'opacity-25 scale-[0.985] pointer-events-none' : 'opacity-100 scale-100'
         }`}
       >
-        <div className="text-center mb-6 animate-rise-fade">
+        <div className="mb-3 shrink-0 text-center animate-rise-fade sm:mb-6">
           <p className="text-[11px] tracking-[0.2em] text-[#cbd8f4]/78 uppercase">
             Chapter IV · How I See You
           </p>
-          <h1 className="font-display mt-1.5 text-3xl sm:text-5xl font-medium italic text-[#f2f6ff] drop-shadow-[0_4px_26px_rgba(190,214,255,0.28)]">
+          <h1 className="font-display mt-1.5 text-2xl sm:text-5xl font-medium italic text-[#f2f6ff] drop-shadow-[0_4px_26px_rgba(190,214,255,0.28)]">
             {data.salutation}
           </h1>
         </div>
