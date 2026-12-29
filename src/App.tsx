@@ -405,8 +405,8 @@ export default function App() {
               </div>
 
               {/* Compact Drive Bar */}
-              <div className="mt-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+                <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onPointerDown={() => setSteerHold(-1)}
