@@ -218,6 +218,7 @@ export default function App() {
             driveInputRef={driveInputRef}
             reducedMotion={reducedMotion}
             isTransitioning={transition.active}
+            introVisible={introVisible}
           />
 
           {/* Subtle Top Wordmark & Quick Utility Bar (no backdrop-filter over WebGL!) */}
@@ -240,31 +241,27 @@ export default function App() {
             </div>
           </header>
 
-          {/* Cinematic BMW reveal: the live 3D car is presented before the road journey begins. */}
+          {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
-            <div className="absolute inset-0 z-20 flex items-start justify-center overflow-hidden bg-gradient-to-b from-[#030714]/45 via-[#030714]/12 to-[#030714]/35 px-5 pt-[15vh] sm:items-center sm:justify-start sm:px-[9vw] sm:pt-0">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_72%,rgba(20,31,54,.04),rgba(2,6,18,.25)_62%,rgba(2,6,18,.58))]" />
-              <div className="relative z-10 w-full max-w-[440px] text-center sm:text-left animate-blur-in">
-                <p className="text-[9px] font-semibold tracking-[.34em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
-                <h1 className="font-display mt-3 text-5xl font-medium tracking-tight text-[#f8f5ef] drop-shadow-[0_12px_36px_rgba(0,0,0,0.75)] sm:text-7xl">Skies</h1>
+            <div className="absolute inset-0 z-30 flex items-center overflow-hidden bg-[radial-gradient(ellipse_at_28%_55%,rgba(33,48,75,.32),transparent_48%),linear-gradient(115deg,#030611_0%,#080e1c_55%,#030611_100%)] px-6 sm:px-[7vw]">
+              <div className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px)', backgroundSize: '72px 72px' }} />
+              <div className="relative z-10 ml-auto w-full max-w-[390px] text-center sm:text-left animate-blur-in">
+                <p className="text-[9px] font-semibold tracking-[.38em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
+                <h1 className="font-display mt-3 text-6xl font-medium tracking-tight text-[#f8f5ef] drop-shadow-[0_12px_36px_rgba(0,0,0,.75)] sm:text-7xl">Skies</h1>
                 <p className="mt-2 font-display text-lg italic text-[#e8e0d4]/90 sm:text-2xl">One road. Seven little chapters. Our story.</p>
-                <div className="mx-auto mt-5 h-px w-20 bg-gradient-to-r from-transparent via-[#d8c5a5]/80 to-transparent sm:mx-0" />
-                <div className="mt-4 flex flex-col items-center gap-3 sm:items-start">
-                  <span className="text-[9px] tracking-[.28em] text-[#d7dfef]/70">THE BMW M5 · READY WHEN YOU ARE</span>
-                  <button
-                    type="button"
-                    onClick={handleBeginJourney}
-                    className="pointer-events-auto inline-flex items-center gap-3 rounded-full border border-[#e5d2b0]/55 bg-[#080d19]/90 px-7 py-3.5 text-[10px] font-semibold tracking-[.16em] text-[#fffaf0] shadow-[0_12px_44px_rgba(0,0,0,.6)] transition-all duration-500 hover:scale-[1.035] hover:border-[#f5dfb8] hover:bg-[#111a2a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5d2b0]"
-                  >
-                    <span>START OUR JOURNEY</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                <div className="mt-6 h-px w-20 bg-gradient-to-r from-[#d8c5a5]/80 to-transparent mx-auto sm:mx-0" />
+                <p className="mt-5 text-[9px] tracking-[.3em] text-[#d7dfef]/65">BMW G90 · M5</p>
+                <p className="mt-2 text-[9px] tracking-[.24em] text-white/40">MATTE BLACK · READY WHEN YOU ARE</p>
+                <button
+                  type="button"
+                  onClick={handleBeginJourney}
+                  className="pointer-events-auto mt-7 inline-flex items-center justify-center gap-3 rounded-full border border-[#e5d2b0]/60 bg-[#111827]/90 px-7 py-4 text-[10px] font-semibold tracking-[.16em] text-[#fffaf0] shadow-[0_12px_44px_rgba(0,0,0,.6)] transition-all duration-500 hover:scale-[1.035] hover:border-[#f5dfb8] hover:bg-[#1a2638] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5d2b0]"
+                >
+                  <span>START OUR JOURNEY</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-              <div className="pointer-events-none absolute bottom-[19%] left-1/2 -translate-x-1/2 text-center sm:bottom-[12%]">
-                <div className="font-display text-xs italic tracking-[.18em] text-white/55">G90 · M5</div>
-                <div className="mt-1 text-[8px] tracking-[.32em] text-white/35">MATTE BLACK EDITION</div>
-              </div>
+              <div className="pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 text-[8px] tracking-[.34em] text-white/30">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
             </div>
           )}
 
