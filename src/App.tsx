@@ -248,9 +248,11 @@ export default function App() {
 
           {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
-            <div className="absolute inset-0 z-30 flex items-center overflow-hidden bg-[radial-gradient(ellipse_at_72%_50%,rgba(33,48,75,.10),transparent_48%),linear-gradient(90deg,rgba(3,6,17,.96)_0%,rgba(5,9,20,.82)_36%,rgba(5,9,20,.18)_72%,rgba(3,6,17,.10)_100%)] px-6 sm:px-[7vw]">
+            <div className="absolute inset-0 z-30 flex items-center justify-center overflow-hidden bg-[#050812] px-4 py-8 sm:px-8">
               <div className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px)', backgroundSize: '72px 72px' }} />
-              <div className="relative z-10 mr-auto w-full max-w-[390px] text-center sm:text-left animate-blur-in">
+              <div className="relative isolate flex h-[min(78vh,760px)] w-full max-w-[1440px] items-center overflow-hidden rounded-[26px] border border-[#c6b99f]/45 bg-[radial-gradient(ellipse_at_76%_50%,rgba(82,98,124,.34),transparent_48%),linear-gradient(110deg,#111827_0%,#080d19_52%,#050812_100%)] shadow-[0_28px_100px_rgba(0,0,0,.55)]">
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-[65%] bg-gradient-to-l from-[#9aaac4]/10 via-transparent to-transparent" />
+                <div className="relative z-10 ml-8 w-[42%] max-w-[470px] px-5 text-left animate-blur-in sm:ml-12 lg:ml-20">
                 <p className="text-[9px] font-semibold tracking-[.38em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
                 <h1 className="font-display mt-3 text-6xl font-medium tracking-tight text-[#f8f5ef] drop-shadow-[0_12px_36px_rgba(0,0,0,.75)] sm:text-7xl">Skies</h1>
                 <p className="mt-2 font-display text-lg italic text-[#e8e0d4]/90 sm:text-2xl">One road. Seven little chapters. Our story.</p>
@@ -266,7 +268,8 @@ export default function App() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-              <div className="pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 text-[8px] tracking-[.34em] text-white/30">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
+                <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] tracking-[.34em] text-white/35">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
+              </div>
             </div>
           )}
 
