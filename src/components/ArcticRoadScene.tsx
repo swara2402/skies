@@ -126,8 +126,8 @@ export function ArcticRoadScene({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x071128);
-    scene.fog = new THREE.FogExp2(0x09152e, 0.0052);
+    scene.background = new THREE.Color(0x080c14);
+    scene.fog = new THREE.FogExp2(0x121a2b, 0.0052);
 
     // Mandatory procedural studio environment reflection for metallic car finish
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -265,6 +265,15 @@ export function ArcticRoadScene({
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
     };
 
+    const onWindowBlur = () => {
+      keys.up = false;
+      keys.down = false;
+      keys.left = false;
+      keys.right = false;
+      driveInputRef.current.forward = 0;
+      driveInputRef.current.steer = 0;
+    };
+
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
@@ -285,6 +294,7 @@ export function ArcticRoadScene({
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onWindowBlur);
     window.addEventListener('resize', onResize);
     const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
     resizeObserver?.observe(container);
@@ -479,8 +489,8 @@ export function ArcticRoadScene({
 
       if (!contextLost) {
         const input = driveInputRef.current;
-        const manualForward = (keys.up ? 1 : 0) - (keys.down ? 1 : 0) + input.forward;
-        const manualSteer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + input.steer;
+        const manualForward = THREE.MathUtils.clamp((keys.up ? 1 : 0) - (keys.down ? 1 : 0) + input.forward, -1, 1);
+        const manualSteer = THREE.MathUtils.clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + input.steer, -1, 1);
 
         if (Math.abs(manualForward) > 0.05 && targetRef.current !== null) {
           targetRef.current = null;
@@ -624,7 +634,7 @@ export function ArcticRoadScene({
         }
 
         // Rotate all four wheels forward & visibly steer the front two (indices 0 & 1)
-        wheelAngle += forwardMps * dt * 2.4;
+        wheelAngle = (wheelAngle + forwardMps * dt * 2.4) % (Math.PI * 2);
         for (let i = 0; i < world.car.wheels.length; i += 1) {
           const wheel = world.car.wheels[i];
           wheel.rotation.x = -wheelAngle;
@@ -715,7 +725,7 @@ export function ArcticRoadScene({
             nearest = CHAPTERS[i];
           }
           const activeGlow = d < 0.044 ? 1 - d / 0.044 : 0;
-          beacon.ringMesh.rotation.y += dt * (0.45 + activeGlow * 1.15);
+          beacon.ringMesh.rotation.y = (beacon.ringMesh.rotation.y + dt * (0.45 + activeGlow * 1.15)) % (Math.PI * 2);
           beacon.orbMat.emissiveIntensity = 1.65 + activeGlow * 2.2 + Math.sin(elapsed * 1.8 + i) * 0.18;
           beacon.haloMat.opacity = 0.24 + activeGlow * 0.62;
           beacon.pointLight.intensity = 10 + activeGlow * 12;
@@ -746,6 +756,7 @@ export function ArcticRoadScene({
     const onVisibilityChange = () => {
       isPageVisible = !document.hidden;
       if (!isPageVisible) {
+        onWindowBlur();
         if (isSoftwareGl) clearTimeout(frameId);
         else cancelAnimationFrame(frameId);
         if (pendingSync) {
@@ -769,6 +780,7 @@ export function ArcticRoadScene({
       clearTimeout(frameId);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onWindowBlur);
       window.removeEventListener('resize', onResize);
       resizeObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
