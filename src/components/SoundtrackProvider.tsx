@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { AudioFadeController } from '../utils/audioFadeController';
 
 const TRACKS = Array.from({ length: 7 }, (_, index) => ({
   title: `Recording ${String(index + 1).padStart(2, '0')}`,
@@ -39,6 +40,13 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
+  const fadeControllerRef = useRef<AudioFadeController | null>(null);
+  const pauseTimerRef = useRef<number | null>(null);
+
+  const getFadeController = useCallback(async (audio: HTMLAudioElement) => {
+    if (!fadeControllerRef.current) fadeControllerRef.current = new AudioFadeController();
+    return fadeControllerRef.current.connect(audio);
+  }, []);
 
   const loadAndPlay = useCallback(async (index: number) => {
     const audio = audioRef.current;
@@ -46,15 +54,20 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     const safeIndex = (index + TRACKS.length) % TRACKS.length;
     setCurrentTrack(safeIndex);
     setHasStarted(true);
+    if (pauseTimerRef.current !== null) window.clearTimeout(pauseTimerRef.current);
+    audio.pause();
     audio.src = TRACKS[safeIndex].src;
     audio.load();
     try {
+      const connected = await getFadeController(audio);
+      if (connected) fadeControllerRef.current?.fadeTo(0, 0);
       await audio.play();
+      if (connected) fadeControllerRef.current?.fadeTo(1, 0.85);
       setIsPlaying(true);
     } catch {
       setIsPlaying(false);
     }
-  }, []);
+  }, [getFadeController]);
 
   const play = useCallback(async () => {
     const audio = audioRef.current;
@@ -68,16 +81,30 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
+      if (pauseTimerRef.current !== null) window.clearTimeout(pauseTimerRef.current);
+      const connected = await getFadeController(audio);
       await audio.play();
+      if (connected) fadeControllerRef.current?.fadeTo(1, 0.55);
       setIsPlaying(true);
     } catch {
       setIsPlaying(false);
     }
-  }, [hasStarted, loadAndPlay]);
+  }, [hasStarted, loadAndPlay, getFadeController]);
 
   const pause = useCallback(() => {
-    audioRef.current?.pause();
-    setIsPlaying(false);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (pauseTimerRef.current !== null) window.clearTimeout(pauseTimerRef.current);
+    if (fadeControllerRef.current?.fadeTo(0, 0.28)) {
+      pauseTimerRef.current = window.setTimeout(() => {
+        audio.pause();
+        setIsPlaying(false);
+        pauseTimerRef.current = null;
+      }, 300);
+    } else {
+      audio.pause();
+      setIsPlaying(false);
+    }
   }, []);
 
   const toggle = useCallback(() => {
@@ -108,6 +135,12 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     audio.addEventListener('ended', handleEnded);
     return () => audio.removeEventListener('ended', handleEnded);
   }, [handleEnded]);
+
+  useEffect(() => () => {
+    if (pauseTimerRef.current !== null) window.clearTimeout(pauseTimerRef.current);
+    fadeControllerRef.current?.dispose();
+    fadeControllerRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
