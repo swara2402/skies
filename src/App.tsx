@@ -119,10 +119,10 @@ export default function App() {
       setUnlockedThrough((current) => Math.max(current, (activeChapter + 1) as ChapterId) as ChapterId);
     }
     transitionLockRef.current = true;
-    audioEngine.setDucked(false);
     audioEngine.playSoftChime(329.63);
 
     if (reducedMotion) {
+      audioEngine.setDucked(false);
       setActiveChapter(null);
       transitionLockRef.current = false;
       return;
@@ -135,6 +135,7 @@ export default function App() {
     });
 
     window.setTimeout(() => {
+      audioEngine.setDucked(false);
       setActiveChapter(null);
     }, 360);
 
@@ -199,26 +200,22 @@ export default function App() {
       {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
       {activeChapter === null ? (
         <div className="relative h-full w-full">
-          {introVisible ? (
-            <div className="absolute inset-0 bg-[#050812]" />
-          ) : (
-            <ArcticRoadScene
-              initialProgress={roadProgress}
-              initialParkedChapterId={lastVisitedChapterId}
-              targetProgress={targetProgress}
-              onClearTarget={() => setTargetProgress(null)}
-              onProgressChange={setRoadProgress}
-              onNearbyChapterChange={(ch, parked) => {
-                setNearbyChapter(ch);
-                setIsParkedAtStop(parked);
-              }}
-              onEnterChapter={navigateToChapter}
-              driveInputRef={driveInputRef}
-              reducedMotion={reducedMotion}
-              isTransitioning={transition.active}
-              introVisible={false}
-            />
-          )}
+          <ArcticRoadScene
+            initialProgress={roadProgress}
+            initialParkedChapterId={lastVisitedChapterId}
+            targetProgress={targetProgress}
+            onClearTarget={() => setTargetProgress(null)}
+            onProgressChange={setRoadProgress}
+            onNearbyChapterChange={(ch, parked) => {
+              setNearbyChapter(ch);
+              setIsParkedAtStop(parked);
+            }}
+            onEnterChapter={navigateToChapter}
+            driveInputRef={driveInputRef}
+            reducedMotion={reducedMotion}
+            isTransitioning={transition.active}
+            introVisible={introVisible}
+          />
 
           {/* Subtle Top Wordmark & Quick Utility Bar (no backdrop-filter over WebGL!) */}
           <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-5">
@@ -315,7 +312,7 @@ export default function App() {
               )}
               <button
                 type="button"
-                onClick={() => navigateToChapter(nearbyChapter.id)}
+                onClick={() => handleStopClick(nearbyChapter)}
                 className="inline-flex items-center gap-3 rounded-full border bg-[#060e24]/92 px-5 py-2.5 text-xs font-medium text-[#f4f8ff] shadow-[0_14px_44px_rgba(0,0,0,0.55)] transition-transform duration-200 hover:scale-[1.03] cursor-pointer whitespace-nowrap"
                 style={{ borderColor: `${nearbyChapter.accent}75` }}
               >
