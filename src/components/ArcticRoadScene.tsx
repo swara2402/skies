@@ -14,7 +14,7 @@ interface ArcticRoadSceneProps {
   onProgressChange: (progress: number) => void;
   onNearbyChapterChange: (chapter: ChapterMeta | null, isParked: boolean) => void;
   onEnterChapter: (id: ChapterId) => void;
-  driveInputRef: React.MutableRefObject<{ forward: number; steer: number; autoCruise: boolean }>;
+  driveInputRef: React.MutableRefObject<{ forward: number; steer: number }>;
   reducedMotion: boolean;
   isTransitioning: boolean;
   introVisible: boolean;
@@ -488,8 +488,6 @@ export function ArcticRoadScene({
           }
         } else if (Math.abs(manualForward) > 0.05) {
           desiredSpeed = THREE.MathUtils.clamp(manualForward, -1, 1) * 0.058;
-        } else if (input.autoCruise && t < 0.94) {
-          desiredSpeed = 0.022;
         }
 
         speed = THREE.MathUtils.damp(speed, desiredSpeed, Math.abs(desiredSpeed) > Math.abs(speed) ? 2.6 : 3.8, dt);
