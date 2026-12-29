@@ -711,9 +711,10 @@ export function ArcticRoadScene({
         // Smooth chase camera with silky damped parking blend (zero abrupt pops entering/exiting bay!)
         parkBlendSmooth = THREE.MathUtils.damp(parkBlendSmooth, isParkedInBay ? 1 : 0, 2.8, dt);
         const parkSide = closestBeacon.side;
-        const camBack = THREE.MathUtils.lerp(11.4 + Math.abs(speed) * 14, 7.6, approachFactor) + parkBlendSmooth * 2.2;
-        const camHeight = THREE.MathUtils.lerp(4.3, 3.0, approachFactor) + parkBlendSmooth * 0.7;
-        const camSideSwing = parkBlendSmooth * (-parkSide * 3.8) + lateralOffset * 0.2 + headingOffset * 2.4;
+        const chapterCamera = CHAPTERS.find((chapter) => chapter.id === closestBeacon.id)?.cameraTarget;
+        const camBack = THREE.MathUtils.lerp(11.4 + Math.abs(speed) * 14, chapterCamera?.z ?? 7.6, approachFactor) + parkBlendSmooth * 2.2;
+        const camHeight = THREE.MathUtils.lerp(4.3, chapterCamera?.y ?? 3.0, approachFactor) + parkBlendSmooth * 0.7;
+        const camSideSwing = parkBlendSmooth * (-parkSide * 3.8) + lateralOffset * 0.2 + headingOffset * 2.4 + (chapterCamera?.x ?? 0) * parkBlendSmooth;
 
         _camDesired.set(
           carX - _tan.x * camBack + _right.x * camSideSwing,
@@ -725,9 +726,9 @@ export function ArcticRoadScene({
         camera.position.y = THREE.MathUtils.damp(camera.position.y, _camDesired.y, 4.2, dt);
         camera.position.z = THREE.MathUtils.damp(camera.position.z, _camDesired.z, 4.2, dt);
 
-        const lookSideShift = parkBlendSmooth * (parkSide * 4.2) - headingOffset * 5.5;
-        const lookAhead = THREE.MathUtils.lerp(14.5, 4.5, parkBlendSmooth);
-        const lookY = THREE.MathUtils.lerp(1.55, 2.8, parkBlendSmooth);
+        const lookSideShift = parkBlendSmooth * (parkSide * 4.2) - headingOffset * 5.5 + (chapterCamera?.lookX ?? 0) * parkBlendSmooth;
+        const lookAhead = THREE.MathUtils.lerp(14.5, chapterCamera?.lookZ ?? 4.5, parkBlendSmooth);
+        const lookY = THREE.MathUtils.lerp(1.55, chapterCamera?.lookY ?? 2.8, parkBlendSmooth);
         _lookDesired.set(
           carX + _tan.x * lookAhead + _right.x * lookSideShift,
           lookY,
