@@ -307,13 +307,14 @@ export function ArcticRoadScene({
 
     let disposed = false;
     let loadedCar: THREE.Group | null = null;
-    const loadedCarWheelNodes: THREE.Object3D[] = [];
+    // Keep all imported wheel meshes inside the GLB hierarchy. Their local
+    // pivots are authored by the model and must not be guessed or reparented.
 
     // Replace the temporary scene car with the supplied BMW G90 M5 model.
     // The GLB is gzip-compressed in public/models to keep the repository asset small.
     const disposeLoadedCar = (model: THREE.Group) => {
       const textures = new Set<THREE.Texture>();
-      const roots: THREE.Object3D[] = [model, ...loadedCarWheelNodes];
+      const roots: THREE.Object3D[] = [model];
       roots.forEach((root) => {
         root.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;
@@ -328,8 +329,7 @@ export function ArcticRoadScene({
         });
       });
       textures.forEach((texture) => texture.dispose());
-      loadedCarWheelNodes.length = 0;
-    };
+     };
 
     fetch(`${import.meta.env.BASE_URL}models/bmw_g90_m5_matte_black.glb.gz`)
       .then((response) => {
@@ -377,31 +377,13 @@ export function ArcticRoadScene({
         // detached amber blocks beside the vehicle. Keep the supplied BMW's
         // original lamp geometry/materials intact.
 
-        const wheelNodes: THREE.Object3D[] = [];
-        model.traverse((object) => {
+         model.traverse((object) => {
           if (object instanceof THREE.Mesh) {
             object.castShadow = true;
             object.receiveShadow = true;
           }
 
-          const objectName = object.name || '';
-          const normalizedName = objectName.toLowerCase();
-          const isWheelNode = /(wheel|tire|tyre|rim)/i.test(normalizedName);
-          let hasWheelAncestor = false;
-          let ancestor = object.parent;
-          while (ancestor && ancestor !== model) {
-            if (/(wheel|tire|tyre|rim)/i.test(ancestor.name || '')) {
-              hasWheelAncestor = true;
-              break;
-            }
-            ancestor = ancestor.parent;
-          }
-          if (isWheelNode && !hasWheelAncestor && object !== model) {
-            object.userData.skiesFrontWheel = /front|_f[lr]\b|\b[lr]f\b/i.test(normalizedName);
-            wheelNodes.push(object);
-          }
-
-          if (!(object instanceof THREE.Mesh)) return;
+           if (!(object instanceof THREE.Mesh)) return;
           const meshName = object.name || '';
           const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
           const correctedMaterials = sourceMaterials.map((sourceMaterial) => {
@@ -435,20 +417,13 @@ export function ArcticRoadScene({
           object.material = Array.isArray(object.material) ? correctedMaterials : correctedMaterials[0];
         });
 
+        // Preserve the source GLB's complete hierarchy. Detaching guessed
+        // wheel nodes from their authored parent makes their local-origin
+        // pivots orbit the chassis when steering, so the tyres appear in mid-air.
         world.car.bodyTilt.clear();
-        world.car.wheels.forEach((wheel) => world.car.root.remove(wheel));
         world.car.wheels.length = 0;
         world.car.bodyTilt.add(model);
         model.updateMatrixWorld(true);
-        // Keep wheel pivots as chassis siblings: body pitch/roll/suspension no
-        // longer rotates the tyres, while their own spin and steering stay live.
-        for (let i = 0; i < wheelNodes.length; i += 1) {
-          const wheel = wheelNodes[i];
-          world.car.root.attach(wheel);
-          wheel.userData.skiesBaseRotation = wheel.rotation.clone();
-          loadedCarWheelNodes.push(wheel);
-          world.car.wheels.push(wheel);
-        }
         world.car.root.visible = true;
         loadedCar = model;
         // The imported vehicle arrives asynchronously; warm its materials before
@@ -648,20 +623,8 @@ export function ArcticRoadScene({
         const rightSignalOn = isParkedInBay || autoPullingInto === 1 || (Math.abs(manualSteer) > 0.05 && manualSteer > 0);
         world.car.leftBlinkMat.emissiveIntensity = leftSignalOn ? blinkWave : 0;
         world.car.rightBlinkMat.emissiveIntensity = rightSignalOn ? blinkWave : 0;
-        // Rotate all four wheels forward & visibly steer the front two (indices 0 & 1)
-        wheelAngle = (wheelAngle + forwardMps * dt * 2.4) % (Math.PI * 2);
-        for (let i = 0; i < world.car.wheels.length; i += 1) {
-          const wheel = world.car.wheels[i];
-          const baseRotation = wheel.userData.skiesBaseRotation as THREE.Euler | undefined;
-          if (baseRotation) {
-            wheel.rotation.copy(baseRotation);
-            wheel.rotateX(-wheelAngle);
-            if (wheel.userData.skiesFrontWheel) wheel.rotateY(wheelSteerAngle);
-          } else {
-            wheel.rotation.x = -wheelAngle;
-            if (i < 2) wheel.rotation.y = wheelSteerAngle;
-          }
-        }
+        // Leave wheel transforms to the GLB hierarchy until explicit wheel
+        // pivot nodes are identified; never rotate mesh origins as pivots.
 
         // Hold a clean front-facing showroom composition until the user starts the journey.
         const approachFactor = isTransitioningRef.current ? 1 : 0;
