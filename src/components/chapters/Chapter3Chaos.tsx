@@ -45,6 +45,15 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
   const [revealedCount, setRevealedCount] = useState(0);
   const [phase, setPhase] = useState<'building' | 'mixing' | 'together'>('building');
 
+  // Keep the latest paired point visible on short phone screens without
+  // forcing motion for visitors who prefer reduced motion.
+  useEffect(() => {
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    document.querySelectorAll<HTMLElement>('.c3-list').forEach((list) => {
+      list.scrollTo({ top: list.scrollHeight, behavior });
+    });
+  }, [revealedCount]);
+
   // Reveal one new paired point at a time. Earlier points stay pinned in place.
   useEffect(() => {
     if (phase !== 'building' || revealedCount >= pairs.length) return;
@@ -133,7 +142,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <div className="c3-float mx-auto mb-1 h-7 w-7 rounded-full bg-gradient-to-br from-sky-100 via-indigo-500 to-blue-950 shadow-[0_0_30px_rgba(100,130,255,.6)] sm:mb-2 sm:h-11 sm:w-11" />
                 <div className="c3-kicker text-blue-200">HIS UNIVERSE</div>
                 <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HIM.</h2>
-                <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-hidden">
+                <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
                     <div key={index} className="c3-point rounded-xl border border-blue-200/15 bg-blue-950/25 px-2 py-2 sm:px-3 sm:py-2.5">
                       <div className="mb-1 text-[8px] tracking-[.18em] text-blue-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
