@@ -46,6 +46,12 @@ export default function App() {
   const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
   const [audioOn, setAudioOn] = useState<boolean>(false);
 
+  // Parked landmarks get the clean view by default; the driver can reopen the dock.
+  useEffect(() => {
+    if (isParkedAtStop) setHudCollapsed(true);
+    else setHudCollapsed(false);
+  }, [isParkedAtStop]);
+
   // Transition coordinator prevents flicker & rapid double clicks
   const [transition, setTransition] = useState<{
     active: boolean;
@@ -184,6 +190,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [activeChapter, introVisible]);
 
+  const nextAutoDriveStop = CHAPTERS.find(
+    (chapter) => chapter.id <= unlockedThrough && chapter.roadStop > roadProgress + 0.035,
+  ) ?? null;
+
   // Press-and-hold mobile/mouse driving & steering helpers
   const setForwardHold = (val: number) => {
     setIntroVisible(false);
@@ -294,40 +304,32 @@ export default function App() {
             </div>
           )}
 
-          {/* Contextual Approach / Park / Visit Destination Actions */}
-          {nearbyChapter && !introVisible && (
-            <div
-              className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 animate-rise-fade"
-              style={{ bottom: hudCollapsed ? 'calc(env(safe-area-inset-bottom) + 76px)' : 'calc(env(safe-area-inset-bottom) + clamp(208px, 24vh, 240px))' }}
-            >
-              {!isParkedAtStop && (
+          {/* Unified bottom dock: all stop actions live in this one safe-area-aware stack. */}
+          {!introVisible && (
+          <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center px-3 pb-[max(16px,env(safe-area-inset-bottom))] pointer-events-none">
+            {nearbyChapter && (
+              <div className="pointer-events-auto mb-2 flex max-w-full flex-wrap items-center justify-center gap-2 animate-rise-fade">
+                {!isParkedAtStop && (
+                  <button
+                    type="button"
+                    onClick={() => setTargetProgress(nearbyChapter.roadStop)}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/22 bg-[#060e24]/95 px-4 py-2.5 text-xs font-medium text-[#e4eeff] shadow-[0_14px_44px_rgba(0,0,0,0.5)] transition-colors hover:border-white/40 hover:bg-[#0c1b3e]/95 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Park Here</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    setTargetProgress(nearbyChapter.roadStop);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/22 bg-[#060e24]/90 px-4 py-2.5 text-xs font-medium text-[#e4eeff] shadow-[0_14px_44px_rgba(0,0,0,0.5)] transition-colors hover:border-white/40 hover:bg-[#0c1b3e]/95 cursor-pointer whitespace-nowrap"
+                  onClick={() => handleStopClick(nearbyChapter)}
+                  className="inline-flex items-center gap-3 rounded-full border bg-[#060e24]/95 px-5 py-2.5 text-xs font-medium text-[#f4f8ff] shadow-[0_14px_44px_rgba(0,0,0,0.55)] transition-transform duration-200 hover:scale-[1.03] cursor-pointer whitespace-nowrap"
+                  style={{ borderColor: `${nearbyChapter.accent}75` }}
                 >
-                  <span>Park Here</span>
+                  <span className="font-display text-sm italic" style={{ color: nearbyChapter.accent }}>{nearbyChapter.roman}</span>
+                  <span>{isParkedAtStop ? `Parked · Visit ${nearbyChapter.title}` : `Visit ${nearbyChapter.title}`}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => handleStopClick(nearbyChapter)}
-                className="inline-flex items-center gap-3 rounded-full border bg-[#060e24]/92 px-5 py-2.5 text-xs font-medium text-[#f4f8ff] shadow-[0_14px_44px_rgba(0,0,0,0.55)] transition-transform duration-200 hover:scale-[1.03] cursor-pointer whitespace-nowrap"
-                style={{ borderColor: `${nearbyChapter.accent}75` }}
-              >
-                <span className="font-display text-sm italic" style={{ color: nearbyChapter.accent }}>
-                  {nearbyChapter.roman}
-                </span>
-                <span>{isParkedAtStop ? `Parked · Visit ${nearbyChapter.title}` : `Visit ${nearbyChapter.title}`}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          {/* Unified Collapsible Bottom Dock (solid/translucent rgba, zero backdrop-filter over WebGL!) */}
-          {!introVisible && <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center pb-4 px-3 pointer-events-none">
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setHudCollapsed((v) => !v)}
@@ -412,7 +414,7 @@ export default function App() {
                     onPointerLeave={() => setSteerHold(0)}
                     onPointerCancel={() => setSteerHold(0)}
                     aria-label="Steer left"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/14 bg-white/5 text-[#dfe9ff] hover:bg-white/12 transition-colors cursor-pointer select-none"
+                    className="touch-none inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/14 bg-white/5 text-[#dfe9ff] hover:bg-white/12 transition-colors cursor-pointer select-none"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -433,7 +435,7 @@ export default function App() {
                     onPointerUp={() => setForwardHold(0)}
                     onPointerLeave={() => setForwardHold(0)}
                     onPointerCancel={() => setForwardHold(0)}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/14 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4e2fa] hover:bg-white/12 transition-colors cursor-pointer select-none whitespace-nowrap"
+                    className="touch-none inline-flex items-center gap-1 rounded-full border border-white/14 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4e2fa] hover:bg-white/12 transition-colors cursor-pointer select-none whitespace-nowrap"
                     aria-label="Brake or reverse"
                   >
                     <span>Rev</span>
@@ -444,10 +446,25 @@ export default function App() {
                     onPointerUp={() => setForwardHold(0)}
                     onPointerLeave={() => setForwardHold(0)}
                     onPointerCancel={() => setForwardHold(0)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/6 px-3.5 py-1.5 text-xs font-medium text-[#edf3ff] hover:bg-white/12 transition-colors cursor-pointer select-none whitespace-nowrap"
+                    className="touch-none inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/6 px-3.5 py-1.5 text-xs font-medium text-[#edf3ff] hover:bg-white/12 transition-colors cursor-pointer select-none whitespace-nowrap"
                   >
                     <Play className="h-3 w-3" aria-hidden="true" />
                     <span>Drive</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!nextAutoDriveStop) return;
+                      setHudCollapsed(false);
+                      setTargetProgress(nextAutoDriveStop.roadStop);
+                    }}
+                    disabled={!nextAutoDriveStop || targetProgress !== null}
+                    aria-label="Auto-Drive to the next unlocked stop"
+                    title={nextAutoDriveStop ? `Auto-Drive to ${nextAutoDriveStop.title}` : 'No unlocked stop ahead'}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#d9c8a0]/35 bg-[#d9c8a0]/10 px-2.5 py-1.5 text-[10px] sm:px-3 sm:text-xs font-medium text-[#f2e6c9] hover:bg-[#d9c8a0]/18 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap"
+                  >
+                    <span className="sm:hidden">{targetProgress !== null ? 'Cruising' : 'Auto'}</span>
+                    <span className="hidden sm:inline">{targetProgress !== null ? 'Cruising…' : 'Auto-Drive'}</span>
                   </button>
 
                 </div>
@@ -461,7 +478,9 @@ export default function App() {
                 </span>
               </div>
             </div>
-          </div>}
+          </div>
+          </div>
+          )}
         </div>
       ) : activeChapter === 1 ? (
         <Chapter1Storybook
