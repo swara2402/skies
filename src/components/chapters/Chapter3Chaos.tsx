@@ -67,7 +67,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
     return () => window.clearTimeout(timer);
   }, [phase]);
 
-  const startMix  const startMix = () => {
+  const startMix = () => {
     if (revealedCount !== pairs.length || phase !== 'building') return;
     setPhase('mixing');
   };
