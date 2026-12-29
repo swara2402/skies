@@ -110,7 +110,7 @@ export function Chapter7Possibility({
         }
       `}</style>
 
-      {/* Gentle luminous star dust */
+      {/* Gentle luminous star dust */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-68"
