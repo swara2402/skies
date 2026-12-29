@@ -173,6 +173,7 @@ async function main() {
     console.log(`PASS Parked state and HUD collapse/reopen at chapter ${chapter}`);
     await clickButtonByText('Parked · Visit');
     await waitFor(() => evaluate(`document.body.innerText.includes(${JSON.stringify(String(chapter).padStart(2, '0') + ' / 07')})`), `chapter ${chapter} opens`, 20000);
+    await waitFor(() => evaluate(`![...document.querySelectorAll('div')].some(el => el.style.animation?.includes('curtainFadePulse'))`), `chapter ${chapter} entrance curtain clears`, 5000);
     console.log(`PASS Auto-Drive -> Park -> Visit chapter ${chapter}`);
 
     if (chapter === 4 || chapter === 5 || chapter === 7) {
@@ -199,6 +200,7 @@ async function main() {
     }
 
     await clickButtonByText('Return to Road');
+    await waitFor(() => evaluate(`![...document.querySelectorAll('div')].some(el => el.style.animation?.includes('curtainFadePulse'))`), `chapter ${chapter} exit curtain clears`, 5000);
     await waitFor(() => evaluate(`!!document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]')`), `road HUD returns after chapter ${chapter}`, 20000);
     const roadCanvas = await evaluate(`document.querySelectorAll('canvas').length`);
     if (!roadCanvas) {
