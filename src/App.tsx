@@ -10,9 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Compass,
   Play,
-  Square,
   Volume2,
   VolumeX,
 } from 'lucide-react';
