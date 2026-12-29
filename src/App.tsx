@@ -243,7 +243,7 @@ export default function App() {
 
           {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
-            <div className="absolute inset-0 z-30 flex items-center overflow-hidden bg-[radial-gradient(ellipse_at_28%_55%,rgba(33,48,75,.32),transparent_48%),linear-gradient(115deg,#030611_0%,#080e1c_55%,#030611_100%)] px-6 sm:px-[7vw]">
+            <div className="absolute inset-0 z-30 flex items-center overflow-hidden bg-[radial-gradient(ellipse_at_28%_55%,rgba(33,48,75,.12),transparent_48%),linear-gradient(115deg,rgba(3,6,17,.08)_0%,rgba(8,14,28,.78)_55%,rgba(3,6,17,.94)_100%)] px-6 sm:px-[7vw]">
               <div className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px)', backgroundSize: '72px 72px' }} />
               <div className="relative z-10 ml-auto w-full max-w-[390px] text-center sm:text-left animate-blur-in">
                 <p className="text-[9px] font-semibold tracking-[.38em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
