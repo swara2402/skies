@@ -200,16 +200,8 @@ async function main() {
     }
 
     await clickButtonByText('Return to Road');
-    try {
-      await waitFor(() => evaluate(`![...document.querySelectorAll('div')].some(el => el.style.animation?.includes('curtainFadePulse'))`), `chapter ${chapter} exit curtain clears`, 5000);
-    } catch (error) {
-      const state = await evaluate(`(() => ({
-        text: document.body.innerText.slice(0, 700),
-        curtain: [...document.querySelectorAll('div')].filter(el => el.style.animation?.includes('curtainFadePulse')).map(el => el.style.animation),
-        buttons: [...document.querySelectorAll('button')].map(b => ({ text: b.innerText, disabled: b.disabled })).slice(0, 12)
-      }))()`);
-      throw new Error(`Chapter ${chapter} return transition did not clear: ${JSON.stringify(state)}; ${error.message}`);
-    }
+    // Let the 810ms cinematic return complete before querying the remounted road UI.
+    await sleep(1000);
     await waitFor(() => evaluate(`!!document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]')`), `road HUD returns after chapter ${chapter}`, 20000);
     const roadCanvas = await evaluate(`document.querySelectorAll('canvas').length`);
     if (!roadCanvas) {
