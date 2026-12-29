@@ -193,20 +193,6 @@ export function Chapter2Memories({
       />
 
       <div
-        className={`relative z-10 px-6 text-center transition-opacity duration-500 ${
-          selectedStar || showGallery ? 'opacity-15 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <p className="text-xs tracking-[0.16em] text-[#d6c9ff]/70">Chapter II</p>
-        <h1 className="font-display mt-1 text-3xl sm:text-5xl font-medium tracking-tight text-[#f8f5ff]">
-          Our Memories
-        </h1>
-        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#cdc4e6]/75">
-          Hover over the stars to see our memories.
-        </p>
-      </div>
-
-      <div
         className={`relative z-10 flex-1 w-full transition-opacity duration-500 ${
           selectedStar || showGallery ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
