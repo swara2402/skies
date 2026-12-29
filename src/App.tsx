@@ -196,7 +196,7 @@ export default function App() {
   };
 
   return (
-    <main className="relative h-full w-full overflow-hidden bg-[#040814] text-[#eef4ff]">
+    <main className="relative h-full w-full overflow-hidden bg-[#080c14] text-[#eef4ff]">
       {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
       {activeChapter === null ? (
         <div className="relative h-full w-full">
