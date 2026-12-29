@@ -17,6 +17,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ArcticRoadScene } from './components/ArcticRoadScene';
+import { BMWShowroomScene } from './components/BMWShowroomScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
 import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
@@ -204,22 +205,26 @@ export default function App() {
       {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
       {activeChapter === null ? (
         <div className="relative h-full w-full">
-          <ArcticRoadScene
-            initialProgress={roadProgress}
-            initialParkedChapterId={lastVisitedChapterId}
-            targetProgress={targetProgress}
-            onClearTarget={() => setTargetProgress(null)}
-            onProgressChange={setRoadProgress}
-            onNearbyChapterChange={(ch, parked) => {
-              setNearbyChapter(ch);
-              setIsParkedAtStop(parked);
-            }}
-            onEnterChapter={navigateToChapter}
-            driveInputRef={driveInputRef}
-            reducedMotion={reducedMotion}
-            isTransitioning={transition.active}
-            introVisible={introVisible}
-          />
+          {introVisible ? (
+            <BMWShowroomScene />
+          ) : (
+            <ArcticRoadScene
+              initialProgress={roadProgress}
+              initialParkedChapterId={lastVisitedChapterId}
+              targetProgress={targetProgress}
+              onClearTarget={() => setTargetProgress(null)}
+              onProgressChange={setRoadProgress}
+              onNearbyChapterChange={(ch, parked) => {
+                setNearbyChapter(ch);
+                setIsParkedAtStop(parked);
+              }}
+              onEnterChapter={navigateToChapter}
+              driveInputRef={driveInputRef}
+              reducedMotion={reducedMotion}
+              isTransitioning={transition.active}
+              introVisible={false}
+            />
+          )}
 
           {/* Subtle Top Wordmark & Quick Utility Bar (no backdrop-filter over WebGL!) */}
           <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-5">
@@ -299,7 +304,7 @@ export default function App() {
           )}
 
           {/* Unified Collapsible Bottom Dock (solid/translucent rgba, zero backdrop-filter over WebGL!) */}
-          <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center pb-4 px-3 pointer-events-none">
+          {!introVisible && <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center pb-4 px-3 pointer-events-none">
             <button
               type="button"
               onClick={() => setHudCollapsed((v) => !v)}
@@ -457,7 +462,7 @@ export default function App() {
                 </span>
               </div>
             </div>
-          </div>
+          </div>}
         </div>
       ) : activeChapter === 1 ? (
         <Chapter1Storybook
