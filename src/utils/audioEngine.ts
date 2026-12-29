@@ -6,6 +6,7 @@ class ArcticAudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private active = false;
+  private ducked = false;
   private cleanupNodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
 
   public isActive(): boolean {
@@ -35,7 +36,7 @@ class ArcticAudioEngine {
 
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, ctx.currentTime);
-      master.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 1.8);
+      master.gain.exponentialRampToValueAtTime(this.ducked ? 0.045 : 0.14, ctx.currentTime + 1.8);
       master.connect(ctx.destination);
       this.master = master;
 
@@ -108,6 +109,16 @@ class ArcticAudioEngine {
     } catch {
       this.active = false;
     }
+  }
+
+  /** Smoothly lower the ambient bed while a chapter is in focus. */
+  public setDucked(ducked: boolean): void {
+    this.ducked = ducked;
+    if (!this.active || !this.ctx || !this.master) return;
+    const now = this.ctx.currentTime;
+    const target = ducked ? 0.045 : 0.14;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(target, now, 0.32);
   }
 
   public playSoftChime(freq = 523.25): void {
