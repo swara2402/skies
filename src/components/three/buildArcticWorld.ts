@@ -22,7 +22,7 @@ export interface StopBeacon {
 export interface CarRig {
   root: THREE.Group;
   bodyTilt: THREE.Group;
-  wheels: THREE.Group[];
+  wheels: THREE.Object3D[];
   brakeLightMat: THREE.MeshStandardMaterial;
   leftBlinkMat: THREE.MeshStandardMaterial;
   rightBlinkMat: THREE.MeshStandardMaterial;
@@ -452,7 +452,7 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
   const spokeGeo = new THREE.BoxGeometry(0.31, 0.36, 0.055);
   disposables.geometries.push(tireGeo, rimGeo, spokeGeo);
 
-  const wheels: THREE.Group[] = [];
+  const wheels: THREE.Object3D[] = [];
   const wheelCoords: Array<[number, number, number]> = [
     [-0.92, 0.36, -1.32],
     [0.92, 0.36, -1.32],
