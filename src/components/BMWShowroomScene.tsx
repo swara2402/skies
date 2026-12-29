@@ -20,8 +20,8 @@ export function BMWShowroomScene() {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050812);
     const camera = new THREE.PerspectiveCamera(34, (host.clientWidth || window.innerWidth) / Math.max(1, host.clientHeight || window.innerHeight), 0.1, 100);
-    camera.position.set(-3.8, 2.65, -11.8);
-    camera.lookAt(0, 0.95, 0);
+    camera.position.set(-5.8, 2.65, -11.8);
+    camera.lookAt(-2, 0.95, 0);
     scene.add(new THREE.HemisphereLight(0xe4edff, 0x303744, 2.5));
     const key = new THREE.DirectionalLight(0xf4f7ff, 5.0);
     key.position.set(5, 9, 7);
