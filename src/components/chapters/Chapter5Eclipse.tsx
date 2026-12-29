@@ -392,7 +392,7 @@ export function Chapter5Eclipse({
       />
 
       {/* Quiet chapter heading stays in the open sky, above the eclipse. */}
-      <div className="pointer-events-none absolute inset-x-0 top-5 z-10 px-5 text-center animate-rise-fade">
+      <div className="pointer-events-none absolute inset-x-0 top-[calc(5.25rem+env(safe-area-inset-top))] z-10 px-5 text-center animate-rise-fade sm:top-[5.25rem]">
         <p className="text-[11px] tracking-[0.2em] text-[#f2c49e]/82 uppercase">
           Chapter V · My Mistakes &amp; I&apos;m Sorry
         </p>
