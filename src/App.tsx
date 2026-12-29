@@ -247,11 +247,11 @@ export default function App() {
 
           {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center overflow-hidden bg-[#030712] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+            <div className="absolute inset-0 z-30 flex items-center justify-center overflow-hidden bg-[#030712]">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(35,55,82,.38),transparent_60%),linear-gradient(180deg,#050a16_0%,#020611_100%)]" />
               <div className="pointer-events-none absolute inset-0 opacity-[.12]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)', backgroundSize: '86px 86px' }} />
 
-              <section className="relative isolate h-[min(82vh,820px)] min-h-[540px] w-full max-w-[1600px] overflow-hidden rounded-[22px] border border-[#a8b9d0]/30 bg-[#07101f] shadow-[0_32px_110px_rgba(0,0,0,.68)] sm:rounded-[30px]">
+              <section className="relative isolate h-full min-h-0 w-full overflow-hidden bg-[#07101f]">
                 {/* Cinematic night-sky showroom atmosphere */}
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_35%,rgba(104,137,169,.34),transparent_42%),radial-gradient(ellipse_at_46%_76%,rgba(72,102,132,.28),transparent_48%),linear-gradient(105deg,#081326_0%,#0b1a2c_48%,#050b18_100%)]" />
                 <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(ellipse_at_70%_18%,rgba(178,198,219,.18),transparent_28%),radial-gradient(ellipse_at_53%_42%,rgba(125,153,180,.13),transparent_35%)]" />
@@ -296,8 +296,7 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap text-[8px] font-medium tracking-[.28em] text-[#b9c6d6]/55 sm:text-[9px]">SOME JOURNEYS ARE WORTH TAKING SLOWLY · ✦</div>
-                <div aria-hidden="true" className="pointer-events-none absolute bottom-[2.5%] right-[5%] z-10 text-5xl text-[#d8e1ed]/85">✦</div>
+                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap text-[8px] font-medium tracking-[.28em] text-[#b9c6d6]/55 sm:text-[9px]">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
               </section>
             </div>
           )}
