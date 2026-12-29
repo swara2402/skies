@@ -252,7 +252,7 @@ export function ArcticRoadScene({
         keys.left = true;
       } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
         keys.right = true;
-      } else if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && lastNearbyId && !isTransitioningRef.current) {
+      } else if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && lastNearbyId && lastIsParked && !isTransitioningRef.current) {
         e.preventDefault();
         onEnterChapterRef.current(lastNearbyId);
       }
@@ -455,6 +455,7 @@ export function ArcticRoadScene({
       const poll = () => {
         if (disposed) {
           if (sync) gl.deleteSync(sync);
+          if (pendingSync === sync) pendingSync = null;
           return;
         }
         const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
@@ -462,6 +463,7 @@ export function ArcticRoadScene({
           frameId = window.setTimeout(poll, 6);
         } else {
           if (sync) gl.deleteSync(sync);
+          if (pendingSync === sync) pendingSync = null;
           frameId = window.setTimeout(cb, 80);
         }
       };
