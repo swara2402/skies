@@ -162,7 +162,7 @@ export function Chapter2Memories({
         }
       >
         {!bgErr ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={ASSETS.milkyWayBg}
             alt="Real Milky Way night sky"
             referrerPolicy="no-referrer"
@@ -259,7 +259,7 @@ export function Chapter2Memories({
           >
             <div className="bg-[#0d0920]/95 border border-[#dfd2ff]/20 rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden">
               {hoveredStar.photoDataUrl && (
-                <img
+                <img loading="lazy" decoding="async"
                   src={hoveredStar.photoDataUrl}
                   alt={hoveredStar.photoCaption || hoveredStar.title}
                   className="w-full h-36 bg-[#080516] object-contain"
@@ -336,7 +336,7 @@ export function Chapter2Memories({
                   className="flex min-h-[190px] overflow-hidden rounded-xl border border-white/10 bg-[#0a0618]/50"
                 >
                   {star.photoDataUrl && (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={star.photoDataUrl}
                       alt={star.photoCaption || star.title}
                       className="h-auto min-h-[190px] w-[42%] shrink-0 self-stretch bg-[#080516] object-contain"
@@ -380,7 +380,7 @@ export function Chapter2Memories({
             <div className="relative min-h-[320px] sm:min-h-[420px] overflow-hidden bg-[#0a0618]">
               {selectedStar.photoDataUrl && (
                 <div className="relative h-full w-full">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={selectedStar.photoDataUrl}
                     alt={selectedStar.photoCaption || selectedStar.title}
                     className="absolute inset-0 h-full w-full bg-[#0a0618] object-contain"
