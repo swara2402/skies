@@ -217,6 +217,13 @@ body,
 }
 
 /* Transition curtain animations (unique per scene) */
+@keyframes curtainDepthSweep {
+  0% { opacity: 0; transform: scale(1.06); }
+  42% { opacity: 1; transform: scale(1); }
+  58% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.985); }
+}
+
 @keyframes curtainFadePulse {
   0% {
     opacity: 0;
