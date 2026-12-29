@@ -20,8 +20,8 @@ export function BMWShowroomScene() {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050812);
     const camera = new THREE.PerspectiveCamera(34, (host.clientWidth || window.innerWidth) / Math.max(1, host.clientHeight || window.innerHeight), 0.1, 100);
-    camera.position.set(-8.0, 2.8, -12.8);
-    camera.lookAt(-3.5, 1.0, 0);
+    camera.position.set(0, 3.0, -14.0);
+    camera.lookAt(0, 1.05, 0);
     scene.add(new THREE.HemisphereLight(0xe4edff, 0x303744, 2.5));
     const key = new THREE.DirectionalLight(0xf4f7ff, 5.0);
     key.position.set(5, 9, 7);
@@ -58,31 +58,31 @@ export function BMWShowroomScene() {
         car.updateMatrixWorld(true);
         const initial = new THREE.Box3().setFromObject(car);
         const size = initial.getSize(new THREE.Vector3());
-        car.scale.setScalar(5.55 / Math.max(size.z, 0.001));
+        car.scale.setScalar(6.15 / Math.max(size.z, 0.001));
         car.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(car);
         const center = bounds.getCenter(new THREE.Vector3());
-        car.position.set(-center.x - 5.0, -bounds.min.y, -center.z);
+        // Keep the car entirely in the right-hand hero zone, clear of the left copy.
+        car.position.set(-center.x + 4.55, -bounds.min.y, -center.z);
         car.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
           const materials = Array.isArray(node.material) ? node.material : [node.material];
           const corrected = materials.map((source) => {
             const material = source.clone();
             const identity = `${node.name} ${material.name || ''}`.toLowerCase();
-            const protectedFinish = /glass|window|windscreen|windshield|tire|tyre|rubber|wheel|rim|chrome|metal|light|lamp|led|interior|seat|leather|carbon|grille|grill|brake|engine|exhaust|badge|logo|plate|plastic|trim|shadow|emblem/i.test(identity);
-            const namedBody = /body|paint|exterior|bonnet|hood|door|fender|bumper|boot|trunk|shell|chassis/i.test(identity);
-            const m = material as THREE.MeshStandardMaterial;
-            const color = m.color;
-            const greenTint = color && color.g > color.r * 1.12 && color.g > color.b * 1.08;
-            const texturedPaint = !protectedFinish && !namedBody && Boolean(m.map);
-            if ((namedBody || (!protectedFinish && (greenTint || texturedPaint))) && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
+            const protectedFinish = /glass|window|windscreen|windshield|tire|tyre|rubber|wheel|rim|chrome|light|lamp|led|interior|seat|leather|carbon|grille|grill|brake|engine|exhaust|badge|logo|plate|plastic|trim|shadow|emblem|mirror|indicator/i.test(identity);
+            const isPaintMaterial = /paint|body|exterior|bonnet|hood|door|fender|bumper|boot|trunk|shell|chassis|carpaint/i.test(identity);
+            // The supplied GLB uses generic material names for its painted panels.
+            // Treat every unprotected standard surface as exterior paint so its
+            // original silver/grey body cannot leak through on the showroom hero.
+            if (!protectedFinish && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
               material.map = null;
-              material.color.set(0x101318);
-              material.metalness = 0.28;
-              material.roughness = 0.68;
+              material.color.set(isPaintMaterial ? 0x08090b : 0x0b0d11);
+              material.metalness = 0.12;
+              material.roughness = 0.88;
               if (material instanceof THREE.MeshPhysicalMaterial) {
-                material.clearcoat = 0.18;
-                material.clearcoatRoughness = 0.68;
+                material.clearcoat = 0.04;
+                material.clearcoatRoughness = 0.96;
               }
               material.needsUpdate = true;
             }
