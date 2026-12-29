@@ -101,8 +101,12 @@ async function main() {
   });
 
   const pageErrors = [];
+  const failedResponses = [];
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(event.data);
+    if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
+      failedResponses.push({ status: message.params.response.status, url: message.params.response.url });
+    }
     if (message.method === 'Runtime.exceptionThrown') {
       pageErrors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
     }
@@ -114,6 +118,7 @@ async function main() {
   await cdp('Page.enable');
   await cdp('Runtime.enable');
   await cdp('Log.enable');
+  await cdp('Network.enable');
 
   await cdp('Page.navigate', { url: 'http://127.0.0.1:3000/' });
   await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.includes('START OUR JOURNEY'))`), 'landing page');
@@ -215,12 +220,20 @@ async function main() {
       console.log(`PASS Chapter ${chapter} heading clear of chapter header`);
     }
 
+    if (chapter === 6) {
+      const touchTargets = await evaluate(`(() => [...document.querySelectorAll('button')].filter(b => /^(0[1-9]|10) ·/.test(b.innerText.trim())).map(b => Math.round(b.getBoundingClientRect().height)))()`);
+      if (!touchTargets.length || touchTargets.some(height => height < 44)) throw new Error('Chapter VI promise controls have touch targets smaller than 44px');
+      console.log('PASS Chapter VI promise controls meet 44px touch target minimum');
+    }
+
     if (chapter === 7) {
       await clickButtonByText('Break the seal & open letter');
       await waitFor(() => evaluate(`document.querySelector('[aria-label="Space reserved for your final line"]') !== null`), 'Chapter VII final-line space', 15000);
       const fireworks = await waitFor(() => evaluate(`document.querySelectorAll('.skies-firework').length`), 'Chapter VII fireworks reveal', 8000);
       if (fireworks < 3) throw new Error(`Chapter VII finale fireworks are missing (found ${fireworks})`);
-      console.log('PASS Chapter VII envelope, final-line space and fireworks');
+      const letterPolish = await evaluate(`(() => ({ lowPressure: document.body.innerText.includes('No need to reply right now.'), keepReading: [...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Keep reading'), mask: getComputedStyle(document.querySelector('.skies-letter-viewport')).maskImage }))()`);
+      if (!letterPolish.lowPressure || !letterPolish.keepReading || letterPolish.mask === 'none') throw new Error(`Chapter VII reading controls or scroll fade missing: ${JSON.stringify(letterPolish)}`);
+      console.log('PASS Chapter VII envelope, letter fade masks, keep-reading option, low-pressure copy and fireworks');
     }
 
     await clickButtonByText('Return to Road');
@@ -235,6 +248,7 @@ async function main() {
     console.log(`PASS return-to-road scene remount after chapter ${chapter}`);
   }
 
+  if (failedResponses.length) throw new Error(`Failed network responses: ${failedResponses.map(x => `${x.status} ${x.url}`).join(' | ')}`);
   if (pageErrors.length) throw new Error(`Browser console/runtime errors: ${pageErrors.join(' | ')}`);
   console.log('PASS no browser runtime exceptions or console errors');
 }

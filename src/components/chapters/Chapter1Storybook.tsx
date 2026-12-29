@@ -262,7 +262,7 @@ export function Chapter1Storybook({
         tone="soft"
       />
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 sm:px-8 pb-8 pt-1 overflow-y-auto quiet-scroll">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 sm:px-8 pb-[max(2rem,env(safe-area-inset-bottom))] pt-1 overflow-y-auto overscroll-contain quiet-scroll">
         <div className="mb-5 sm:mb-7 text-center animate-rise-fade">
           <p className="text-xs tracking-[0.18em] text-[#e8c682]/85">Chapter I</p>
           <h1 className="font-display mt-1 text-3xl sm:text-5xl font-medium tracking-tight text-[#fff5df]">
@@ -531,14 +531,14 @@ export function Chapter1Storybook({
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="chapter1-book-controls mt-6 flex flex-wrap items-center justify-between gap-4 pb-[max(.5rem,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
                     setTurnedCount(0);
                   }}
-                  className="rounded-full border border-[#e8c682]/30 px-4 py-2 text-xs font-medium text-[#f2dfb4] hover:bg-[#e8c682]/10 transition-colors cursor-pointer"
+                  className="min-h-11 rounded-full border border-[#e8c682]/30 px-4 py-2 text-xs font-medium text-[#f2dfb4] hover:bg-[#e8c682]/10 transition-colors cursor-pointer"
                 >
                   Close Book
                 </button>
@@ -547,7 +547,7 @@ export function Chapter1Storybook({
                   <button
                     type="button"
                     onClick={turnPrev}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-2 text-xs text-[#f2e8d4] hover:bg-white/8 transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-full border border-white/15 px-3.5 py-2 text-xs text-[#f2e8d4] hover:bg-white/8 transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Prev
@@ -558,7 +558,7 @@ export function Chapter1Storybook({
                   <button
                     type="button"
                     onClick={turnNext}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#e8c682]/45 bg-[#e8c682]/14 px-4 py-2 text-xs font-medium text-[#fff4d8] hover:bg-[#e8c682]/22 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[#e8c682]/45 bg-[#e8c682]/14 px-4 py-2 text-xs font-medium text-[#fff4d8] hover:bg-[#e8c682]/22 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
                     {turnedCount >= pages.length - 1 ? 'Continue' : 'Next Page'}
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
