@@ -40,6 +40,19 @@ for (const asset of ['public/bmw.webp', 'public/models/bmw_g90_m5_matte_black.gl
   if (!existsSync(new URL(asset, root))) failures.push(`Missing required driving asset: ${asset}`);
 }
 
+const bundledBackdrops = [
+  'src/assets/images/aurora_chapter_backdrop_1797687595840.jpg',
+  'src/assets/images/storybook_linen_cover_1797687595934.jpg',
+  'src/assets/images/milky_way_chapter_bg_1797687596275.jpg',
+  'src/assets/images/lunar_surface_backdrop_1797687596252.jpg',
+];
+for (const asset of bundledBackdrops) {
+  if (!existsSync(new URL(asset, root))) failures.push(`Missing chapter backdrop: ${asset}`);
+}
+if (source.includes("BASE_URL + 'src/assets/images/")) {
+  failures.push('Chapter backdrops must be bundled through Vite imports, not source-folder URLs.');
+}
+
 if (failures.length) {
   console.error('Skies story integrity checks failed:');
   failures.forEach((failure) => console.error(`- ${failure}`));
