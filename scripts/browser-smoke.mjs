@@ -162,11 +162,16 @@ async function main() {
       await evaluate(`document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]').click()`);
     }
     await waitFor(() => evaluate(`document.body.innerText.includes('Parked · Visit')`), `park at chapter ${chapter}`, 65000);
-    const parkedHud = await evaluate(`(() => {
+    const parkedHud = await waitFor(() => evaluate(`(() => {
       const button = [...document.querySelectorAll('button')].find(b => b.innerText.includes('Show Controls'));
       return !!button && button.getAttribute('aria-expanded') === 'false';
-    })()`);
-    if (!parkedHud) throw new Error(`Driving HUD did not auto-collapse at chapter ${chapter}`);
+    })()`), `driving HUD auto-collapses at chapter ${chapter}`, 3000).catch(async () => {
+      const state = await evaluate(`(() => ({
+        buttons: [...document.querySelectorAll('button')].map(b => ({ text: b.innerText, expanded: b.getAttribute('aria-expanded') })),
+        parked: document.body.innerText.includes('Parked · Visit')
+      }))()`);
+      throw new Error(`Driving HUD did not auto-collapse at chapter ${chapter}: ${JSON.stringify(state)}`);
+    });
     await clickButtonByText('Show Controls');
     await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.includes('Hide Controls'))`), 'HUD can reopen while parked');
     await clickButtonByText('Hide Controls');
