@@ -114,7 +114,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-mixing .c3-mist { animation:c3Smoke 4s ease-in-out forwards; }
         .c3-merge-gif { opacity:0; pointer-events:none; }
         .c3-mixing .c3-merge-gif { opacity:1; animation:c3Text .8s ease both; }
-        .c3-compatibility .c3-merge-gif,.c3-revealing .c3-merge-gif,.c3-photo .c3-merge-gif { opacity:0; }
+        .c3-compatibility .c3-merge-gif,.c3-photo .c3-merge-gif { opacity:0; }
+        .c3-revealing .c3-merge-gif { opacity:1; animation:c3Text .35s ease both; }
+        .c3-revealing .c3-mist { animation:c3Smoke 2s ease-in-out forwards; }
         .c3-mixing .c3-particle,.c3-revealing .c3-particle { animation:c3Particle 2.2s ease-out forwards; }
         .c3-compatibility .c3-mist,.c3-revealing .c3-mist,.c3-photo .c3-mist { opacity:.78; }
         .c3-compatibility .c3-compatibility-screen { animation:c3Text 1.2s ease both; }
