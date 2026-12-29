@@ -286,6 +286,8 @@ export function ArcticRoadScene({
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(container);
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
 
@@ -423,6 +425,13 @@ export function ArcticRoadScene({
         world.car.wheels.length = 0;
         world.car.bodyTilt.add(model);
         loadedCar = model;
+        // The imported vehicle arrives asynchronously; warm its materials before
+        // the landing overlay is dismissed so the first drive frame stays smooth.
+        if (!isSoftwareGl) {
+          void renderer.compileAsync(scene, camera).catch(() => {
+            // Best-effort shader compilation; normal rendering remains the fallback.
+          });
+        }
       })
       .catch((error: unknown) => {
         console.warn('Could not load the BMW G90 M5 model; keeping the scene fallback car.', error);
@@ -430,6 +439,8 @@ export function ArcticRoadScene({
 
     let frameId = 0;
     let lastNow = performance.now();
+    let isPageVisible = !document.hidden;
+    let pendingSync: WebGLSync | null = null;
 
     function afterDraw(cb: () => void) {
       if (disposed) return;
@@ -439,6 +450,7 @@ export function ArcticRoadScene({
         return;
       }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      pendingSync = sync;
       gl.flush();
       const poll = () => {
         if (disposed) {
@@ -457,7 +469,7 @@ export function ArcticRoadScene({
     }
 
     function tick() {
-      if (disposed) return;
+      if (disposed || !isPageVisible) return;
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
@@ -723,11 +735,31 @@ export function ArcticRoadScene({
         renderer.render(scene, camera);
       }
 
-      if (isSoftwareGl) afterDraw(tick);
-      else frameId = requestAnimationFrame(tick);
+      if (isPageVisible) {
+        if (isSoftwareGl) afterDraw(tick);
+        else frameId = requestAnimationFrame(tick);
+      }
     }
 
-    frameId = requestAnimationFrame(tick);
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (!isPageVisible) {
+        if (isSoftwareGl) clearTimeout(frameId);
+        else cancelAnimationFrame(frameId);
+        if (pendingSync) {
+          const gl = renderer.getContext() as WebGL2RenderingContext;
+          gl.deleteSync(pendingSync);
+          pendingSync = null;
+        }
+        return;
+      }
+      lastNow = performance.now();
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    if (isPageVisible) frameId = requestAnimationFrame(tick);
 
     return () => {
       disposed = true;
@@ -736,6 +768,13 @@ export function ArcticRoadScene({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('resize', onResize);
+      resizeObserver?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (pendingSync) {
+        const gl = renderer.getContext() as WebGL2RenderingContext;
+        gl.deleteSync(pendingSync);
+        pendingSync = null;
+      }
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
 
