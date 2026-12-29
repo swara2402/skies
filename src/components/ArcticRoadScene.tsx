@@ -304,23 +304,28 @@ export function ArcticRoadScene({
     let disposed = false;
     let loadedCar: THREE.Group | null = null;
     const loadedCarSideIndicators: THREE.MeshStandardMaterial[] = [];
+    const loadedCarWheelNodes: THREE.Object3D[] = [];
 
     // Replace the temporary scene car with the supplied BMW G90 M5 model.
     // The GLB is gzip-compressed in public/models to keep the repository asset small.
     const disposeLoadedCar = (model: THREE.Group) => {
       const textures = new Set<THREE.Texture>();
-      model.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return;
-        object.geometry.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => {
-          Object.values(material).forEach((value) => {
-            if (value instanceof THREE.Texture) textures.add(value);
+      const roots: THREE.Object3D[] = [model, ...loadedCarWheelNodes];
+      roots.forEach((root) => {
+        root.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => {
+            Object.values(material).forEach((value) => {
+              if (value instanceof THREE.Texture) textures.add(value);
+            });
+            material.dispose();
           });
-          material.dispose();
         });
       });
       textures.forEach((texture) => texture.dispose());
+      loadedCarWheelNodes.length = 0;
     };
 
     fetch(`${import.meta.env.BASE_URL}models/bmw_g90_m5_matte_black.glb.gz`)
@@ -412,7 +417,6 @@ export function ArcticRoadScene({
             ancestor = ancestor.parent;
           }
           if (isWheelNode && !hasWheelAncestor && object !== model) {
-            object.userData.skiesBaseRotation = object.rotation.clone();
             object.userData.skiesFrontWheel = /front|_f[lr]\b|\b[lr]f\b/i.test(normalizedName);
             wheelNodes.push(object);
           }
@@ -454,8 +458,17 @@ export function ArcticRoadScene({
         world.car.bodyTilt.clear();
         world.car.wheels.forEach((wheel) => world.car.root.remove(wheel));
         world.car.wheels.length = 0;
-        world.car.wheels.push(...wheelNodes);
         world.car.bodyTilt.add(model);
+        model.updateMatrixWorld(true);
+        // Keep wheel pivots as chassis siblings: body pitch/roll/suspension no
+        // longer rotates the tyres, while their own spin and steering stay live.
+        for (let i = 0; i < wheelNodes.length; i += 1) {
+          const wheel = wheelNodes[i];
+          world.car.root.attach(wheel);
+          wheel.userData.skiesBaseRotation = wheel.rotation.clone();
+          loadedCarWheelNodes.push(wheel);
+          world.car.wheels.push(wheel);
+        }
         loadedCar = model;
         // The imported vehicle arrives asynchronously; warm its materials before
         // the landing overlay is dismissed so the first drive frame stays smooth.
@@ -631,6 +644,8 @@ export function ArcticRoadScene({
         const rollTarget = THREE.MathUtils.clamp(actualLatVel * 0.0085, -0.045, 0.045);
         world.car.bodyTilt.rotation.x = THREE.MathUtils.damp(world.car.bodyTilt.rotation.x, pitchTarget, 6, dt);
         world.car.bodyTilt.rotation.z = THREE.MathUtils.damp(world.car.bodyTilt.rotation.z, rollTarget, 6.5, dt);
+        const suspensionTarget = Math.sin(elapsed * 9) * Math.min(Math.abs(speed) * 0.12, 0.006);
+        world.car.bodyTilt.position.y = THREE.MathUtils.damp(world.car.bodyTilt.position.y, suspensionTarget, 9, dt);
 
         // Brake light & rear amber turn/hazard indicator feedback
         const isBraking = manualForward < -0.1 || (speed > 0.005 && desiredSpeed < speed - 0.01) || isParkedInBay;
