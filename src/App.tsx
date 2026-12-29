@@ -44,7 +44,6 @@ export default function App() {
   const [isParkedAtStop, setIsParkedAtStop] = useState<boolean>(false);
   const [introVisible, setIntroVisible] = useState<boolean>(true);
   const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
-  const [autoCruise, setAutoCruise] = useState<boolean>(false);
   const [audioOn, setAudioOn] = useState<boolean>(false);
 
   // Transition coordinator prevents flicker & rapid double clicks
@@ -55,15 +54,11 @@ export default function App() {
   }>({ active: false, styleType: 'midnight-still' });
   const transitionLockRef = useRef<boolean>(false);
   const roadProgressRef = useRef<number>(0.025);
-  const driveInputRef = useRef({ forward: 0, steer: 0, autoCruise: false });
+  const driveInputRef = useRef({ forward: 0, steer: 0 });
 
   useEffect(() => {
     roadProgressRef.current = roadProgress;
   }, [roadProgress]);
-
-  useEffect(() => {
-    driveInputRef.current.autoCruise = autoCruise;
-  }, [autoCruise]);
 
   useEffect(() => {
     return () => {
@@ -84,7 +79,6 @@ export default function App() {
 
       transitionLockRef.current = true;
       setIntroVisible(false);
-      setAutoCruise(false);
       driveInputRef.current.forward = 0;
       driveInputRef.current.steer = 0;
       audioEngine.playSoftChime(392 + id * 42);
@@ -156,7 +150,6 @@ export default function App() {
       if (Math.abs(roadProgressRef.current - chapter.roadStop) < 0.032) {
         navigateToChapter(chapter.id);
       } else {
-        setAutoCruise(false);
         setTargetProgress(chapter.roadStop);
       }
     },
@@ -172,7 +165,6 @@ export default function App() {
     setTargetProgress(null);
     driveInputRef.current.forward = 0;
     driveInputRef.current.steer = 0;
-    setAutoCruise(false);
   }, [playSoundtrack]);
 
   // Keyboard shortcut 'H' toggles Cinema/Zen HUD collapse on the road screen
@@ -193,7 +185,6 @@ export default function App() {
   const setForwardHold = (val: number) => {
     setIntroVisible(false);
     setTargetProgress(null);
-    setAutoCruise(false);
     driveInputRef.current.forward = val;
   };
   const setSteerHold = (val: number) => {
@@ -307,13 +298,12 @@ export default function App() {
           {nearbyChapter && !introVisible && (
             <div
               className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 animate-rise-fade"
-              style={{ bottom: hudCollapsed ? '52px' : '122px' }}
+              style={{ bottom: hudCollapsed ? '76px' : '158px' }}
             >
               {!isParkedAtStop && (
                 <button
                   type="button"
                   onClick={() => {
-                    setAutoCruise(false);
                     setTargetProgress(nearbyChapter.roadStop);
                   }}
                   className="inline-flex items-center gap-2 rounded-full border border-white/22 bg-[#060e24]/90 px-4 py-2.5 text-xs font-medium text-[#e4eeff] shadow-[0_14px_44px_rgba(0,0,0,0.5)] transition-colors hover:border-white/40 hover:bg-[#0c1b3e]/95 cursor-pointer whitespace-nowrap"
@@ -358,7 +348,7 @@ export default function App() {
             </button>
 
             <div
-              className={`pointer-events-auto w-full max-w-[920px] rounded-2xl border border-white/12 bg-[#050c1f]/88 px-4 py-3 shadow-[0_20px_56px_rgba(0,0,0,0.58)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`pointer-events-auto w-full max-w-[920px] rounded-2xl border border-white/12 bg-[#030817]/[.97] backdrop-blur-md px-4 py-3 shadow-[0_20px_56px_rgba(0,0,0,0.72)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 hudCollapsed ? 'translate-y-[125%] opacity-0 pointer-events-none h-0 py-0 overflow-hidden' : 'translate-y-0 opacity-100'
               }`}
             >
