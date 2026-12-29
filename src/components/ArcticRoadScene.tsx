@@ -429,7 +429,7 @@ export function ArcticRoadScene({
             const base = colorMaterial.color;
             const greenTint = base && base.g > base.r * 1.12 && base.g > base.b * 1.08;
             const hasUnlabelledPaintTexture = !protectedFinish && !namedBody && Boolean((material as THREE.MeshStandardMaterial).map);
-            const isExteriorPaint = namedBody || (!protectedFinish && (greenTint || hasUnlabelledPaintTexture || !material.map));
+            const isExteriorPaint = namedBody || (!protectedFinish && (greenTint || hasUnlabelledPaintTexture || !colorMaterial.map));
 
             if (isExteriorPaint && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
               // Remove source paint maps/tints that were washing the body grey-green.
