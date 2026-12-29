@@ -4,8 +4,8 @@
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
 
-  --color-midnight: #040814;
-  --color-midnight-soft: #091229;
+  --color-midnight: #080c14;
+  --color-midnight-soft: #121a2b;
   --color-ice: #eef4ff;
   --color-mist: #a7b8d8;
   --color-lavender: #c7baff;
@@ -28,7 +28,7 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #040814;
+  background-color: #080c14;
   color: #eef4ff;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -37,6 +37,19 @@ body,
 
 .font-display {
   font-family: var(--font-serif);
+}
+
+
+/* A restrained film-grain veil keeps the editorial finish consistent across chapters. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.028;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
 }
 
 /* Soft scrollbars inside chapter panels and editor drawer */
