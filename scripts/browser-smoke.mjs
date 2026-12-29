@@ -131,7 +131,7 @@ async function main() {
   if (!touchPoint) throw new Error('Mobile steering control is missing');
   await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...touchPoint, id: 1 }] });
   await sleep(180);
-  await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ ...touchPoint, id: 1 }] });
   console.log('PASS touch steering press/release');
 
   // Verify keyboard driving input can be pressed and released without browser errors.
