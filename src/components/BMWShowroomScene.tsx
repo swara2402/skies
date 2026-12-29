@@ -13,23 +13,23 @@ export function BMWShowroomScene() {
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.65;
     renderer.setClearColor(0x050812, 1);
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050812);
     const camera = new THREE.PerspectiveCamera(34, (host.clientWidth || window.innerWidth) / Math.max(1, host.clientHeight || window.innerHeight), 0.1, 100);
-    camera.position.set(7.2, 3.1, 10.5);
+    camera.position.set(-3.8, 2.65, -11.8);
     camera.lookAt(0, 1.05, 0);
-    scene.add(new THREE.HemisphereLight(0xc8d9ff, 0x080b13, 1.45));
-    const key = new THREE.DirectionalLight(0xe5edff, 2.8);
+    scene.add(new THREE.HemisphereLight(0xdce8ff, 0x202633, 2.0));
+    const key = new THREE.DirectionalLight(0xf0f4ff, 4.0);
     key.position.set(5, 9, 7);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x8aa8d8, 2.1);
+    const rim = new THREE.DirectionalLight(0x9bb9e8, 3.0);
     rim.position.set(-7, 4, -5);
     scene.add(rim);
-    const warm = new THREE.DirectionalLight(0xffd8b0, 0.65);
+    const warm = new THREE.DirectionalLight(0xffdfc2, 1.1);
     warm.position.set(-4, 2, 8);
     scene.add(warm);
 
@@ -55,7 +55,7 @@ export function BMWShowroomScene() {
         car.updateMatrixWorld(true);
         const initial = new THREE.Box3().setFromObject(car);
         const size = initial.getSize(new THREE.Vector3());
-        car.scale.setScalar(5.7 / Math.max(size.z, 0.001));
+        car.scale.setScalar(6.25 / Math.max(size.z, 0.001));
         car.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(car);
         const center = bounds.getCenter(new THREE.Vector3());
@@ -102,7 +102,7 @@ export function BMWShowroomScene() {
     window.addEventListener('resize', resize);
     const tick = () => {
       if (disposed) return;
-      if (model) model.rotation.y += 0.00012;
+      if (model) model.rotation.y += 0.000035;
       renderer.render(scene, camera);
       animation = window.requestAnimationFrame(tick);
     };
