@@ -476,6 +476,33 @@ export function buildDestinationSite(
     const chim = new THREE.Mesh(chimGeo, curbMat);
     chim.position.set(2.05, 5.1, -0.9);
     pavilion.add(chim);
+
+    // Warm timber trim and mullions break up the cabin's broad flat facade.
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x241b18, roughness: 0.86 });
+    const trimGeo = new THREE.BoxGeometry(0.11, 2.32, 0.12);
+    const crossGeo = new THREE.BoxGeometry(1.72, 0.11, 0.13);
+    const lanternGeo = new THREE.BoxGeometry(0.34, 0.52, 0.3);
+    const lanternGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xffc47a, emissive: 0xff9a42, emissiveIntensity: 2.4, roughness: 0.28,
+    });
+    disposables.geometries.push(trimGeo, crossGeo, lanternGeo);
+    disposables.materials.push(frameMat, lanternGlowMat);
+    [-1.85, 1.85].forEach((wx) => {
+      const vertical = new THREE.Mesh(trimGeo, frameMat);
+      vertical.position.set(wx, 1.8, 2.5);
+      const horizontal = new THREE.Mesh(crossGeo, frameMat);
+      horizontal.position.set(wx, 1.8, 2.5);
+      pavilion.add(vertical, horizontal);
+    });
+    const lantern = new THREE.Mesh(lanternGeo, lanternGlowMat);
+    lantern.position.set(-1.05, 2.55, 2.62);
+    pavilion.add(lantern);
+    const cabinSpill = new THREE.PointLight(0xffa34d, 22, 15, 1.65);
+    cabinSpill.position.set(-1.05, 2.25, 3.25);
+    pavilion.add(cabinSpill);
+    const canopySpill = new THREE.PointLight(0xffbd79, 15, 11, 1.8);
+    canopySpill.position.set(-side * 0.7, 3.15, 0.15);
+    root.add(canopySpill);
   } else if (chapter.id === 2) {
     // II. Starlight Observatory Overlook — cylindrical violet glass hall + telescope dome
     const drumGeo = new THREE.CylinderGeometry(3.1, 3.3, 3.2, 24);
@@ -620,8 +647,10 @@ export function buildDestinationSite(
   const beaconRingGeo = new THREE.TorusGeometry(0.95, 0.045, 10, 40);
   disposables.geometries.push(beaconRingGeo);
   const beaconRing = new THREE.Mesh(beaconRingGeo, beaconMat);
+  // The high hovering ring read as a stray white oval above the first cabin.
+  // Keep the animation handle for compatibility, but remove the floating geometry from view.
+  beaconRing.visible = false;
   beaconRing.position.set(plazaX, chapter.id === 7 ? 9.8 : 7.6, 0);
-  root.add(beaconRing);
 
   // Rich luminous accent pool spilling out onto the parking bay & snow
   const accentLight = new THREE.PointLight(accentColor, 14, 34, 1.45);
