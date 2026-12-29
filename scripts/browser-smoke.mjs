@@ -10,6 +10,7 @@ const chrome = spawn(chromePath, [
 ], { stdio: 'ignore' });
 
 const failures = [];
+const chapterTitles = ['Where It All Began', 'Our Memories', 'What Makes Us Special', 'How I See You', "My Mistakes & I'm Sorry", 'My Promise', 'At Midnight'];
 let socket;
 let nextId = 0;
 const pending = new Map();
@@ -161,7 +162,7 @@ async function main() {
       console.log('PASS manual throttle interrupts Auto-Drive');
       await evaluate(`document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]').click()`);
     }
-    await waitFor(() => evaluate(`document.body.innerText.includes('Parked · Visit')`), `park at chapter ${chapter}`, 65000);
+    await waitFor(() => evaluate(`document.body.innerText.includes(${JSON.stringify('Parked · Visit ' + chapterTitles[chapter - 1])})`), `park at chapter ${chapter}`, 65000);
     const parkedHud = await waitFor(() => evaluate(`(() => {
       const button = [...document.querySelectorAll('button')].find(b => b.innerText.includes('Show Controls'));
       return !!button && button.getAttribute('aria-expanded') === 'false';
