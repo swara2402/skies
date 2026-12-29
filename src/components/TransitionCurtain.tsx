@@ -36,7 +36,8 @@ export function TransitionCurtain({ active, styleType, label }: TransitionCurtai
       aria-hidden="true"
       className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-auto overflow-hidden"
       style={{
-        animation: 'curtainFadePulse 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        animation: 'curtainFadePulse 810ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        willChange: 'opacity',
         backgroundColor: '#040814',
       }}
     >
@@ -45,10 +46,19 @@ export function TransitionCurtain({ active, styleType, label }: TransitionCurtai
         style={{
           background: BACKGROUNDS[styleType],
           animation: isAurora
-            ? 'curtainAuroraSweep 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards'
+            ? 'curtainAuroraSweep 810ms cubic-bezier(0.22, 1, 0.36, 1) forwards'
             : isEclipse
-              ? 'curtainEclipseSweep 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards'
-              : undefined,
+              ? 'curtainEclipseSweep 810ms cubic-bezier(0.22, 1, 0.36, 1) forwards'
+              : 'curtainDepthSweep 810ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          willChange: 'transform, opacity',
+        }}
+      />
+
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: 'radial-gradient(ellipse at 50% 45%, transparent 18%, rgba(2,5,13,.48) 100%)',
+          opacity: 0.8,
         }}
       />
 
