@@ -79,6 +79,7 @@ export default function App() {
 
       transitionLockRef.current = true;
       setIntroVisible(false);
+      audioEngine.setDucked(true);
       driveInputRef.current.forward = 0;
       driveInputRef.current.steer = 0;
       audioEngine.playSoftChime(392 + id * 42);
@@ -118,6 +119,7 @@ export default function App() {
       setUnlockedThrough((current) => Math.max(current, (activeChapter + 1) as ChapterId) as ChapterId);
     }
     transitionLockRef.current = true;
+    audioEngine.setDucked(false);
     audioEngine.playSoftChime(329.63);
 
     if (reducedMotion) {
