@@ -138,10 +138,10 @@ export function ArcticRoadScene({
     roomEnv.dispose();
 
     // Balanced warm/cool three-point outdoor lighting rig
-    const hemiLight = new THREE.HemisphereLight(0x88b4ff, 0x16223c, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0x344b7a, 0x080d1c, 0.62);
     scene.add(hemiLight);
 
-    const moonKeyLight = new THREE.DirectionalLight(0xdce8ff, 1.55);
+    const moonKeyLight = new THREE.DirectionalLight(0xb9ccf2, 1.18);
     moonKeyLight.position.set(45, 72, -160);
     moonKeyLight.castShadow = !isSoftwareGl;
     moonKeyLight.shadow.mapSize.set(1024, 1024);
@@ -155,11 +155,11 @@ export function ArcticRoadScene({
     moonKeyLight.shadow.normalBias = 0.02;
     scene.add(moonKeyLight);
 
-    const auroraRimLight = new THREE.DirectionalLight(0x7be8cb, 0.65);
+    const auroraRimLight = new THREE.DirectionalLight(0x62d9c2, 0.48);
     auroraRimLight.position.set(-55, 38, -280);
     scene.add(auroraRimLight);
 
-    const warmFillLight = new THREE.DirectionalLight(0xffdcb8, 0.28);
+    const warmFillLight = new THREE.DirectionalLight(0xffc58a, 0.2);
     warmFillLight.position.set(20, 14, 40);
     scene.add(warmFillLight);
 
