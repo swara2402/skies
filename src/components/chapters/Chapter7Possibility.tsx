@@ -88,7 +88,29 @@ export function Chapter7Possibility({
       }}
       aria-label="Chapter 7: At Midnight"
     >
-      {/* Gentle luminous star dust */}
+      <style>{`
+        @keyframes skiesFirework {
+          0% { opacity: 0; transform: scale(.18) rotate(-12deg); }
+          16% { opacity: .78; }
+          58% { opacity: .42; transform: scale(1) rotate(8deg); }
+          100% { opacity: 0; transform: scale(1.24) rotate(18deg); }
+        }
+        .skies-firework {
+          position: absolute;
+          width: clamp(5rem, 13vw, 10rem);
+          aspect-ratio: 1;
+          border-radius: 50%;
+          background: repeating-conic-gradient(from 0deg, rgba(247,224,173,.9) 0deg 1.5deg, transparent 1.5deg 15deg);
+          -webkit-mask-image: radial-gradient(circle, transparent 0 10%, #000 14% 58%, transparent 72%);
+          mask-image: radial-gradient(circle, transparent 0 10%, #000 14% 58%, transparent 72%);
+          animation: skiesFirework 4.8s ease-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .skies-firework { animation: none; opacity: .16; transform: none; }
+        }
+      `}</style>
+
+      {/* Gentle luminous star dust */
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-68"
@@ -97,6 +119,15 @@ export function Chapter7Possibility({
             'radial-gradient(1.4px 1.4px at 18% 18%, #f2efff, transparent), radial-gradient(1px 1px at 32% 30%, #ffffff, transparent), radial-gradient(1.5px 1.5px at 74% 16%, #e4dcff, transparent), radial-gradient(1.2px 1.2px at 84% 42%, #ffffff, transparent), radial-gradient(1px 1px at 24% 72%, #d8e6ff, transparent), radial-gradient(1.4px 1.4px at 68% 76%, #f0ebff, transparent), radial-gradient(1px 1px at 50% 10%, #ffffff, transparent)',
         }}
       />
+
+      {showQuestion && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_5%,rgba(83,190,167,.22),transparent_48%),radial-gradient(ellipse_at_20%_24%,rgba(104,160,230,.12),transparent_42%)]" />
+          <span className="skies-firework left-[12%] top-[18%]" style={{ animationDelay: '0s' }} />
+          <span className="skies-firework right-[14%] top-[13%]" style={{ animationDelay: '1.1s', animationDuration: '5.4s' }} />
+          <span className="skies-firework left-[46%] top-[8%]" style={{ animationDelay: '2.3s', animationDuration: '5.8s' }} />
+        </div>
+      )}
 
       <ChapterChrome
         chapterId={7}
@@ -184,8 +215,8 @@ export function Chapter7Possibility({
         )}
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-8 pb-10 pt-2 overflow-y-auto quiet-scroll">
-        <div className={`mb-6 text-center transition-all duration-700 ${isReading ? 'mb-5' : 'mb-8'} animate-rise-fade`}>
+      <div className="relative z-10 flex flex-1 flex-col items-center [justify-content:safe_center] px-5 sm:px-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] sm:pt-24 overflow-y-auto quiet-scroll">
+        <div className={`mb-6 shrink-0 text-center transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isReading ? 'mb-5' : 'mb-8'} ${isLetterSliding ? '-translate-y-3 opacity-0' : 'translate-y-0 opacity-100 animate-rise-fade'}`}>
           <p className="text-[11px] tracking-[0.2em] text-[#d5caff]/82 uppercase">Chapter VII · A New Year letter for 2027</p>
           <h1 className="font-display mt-1.5 text-3xl sm:text-5xl font-medium tracking-tight text-[#f7f4ff]">
             At Midnight
@@ -440,6 +471,11 @@ export function Chapter7Possibility({
               <p className="mx-auto mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#d8d4e8]/90">
                 {data.reassurance}
               </p>
+              {/* Reserved space for your own final line. No personal text is pre-filled. */}
+              <div className="mx-auto mt-6 w-full max-w-lg rounded-xl border border-dashed border-[#e8d7b2]/35 bg-[#0a1024]/45 px-5 py-4 text-left" aria-label="Space reserved for your final line">
+                <p className="text-[9px] font-medium uppercase tracking-[0.24em] text-[#e8d7b2]/75">Your final line</p>
+                <div className="mt-4 min-h-8 border-b border-[#e8d7b2]/35" />
+              </div>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#d9cba9]/85">
                 <button
                   type="button"
