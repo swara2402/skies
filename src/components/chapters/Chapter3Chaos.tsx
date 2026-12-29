@@ -166,7 +166,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </div>
               <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
                 <div className="pointer-events-none absolute inset-0 rounded-[30px] bg-[radial-gradient(ellipse_at_center,rgba(205,137,255,.22),transparent_65%)] blur-2xl" />
-                <img
+                <img loading="lazy" decoding="async"
                   src={`${import.meta.env.BASE_URL}images/compatibility-poster(1).webp`}
                   alt="Our Universes Together — our compatibility poster"
                   className="c3-photo relative z-10 max-h-full max-w-full rounded-[22px] object-contain shadow-[0_0_65px_rgba(190,125,255,.28)]"
@@ -197,7 +197,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
             )}
             {phase === 'mixing' && (
               <div className="c3-merge-gif pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#070511]/35">
-                <img
+                <img loading="lazy" decoding="async"
                   src={`${import.meta.env.BASE_URL}images/cosmic-reveal-optimized(1).gif`}
                   alt="Two cosmic universes merging"
                   className="max-h-[72vh] w-[min(88vw,680px)] rounded-2xl object-contain drop-shadow-[0_0_55px_rgba(210,150,255,.5)]"
