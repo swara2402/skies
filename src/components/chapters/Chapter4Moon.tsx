@@ -296,8 +296,8 @@ export function Chapter4Moon({
 
       {/* Real Full Moon floating calmly in the night sky */}
       <div
-        className={`relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-10 transition-all duration-700 ease-out ${
-          showPortraitStory ? 'opacity-25 scale-95 blur-[3px] pointer-events-none' : 'opacity-100 scale-100'
+        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-8 pt-3 sm:pt-5 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          showPortraitStory ? 'opacity-25 scale-[0.985] pointer-events-none' : 'opacity-100 scale-100'
         }`}
       >
         <div className="text-center mb-6 animate-rise-fade">
