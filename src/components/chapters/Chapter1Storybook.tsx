@@ -371,7 +371,7 @@ export function Chapter1Storybook({
           ) : (
             <div className="w-full max-w-[880px] animate-scale-in">
               <div
-                className="relative mx-auto grid h-[min(66vh,600px)] min-h-[460px] w-full grid-cols-2 items-stretch rounded-2xl p-2 sm:p-3"
+                className="book-stage relative isolate mx-auto grid h-[min(66vh,600px)] min-h-[460px] w-full grid-cols-2 items-stretch overflow-hidden rounded-2xl p-2 sm:p-3"
                 style={{
                   perspective: '2200px',
                   animation: 'levitateBook 8.5s ease-in-out infinite',

@@ -371,6 +371,44 @@ export function ArcticRoadScene({
         model.position.x -= center.x;
         model.position.y -= bounds.min.y;
         model.position.z -= center.z;
+        model.updateMatrixWorld(true);
+
+        // Audit named wheel assemblies against the actual body envelope. Some
+        // exported GLBs contain a wheel mesh with a broken node transform; it
+        // then renders as a detached vertical tyre far from the vehicle.
+        const wheelPattern = /(wheel|tire|tyre|rim)/i;
+        const bodyBounds = new THREE.Box3();
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh) || wheelPattern.test(object.name || '')) return;
+          bodyBounds.union(new THREE.Box3().setFromObject(object));
+        });
+        if (!bodyBounds.isEmpty()) {
+          const allowedWheelBounds = bodyBounds.clone().expandByScalar(0.85);
+          const wheelCandidates: THREE.Object3D[] = [];
+          model.traverse((object) => {
+            if (!wheelPattern.test(object.name || '') || object === model) return;
+            let parent = object.parent;
+            let nestedInWheel = false;
+            while (parent && parent !== model) {
+              if (wheelPattern.test(parent.name || '')) {
+                nestedInWheel = true;
+                break;
+              }
+              parent = parent.parent;
+            }
+            if (!nestedInWheel) wheelCandidates.push(object);
+          });
+          for (const wheelNode of wheelCandidates) {
+            const wheelBounds = new THREE.Box3().setFromObject(wheelNode);
+            if (wheelBounds.isEmpty()) continue;
+            const wheelCenter = wheelBounds.getCenter(new THREE.Vector3());
+            if (!allowedWheelBounds.containsPoint(wheelCenter)) {
+              console.warn('[Skies] Removed detached BMW wheel node outside body bounds:', wheelNode.name, wheelCenter.toArray());
+              wheelNode.removeFromParent();
+            }
+          }
+          model.updateMatrixWorld(true);
+        }
 
         // Do not synthesize side repeater meshes: their positions cannot be
         // inferred safely from a generic GLB bounding box and were rendering as
