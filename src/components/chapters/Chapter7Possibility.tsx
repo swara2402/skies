@@ -9,6 +9,7 @@ interface Chapter7PossibilityProps {
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
+  onPhaseChange?: (phase: 'reading' | 'sealing') => void;
 }
 
 type EnvelopeStage = 'sealed' | 'unsealing' | 'flap' | 'sliding' | 'reading' | 'folding';
@@ -19,6 +20,7 @@ export function Chapter7Possibility({
   onOpenEditor,
   audioOn,
   onToggleAudio,
+  onPhaseChange,
 }: Chapter7PossibilityProps) {
   const [stage, setStage] = useState<EnvelopeStage>('sealed');
   const [showQuestion, setShowQuestion] = useState(false);
@@ -27,6 +29,7 @@ export function Chapter7Possibility({
   const [showSongLyrics, setShowSongLyrics] = useState(false);
   const songRef = useRef<HTMLAudioElement | null>(null);
   const timersRef = useRef<number[]>([]);
+  const letterViewportRef = useRef<HTMLDivElement | null>(null);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -40,6 +43,7 @@ export function Chapter7Possibility({
   const openEnvelope = () => {
     if (stage !== 'sealed') return;
     clearTimers();
+    onPhaseChange?.('sealing');
     setStage('unsealing');
     // The envelope click is a direct user gesture, so start the personal song here.
     const song = songRef.current;
@@ -47,7 +51,7 @@ export function Chapter7Possibility({
     timersRef.current.push(
       window.setTimeout(() => setStage('flap'), 420),
       window.setTimeout(() => setStage('sliding'), 1120),
-      window.setTimeout(() => setStage('reading'), 1950),
+      window.setTimeout(() => { setStage('reading'); onPhaseChange?.('reading'); }, 1950),
       window.setTimeout(() => setShowQuestion(true), 3250),
     );
   };
@@ -56,8 +60,9 @@ export function Chapter7Possibility({
     if (stage !== 'reading') return;
     clearTimers();
     setShowQuestion(false);
+    onPhaseChange?.('sealing');
     setStage('folding');
-    timersRef.current.push(window.setTimeout(() => setStage('sealed'), 900));
+    timersRef.current.push(window.setTimeout(() => { setStage('sealed'); onPhaseChange?.('reading'); }, 900));
   };
 
   const toggleSong = async () => {
@@ -396,7 +401,7 @@ export function Chapter7Possibility({
           </div>
         ) : (
           /* Fully Unfolded Handmade Letter with Optional Real Photo Enclosure & Paced Question */
-          <div className={`w-full max-w-2xl max-h-[calc(100vh-7rem)] overflow-y-auto quiet-scroll space-y-6 ${stage === 'folding' ? 'possibility-letter-fold-out' : 'animate-blur-in possibility-letter-unfold-in'}`}>
+          <div ref={letterViewportRef} className={`skies-letter-viewport w-full max-w-2xl max-h-[min(82dvh,760px)] overflow-y-auto overscroll-contain quiet-scroll space-y-6 ${stage === 'folding' ? 'possibility-letter-fold-out' : 'animate-blur-in possibility-letter-unfold-in'}`}>
             <article className="storybook-letter-paper relative rounded-2xl px-7 py-9 sm:px-12 sm:py-12 shadow-[0_40px_100px_rgba(0,0,0,0.68)] border border-[#e3d7c3]/50">
               {/* Subtle realistic paper fold crease lines */}
               <div
@@ -471,6 +476,7 @@ export function Chapter7Possibility({
               <p className="mx-auto mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#d8d4e8]/90">
                 {data.reassurance}
               </p>
+              <p className="mt-2 text-[11px] tracking-wide text-[#e8d7b2]/72">No need to reply right now.</p>
               {/* Reserved space for your own final line. No personal text is pre-filled. */}
               <div className="mx-auto mt-6 w-full max-w-lg rounded-xl border border-dashed border-[#e8d7b2]/35 bg-[#0a1024]/45 px-5 py-4 text-left" aria-label="Space reserved for your final line">
                 <p className="text-[9px] font-medium uppercase tracking-[0.24em] text-[#e8d7b2]/75">Your final line</p>
@@ -484,6 +490,13 @@ export function Chapter7Possibility({
                 >
                   {songPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                   {songPlaying ? 'Pause our song' : 'Play our song again'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => letterViewportRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-4 py-2 text-xs text-[#e8e0cf]/85 hover:text-white transition-colors cursor-pointer"
+                >
+                  Keep reading
                 </button>
                 <button
                   type="button"

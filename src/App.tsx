@@ -30,12 +30,15 @@ import type { ChapterId, ChapterMeta } from './types/story';
 import { audioEngine } from './utils/audioEngine';
 import { useSoundtrack } from './components/SoundtrackProvider';
 
+type JourneyPhase = 'driving' | 'transitioning' | 'reading' | 'sealing';
+
 export default function App() {
   const reducedMotion = useReducedMotion();
   const { story, updateStory } = useStoryStore();
   const { play: playSoundtrack } = useSoundtrack();
 
   const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
+  const [journeyPhase, setJourneyPhase] = useState<JourneyPhase>('driving');
   const [lastVisitedChapterId, setLastVisitedChapterId] = useState<ChapterId | null>(null);
   const [unlockedThrough, setUnlockedThrough] = useState<ChapterId>(1);
   const [roadProgress, setRoadProgress] = useState<number>(0.025);
@@ -84,6 +87,7 @@ export default function App() {
       if (!meta) return;
 
       transitionLockRef.current = true;
+      setJourneyPhase('transitioning');
       setIntroVisible(false);
       audioEngine.setDucked(true);
       driveInputRef.current.forward = 0;
@@ -97,6 +101,7 @@ export default function App() {
 
       if (reducedMotion) {
         setActiveChapter(id);
+        setJourneyPhase('reading');
         transitionLockRef.current = false;
         return;
       }
@@ -109,6 +114,7 @@ export default function App() {
 
       window.setTimeout(() => {
         setActiveChapter(id);
+        setJourneyPhase('reading');
       }, 360);
 
       window.setTimeout(() => {
@@ -125,11 +131,13 @@ export default function App() {
       setUnlockedThrough((current) => Math.max(current, (activeChapter + 1) as ChapterId) as ChapterId);
     }
     transitionLockRef.current = true;
+    setJourneyPhase('transitioning');
     audioEngine.playSoftChime(329.63);
 
     if (reducedMotion) {
       audioEngine.setDucked(false);
       setActiveChapter(null);
+      setJourneyPhase('driving');
       transitionLockRef.current = false;
       return;
     }
@@ -143,6 +151,7 @@ export default function App() {
     window.setTimeout(() => {
       audioEngine.setDucked(false);
       setActiveChapter(null);
+      setJourneyPhase('driving');
     }, 360);
 
     window.setTimeout(() => {
@@ -206,7 +215,7 @@ export default function App() {
   };
 
   return (
-    <main className="relative h-full w-full overflow-hidden bg-[#080c14] text-[#eef4ff]">
+    <main data-journey-phase={journeyPhase} className="relative h-full w-full overflow-hidden bg-[#080c14] text-[#eef4ff]">
       {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
       {activeChapter === null ? (
         <div className="relative h-full w-full">
@@ -534,6 +543,7 @@ export default function App() {
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
+          onPhaseChange={setJourneyPhase}
         />
       )}
 

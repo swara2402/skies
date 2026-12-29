@@ -14,13 +14,13 @@ export const ASSETS = {
 } as const;
 
 export const CHAPTERS: ChapterMeta[] = [
-  { id: 1, roman: 'I', title: 'Where It All Began', subtitle: 'First pages', roadStop: 0.1, accent: '#e2d3b5', transitionStyle: 'book-fold' },
-  { id: 2, roman: 'II', title: 'Our Memories', subtitle: 'Ten stars', roadStop: 0.24, accent: '#c7baff', transitionStyle: 'cosmic-zoom' },
-  { id: 3, roman: 'III', title: 'What Makes Us Special', subtitle: 'Aurora & constellations', roadStop: 0.38, accent: '#7be8cb', transitionStyle: 'aurora-veil' },
-  { id: 4, roman: 'IV', title: 'How I See You', subtitle: 'Under moonlight', roadStop: 0.52, accent: '#dce6fa', transitionStyle: 'lunar-mist' },
-  { id: 5, roman: 'V', title: "My Mistakes & I'm Sorry", subtitle: 'Through the eclipse', roadStop: 0.66, accent: '#f0b88f', transitionStyle: 'eclipse-shadow' },
-  { id: 6, roman: 'VI', title: 'My Promise', subtitle: 'Shooting stars', roadStop: 0.8, accent: '#b6e2ff', transitionStyle: 'starlight-streak' },
-  { id: 7, roman: 'VII', title: 'At Midnight', subtitle: 'A New Year letter', roadStop: 0.94, accent: '#f0d6a4', transitionStyle: 'midnight-still' },
+  { id: 1, roman: 'I', title: 'Where It All Began', subtitle: 'First pages', stopLabel: 'STOP I', theme: 'storybook', roadStop: 0.1, accent: '#e2d3b5', cameraTarget: { x: 0, y: 4.8, z: 12, lookX: 0, lookY: 1.2, lookZ: 0 }, assets: { images: ['memory1_page1.png', 'memory1_page2.png', 'memory1_page3.png', 'memory1_page4.png', 'memory1_page5.png', 'memory1_page6.png'], audio: [] }, transitionStyle: 'book-fold' },
+  { id: 2, roman: 'II', title: 'Our Memories', subtitle: 'Ten stars', stopLabel: 'STOP II', theme: 'memories', roadStop: 0.24, accent: '#c7baff', cameraTarget: { x: 0, y: 5, z: 12, lookX: 0, lookY: 1.4, lookZ: 0 }, assets: { images: Array.from({ length: 10 }, (_, i) => `memory2_pic${String(i + 1).padStart(2, '0')}.png`), audio: [] }, transitionStyle: 'cosmic-zoom' },
+  { id: 3, roman: 'III', title: 'What Makes Us Special', subtitle: 'Aurora & constellations', stopLabel: 'STOP III', theme: 'aurora', roadStop: 0.38, accent: '#7be8cb', cameraTarget: { x: 0, y: 5.2, z: 12, lookX: 0, lookY: 1.6, lookZ: 0 }, assets: { images: ['cosmic-reveal-optimized(1).gif', 'compatibility-poster(1).webp'], audio: [] }, transitionStyle: 'aurora-veil' },
+  { id: 4, roman: 'IV', title: 'How I See You', subtitle: 'Under moonlight', stopLabel: 'STOP IV', theme: 'moonlight', roadStop: 0.52, accent: '#dce6fa', cameraTarget: { x: 0, y: 5, z: 12, lookX: 0, lookY: 1.4, lookZ: 0 }, assets: { images: ['memory4_pic1.png'], audio: [] }, transitionStyle: 'lunar-mist' },
+  { id: 5, roman: 'V', title: "My Mistakes & I'm Sorry", subtitle: 'Through the eclipse', stopLabel: 'STOP V', theme: 'eclipse', roadStop: 0.66, accent: '#f0b88f', cameraTarget: { x: 0, y: 5, z: 12, lookX: 0, lookY: 1.4, lookZ: 0 }, assets: { images: [], audio: [] }, transitionStyle: 'eclipse-shadow' },
+  { id: 6, roman: 'VI', title: 'My Promise', subtitle: 'Shooting stars', stopLabel: 'STOP VI', theme: 'starlight', roadStop: 0.8, accent: '#b6e2ff', cameraTarget: { x: 0, y: 5, z: 12, lookX: 0, lookY: 1.4, lookZ: 0 }, assets: { images: Array.from({ length: 10 }, (_, i) => `memory6_pic${String(i + 1).padStart(2, '0')}.png`), audio: [] }, transitionStyle: 'starlight-streak' },
+  { id: 7, roman: 'VII', title: 'At Midnight', subtitle: 'A New Year letter', stopLabel: 'STOP VII', theme: 'midnight', roadStop: 0.94, accent: '#f0d6a4', cameraTarget: { x: 0, y: 5, z: 12, lookX: 0, lookY: 1.4, lookZ: 0 }, assets: { images: ['memory7_pic1.png', 'memory7_pic2.png', 'memory7_pic3.png', 'memory7_pic4.png'], audio: ['WhatsApp Audio 2026-12-16 at 19.44.48.mp3'] }, transitionStyle: 'midnight-still' },
 ];
 
 export const DEFAULT_STORY: SkiesStoryData = {

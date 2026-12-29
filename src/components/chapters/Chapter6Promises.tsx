@@ -462,7 +462,7 @@ export function Chapter6Promises({
                   key={p.id}
                   type="button"
                   onClick={() => revealPromise(p)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex min-h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
                     kept
                       ? 'border-[#7be8cb]/45 bg-[#7be8cb]/12 text-[#e8fff8]'
                       : caught

@@ -370,7 +370,7 @@ export function Chapter5Eclipse({
   }, [stars, streamers]);
 
   const jumpToPhase = (idx: number) => {
-    const safeIdx = Math.max(0, Math.min(phases.length - 1, idx));
+    const safeIdx = Math.max(0, Math.min(Math.max(0, phases.length - 1), idx));
     setProgress(PHASE_ANCHORS[safeIdx] ?? 0.5);
   };
 
@@ -450,7 +450,7 @@ export function Chapter5Eclipse({
               <button
                 type="button"
                 disabled={activePhaseIdx === phases.length - 1 || isFolding}
-                onClick={() => jumpToPhase(1)}
+                onClick={() => jumpToPhase(phases.length - 1)}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f2c39d]/45 bg-[#f2c39d]/14 px-4 py-1.5 text-xs font-medium text-[#fff4e8] transition-colors hover:bg-[#f2c39d]/26 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 Let the Light In <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

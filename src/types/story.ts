@@ -7,6 +7,10 @@ export interface ChapterMeta {
   subtitle: string;
   roadStop: number; // 0..1 progress along the Arctic highway
   accent: string;
+  stopLabel: `STOP ${string}`;
+  theme: string;
+  cameraTarget: { x: number; y: number; z: number; lookX: number; lookY: number; lookZ: number };
+  assets: { images: string[]; audio: string[] };
   transitionStyle:
     | 'book-fold'
     | 'cosmic-zoom'

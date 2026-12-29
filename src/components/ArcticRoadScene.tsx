@@ -127,7 +127,7 @@ export function ArcticRoadScene({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x080c14);
-    scene.fog = new THREE.FogExp2(0x121a2b, 0.0052);
+    scene.fog = new THREE.FogExp2(0x121a2b, 0.0047);
 
     // Mandatory procedural studio environment reflection for metallic car finish
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -522,6 +522,11 @@ export function ArcticRoadScene({
 
     function tick() {
       if (disposed || !isPageVisible) return;
+      if (introVisibleRef.current && !isTransitioningRef.current) {
+        lastNow = performance.now();
+        frameId = window.setTimeout(tick, 120);
+        return;
+      }
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;

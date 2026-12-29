@@ -392,3 +392,35 @@ body::after {
   backface-visibility: hidden;
   animation: possibilityLetterUnfoldIn 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
+
+/* Mobile-safe chapter sheets and tactile book spine. */
+html, body, #root { min-height: 100%; min-height: 100dvh; }
+.quiet-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.book-stage { perspective: 2200px; transform-style: preserve-3d; }
+.book-leaf { position: relative; transform-style: preserve-3d; backface-visibility: hidden; }
+.book-leaf::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: clamp(10px, 1.4vw, 20px);
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(36,27,18,.22), rgba(255,255,255,.2) 32%, transparent);
+  opacity: .62;
+}
+.skies-letter-viewport {
+  max-height: min(82dvh, 760px);
+  padding: 0 clamp(2px, 1vw, 10px) max(1rem, env(safe-area-inset-bottom));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 28px), transparent 100%);
+}
+@media (max-width: 640px) {
+  .storybook-paper, .storybook-letter-paper { overflow-wrap: anywhere; }
+  figure { max-width: min(100%, 22rem); }
+  figcaption { line-height: 1.5; padding-inline: .35rem; }
+  .skies-letter-viewport { max-height: min(82dvh, 760px); }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .skies-letter-viewport { max-height: 72dvh; }
+}
