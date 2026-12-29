@@ -127,8 +127,11 @@ export function buildArcticForest(
   ];
 
   // Slightly flared dark bark trunk extending well up into the crown
-  const rawTrunk = new THREE.CylinderGeometry(0.11, 0.32, 6.2, 8);
-  rawTrunk.translate(0, 2.9, 0);
+  // Keep bark confined to the lower stem. A full-height dark cylinder can
+  // read as a detached black spike if the crown is occluded by the hillside
+  // or viewed edge-on while the chase camera turns.
+  const rawTrunk = new THREE.CylinderGeometry(0.11, 0.25, 1.55, 8);
+  rawTrunk.translate(0, 0.72, 0);
   const trunkGeo = rawTrunk.toNonIndexed();
   rawTrunk.dispose();
   trunkGeo.computeVertexNormals();
