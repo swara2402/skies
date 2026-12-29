@@ -151,7 +151,26 @@ async function main() {
       return !!button && !button.disabled;
     })()`), `Auto-Drive available for chapter ${chapter}`, 20000);
     await evaluate(`document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]').click()`);
+    if (chapter === 1) {
+      // Manual throttle must cancel an active Auto-Drive target cleanly.
+      await sleep(450);
+      await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
+      await sleep(180);
+      await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
+      await waitFor(() => evaluate(`!document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]')?.disabled`), 'manual input cancels Auto-Drive', 10000);
+      console.log('PASS manual throttle interrupts Auto-Drive');
+      await evaluate(`document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]').click()`);
+    }
     await waitFor(() => evaluate(`document.body.innerText.includes('Parked · Visit')`), `park at chapter ${chapter}`, 65000);
+    const parkedHud = await evaluate(`(() => {
+      const button = [...document.querySelectorAll('button')].find(b => b.innerText.includes('Show Controls'));
+      return !!button && button.getAttribute('aria-expanded') === 'false';
+    })()`);
+    if (!parkedHud) throw new Error(`Driving HUD did not auto-collapse at chapter ${chapter}`);
+    await clickButtonByText('Show Controls');
+    await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.includes('Hide Controls'))`), 'HUD can reopen while parked');
+    await clickButtonByText('Hide Controls');
+    console.log(`PASS Parked state and HUD collapse/reopen at chapter ${chapter}`);
     await clickButtonByText('Parked · Visit');
     await waitFor(() => evaluate(`document.body.innerText.includes(${JSON.stringify(String(chapter).padStart(2, '0') + ' / 07')})`), `chapter ${chapter} opens`, 20000);
     console.log(`PASS Auto-Drive -> Park -> Visit chapter ${chapter}`);
@@ -180,7 +199,13 @@ async function main() {
     }
 
     await clickButtonByText('Return to Road');
-    await waitFor(() => evaluate(`document.querySelector('canvas') !== null`), `return to road after chapter ${chapter}`);
+    await waitFor(() => evaluate(`!!document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]')`), `road HUD returns after chapter ${chapter}`, 20000);
+    const roadCanvas = await evaluate(`document.querySelectorAll('canvas').length`);
+    if (!roadCanvas) {
+      const state = await evaluate(`({ text: document.body.innerText.slice(0, 500), buttons: [...document.querySelectorAll('button')].map(b => b.innerText).slice(0, 12) })()`);
+      throw new Error(`Road HUD returned but 3D scene canvas did not remount after chapter ${chapter}: ${JSON.stringify(state)}`);
+    }
+    console.log(`PASS return-to-road scene remount after chapter ${chapter}`);
   }
 
   if (pageErrors.length) throw new Error(`Browser console/runtime errors: ${pageErrors.join(' | ')}`);
