@@ -252,7 +252,7 @@ export default function App() {
               <div className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px)', backgroundSize: '72px 72px' }} />
               <div className="relative isolate flex h-[min(78vh,760px)] w-full max-w-[1440px] items-center overflow-hidden rounded-[26px] border border-[#c6b99f]/45 bg-[radial-gradient(ellipse_at_76%_50%,rgba(82,98,124,.34),transparent_48%),linear-gradient(110deg,#111827_0%,#080d19_52%,#050812_100%)] shadow-[0_28px_100px_rgba(0,0,0,.55)]">
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-[65%] bg-gradient-to-l from-[#9aaac4]/10 via-transparent to-transparent" />
-                <div className="relative z-10 ml-8 w-[42%] max-w-[470px] px-5 text-left animate-blur-in sm:ml-12 lg:ml-20">
+                <div className="relative z-10 ml-5 w-[39%] max-w-[440px] px-4 text-left animate-blur-in sm:ml-10 lg:ml-16">
                 <p className="text-[9px] font-semibold tracking-[.38em] text-[#d9c6a6] sm:text-[10px]">A NEW YEAR · A NEW DRIVE</p>
                 <h1 className="font-display mt-3 text-6xl font-medium tracking-tight text-[#f8f5ef] drop-shadow-[0_12px_36px_rgba(0,0,0,.75)] sm:text-7xl">Skies</h1>
                 <p className="mt-2 font-display text-lg italic text-[#e8e0d4]/90 sm:text-2xl">One road. Seven little chapters. Our story.</p>
