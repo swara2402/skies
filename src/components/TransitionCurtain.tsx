@@ -63,7 +63,7 @@ export function TransitionCurtain({ active, styleType, label }: TransitionCurtai
       />
 
       {label && (
-        <p className="relative z-10 font-display text-2xl sm:text-4xl font-medium tracking-wide text-[#f2f5ff]/92 text-center px-6 animate-blur-in">
+        <p className="relative z-10 font-display text-2xl sm:text-4xl font-medium tracking-wide text-[#f2f5ff]/92 text-center px-6 animate-rise-fade">
           {label}
         </p>
       )}
