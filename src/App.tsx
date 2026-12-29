@@ -169,8 +169,12 @@ export default function App() {
     // Start the first recording directly inside the user's click gesture.
     // The remaining chapter recordings advance automatically from the shared player.
     void playSoundtrack();
+    // Begin at the road's starting point; let the driver choose when to accelerate.
     setIntroVisible(false);
-    setTargetProgress(CHAPTERS[0].roadStop);
+    setTargetProgress(null);
+    driveInputRef.current.forward = 0;
+    driveInputRef.current.steer = 0;
+    setAutoCruise(false);
   }, [playSoundtrack]);
 
   // Keyboard shortcut 'H' toggles Cinema/Zen HUD collapse on the road screen
@@ -457,31 +461,7 @@ export default function App() {
                     <Play className="h-3 w-3" aria-hidden="true" />
                     <span>Drive</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIntroVisible(false);
-                      setTargetProgress(null);
-                      setAutoCruise((c) => !c);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      autoCruise
-                        ? 'border-[#7be8cb]/55 bg-[#7be8cb]/16 text-[#ecfffa]'
-                        : 'border-white/14 text-[#c2d2ec] hover:text-white hover:bg-white/8'
-                    }`}
-                  >
-                    {autoCruise ? (
-                      <>
-                        <Square className="h-3 w-3" aria-hidden="true" />
-                        <span>Pause Cruise</span>
-                      </>
-                    ) : (
-                      <>
-                        <Compass className="h-3 w-3" aria-hidden="true" />
-                        <span>Auto-Drive</span>
-                      </>
-                    )}
-                  </button>
+
                 </div>
 
                 <span className="hidden sm:inline text-[11px] text-[#9ab0d2]">
