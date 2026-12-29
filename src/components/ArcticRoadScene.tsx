@@ -420,8 +420,14 @@ export function ArcticRoadScene({
         // Preserve the source GLB's complete hierarchy. Detaching guessed
         // wheel nodes from their authored parent makes their local-origin
         // pivots orbit the chassis when steering, so the tyres appear in mid-air.
-        world.car.bodyTilt.clear();
+        // Remove the four procedural placeholder wheels created by
+        // buildArcticWorld. Clearing only the array leaves those meshes attached
+        // to car.root, where they remain visible beside the imported BMW.
+        world.car.wheels.forEach((wheel) => {
+          wheel.removeFromParent();
+        });
         world.car.wheels.length = 0;
+        world.car.bodyTilt.clear();
         world.car.bodyTilt.add(model);
         model.updateMatrixWorld(true);
         world.car.root.visible = true;
