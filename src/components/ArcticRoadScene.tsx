@@ -511,8 +511,8 @@ export function ArcticRoadScene({
 
       if (!contextLost) {
         const input = driveInputRef.current;
-        const manualForward = THREE.MathUtils.clamp((keys.up ? 1 : 0) - (keys.down ? 1 : 0) + input.forward, -1, 1);
-        const manualSteer = THREE.MathUtils.clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + input.steer, -1, 1);
+        const manualForward = isTransitioningRef.current ? 0 : THREE.MathUtils.clamp((keys.up ? 1 : 0) - (keys.down ? 1 : 0) + input.forward, -1, 1);
+        const manualSteer = isTransitioningRef.current ? 0 : THREE.MathUtils.clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + input.steer, -1, 1);
 
         if (Math.abs(manualForward) > 0.05 && targetRef.current !== null) {
           targetRef.current = null;
