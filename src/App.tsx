@@ -150,13 +150,13 @@ export default function App() {
       if (chapter.id > unlockedThrough) return;
       setIntroVisible(false);
       // If already parked right next to this stop, enter immediately; otherwise glide to it!
-      if (Math.abs(roadProgressRef.current - chapter.roadStop) < 0.032) {
+      if (isParkedAtStop && Math.abs(roadProgressRef.current - chapter.roadStop) < 0.032) {
         navigateToChapter(chapter.id);
       } else {
         setTargetProgress(chapter.roadStop);
       }
     },
-    [navigateToChapter, unlockedThrough],
+    [navigateToChapter, unlockedThrough, isParkedAtStop],
   );
 
   const handleBeginJourney = useCallback(() => {
@@ -347,8 +347,8 @@ export default function App() {
             </button>
 
             <div
-              className={`pointer-events-auto w-full max-w-[920px] rounded-2xl border border-white/12 bg-[#030817]/[.97] backdrop-blur-md px-4 py-3 shadow-[0_20px_56px_rgba(0,0,0,0.72)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                hudCollapsed ? 'translate-y-[125%] opacity-0 pointer-events-none h-0 py-0 overflow-hidden' : 'translate-y-0 opacity-100'
+              className={`pointer-events-auto w-full max-w-[920px] rounded-2xl border border-white/12 bg-[#030817]/[.97] backdrop-blur-md px-4 py-3 shadow-[0_20px_56px_rgba(0,0,0,0.72)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                hudCollapsed ? 'translate-y-[125%] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
               }`}
             >
               {/* Chapter Stop Progress Track */}
