@@ -15,7 +15,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ArcticRoadScene } from './components/ArcticRoadScene';
-import { BMWShowroomScene } from './components/BMWShowroomScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
 import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
@@ -306,9 +305,15 @@ export default function App() {
                 {/* Oversized model mark behind the car */}
                 <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[4%] hidden select-none font-display text-[clamp(170px,25vw,390px)] sm:block leading-none tracking-[-.09em] text-[#9eb0c5]/[.17]">M5</div>
 
-                {/* The actual supplied matte-black BMW G90 M5 GLB is the landing hero. */}
-                <div className="pointer-events-none absolute bottom-[3%] right-[-12%] z-[2] h-[58%] w-[112%] sm:bottom-[5%] sm:right-[-2%] sm:h-[82%] sm:w-[72%] lg:right-[0%] lg:w-[70%]">
-                  <BMWShowroomScene />
+                {/* Keep the original static landing-page hero; the live BMW model belongs in the driving scene. */}
+                <div className="pointer-events-none absolute bottom-[5%] right-[-12%] z-[2] flex h-[42%] w-[112%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
+                  <img
+                    src={`${import.meta.env.BASE_URL}bmw.webp`}
+                    alt="BMW M5"
+                    fetchPriority="high"
+                    draggable={false}
+                    className="h-full w-full object-contain object-bottom drop-shadow-[0_28px_32px_rgba(0,0,0,.58)]"
+                  />
                 </div>
                 <div className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#9cb4cf]/20 blur-2xl" />
 

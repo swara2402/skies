@@ -616,10 +616,16 @@ export function ArcticRoadScene({
             ? -Math.atan2(actualLatVel, Math.max(Math.abs(forwardMps), 5.2))
             : 0;
         const manualTurnHint = Math.abs(manualSteer) > 0.05 ? -manualSteer * 0.14 : 0;
+        // The car must visibly point into the corner, not merely slide sideways.
+        // Blend the velocity-derived slip angle with a speed-sensitive steering
+        // angle, as a simple bicycle-model response. At parking speeds retain a
+        // small steering response so three-point manoeuvres still feel physical.
+        const steeringAuthority = 0.12 + THREE.MathUtils.clamp(Math.abs(forwardMps) / 18, 0, 1) * 0.24;
+        const steeringYaw = -manualSteer * steeringAuthority;
         const targetHeading = THREE.MathUtils.clamp(
-          travelHeading + (Math.abs(forwardMps) < 0.8 ? manualTurnHint * 0.5 : 0),
-          -0.44,
-          0.44,
+          travelHeading * 0.72 + steeringYaw + (Math.abs(forwardMps) < 0.8 ? manualTurnHint * 0.5 : 0),
+          -0.52,
+          0.52,
         );
         // Flip steering yaw when reversing so backing up turns intuitively!
         const reverseSign = forwardMps < -0.5 ? -1 : 1;
