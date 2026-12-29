@@ -24,7 +24,7 @@ export function ChapterChrome({
       : 'border border-white/14 bg-[#060c1d]/55 text-[#e6eeff] hover:bg-[#0b1530]/75 hover:border-white/28';
 
   return (
-    <header className="relative z-40 isolate flex min-h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] bg-[linear-gradient(180deg,rgba(8,12,20,.82),rgba(8,12,20,.46))] px-3 pb-3 pt-[max(12px,env(safe-area-inset-top))] sm:px-8 sm:pb-4 sm:pt-5 backdrop-blur-md">
+    <header className="relative z-20 isolate flex min-h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.07] bg-[linear-gradient(180deg,rgba(8,12,20,.82),rgba(8,12,20,.46))] px-3 pb-3 pt-[max(12px,env(safe-area-inset-top))] sm:px-8 sm:pb-4 sm:pt-5 backdrop-blur-md">
       <button
         type="button"
         onClick={onReturnToRoad}
