@@ -230,7 +230,7 @@ export function Chapter4Moon({
         style={{ transform: `translate3d(${parallax.x * 0.35}px, ${parallax.y * 0.35}px, 0) scale(1.04)` }}
       >
         {!bgErr ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={ASSETS.lunarBackdrop}
             alt=""
             aria-hidden="true"
@@ -390,7 +390,7 @@ export function Chapter4Moon({
               {data.photoDataUrl ? (
                 <figure className="w-full max-w-sm">
                   <div className="overflow-hidden rounded-2xl border border-[#dce8ff]/22 shadow-[0_18px_48px_rgba(0,0,0,0.65)]">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={data.photoDataUrl}
                       alt={data.photoCaption || 'Portrait under moonlight'}
                       className="max-h-[38vh] sm:max-h-[42vh] w-full bg-[#050c1d] object-contain"
