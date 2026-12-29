@@ -391,7 +391,7 @@ export function Chapter7Possibility({
                     </p>
                     {data.photoGallery?.[idx] && (
                       <figure className="mx-auto my-6 max-w-xs rotate-[-1deg] rounded-sm border border-[#dfd2bc]/65 bg-[#fffdf8] p-2.5 pb-4 shadow-[0_10px_28px_rgba(40,30,18,0.22)]">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={data.photoGallery?.[idx]?.src ?? ''}
                           alt={data.photoGallery?.[idx]?.caption ?? 'A memory together'}
                           className="max-h-[38vh] w-full rounded-[2px] bg-[#eee4d1] object-contain"
@@ -409,7 +409,7 @@ export function Chapter7Possibility({
               <div className="mt-7 animate-rise-fade" style={{ animationDelay: '780ms' }}>
                 {data.photoDataUrl ? (
                   <figure className="mx-auto max-w-xs rotate-[-1deg] rounded-sm bg-[#fffdf8] p-2.5 pb-4 shadow-[0_10px_28px_rgba(40,30,18,0.22)] border border-[#dfd2bc]/65">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={data.photoDataUrl}
                       alt={data.photoCaption || 'Letter enclosure'}
                       className="max-h-[42vh] w-full bg-[#eee4d1] object-contain rounded-[2px]"
