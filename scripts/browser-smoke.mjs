@@ -53,7 +53,7 @@ async function checkViewport(width, height, mobile) {
   await cdp('Emulation.setDeviceMetricsOverride', {
     width, height, deviceScaleFactor: mobile ? 2 : 1, mobile,
   });
-  await cdp('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 1 : 0 });
+  await cdp('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 1 });
   await sleep(500);
   const metrics = await evaluate(`(() => ({
     width: innerWidth,
