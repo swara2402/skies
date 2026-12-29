@@ -75,6 +75,35 @@ export default function App() {
     };
   }, []);
 
+  // Warm the next chapter's visual/audio metadata while the current chapter is open.
+  useEffect(() => {
+    if (activeChapter === null) return;
+    const nextChapter = CHAPTERS.find((chapter) => chapter.id === activeChapter + 1);
+    if (!nextChapter) return;
+
+    const images: HTMLImageElement[] = [];
+    nextChapter.assets.images.forEach((asset) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.loading = 'eager';
+      image.src = `${import.meta.env.BASE_URL}images/${asset}`;
+      images.push(image);
+    });
+
+    const audioMetadata: HTMLAudioElement[] = [];
+    nextChapter.assets.audio.forEach((asset) => {
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      audio.src = `${import.meta.env.BASE_URL}${asset}`;
+      audioMetadata.push(audio);
+    });
+
+    return () => {
+      images.forEach((image) => { image.onload = null; image.onerror = null; });
+      audioMetadata.forEach((audio) => { audio.pause(); audio.removeAttribute('src'); audio.load(); });
+    };
+  }, [activeChapter]);
+
   const toggleAudio = useCallback(() => {
     const next = audioEngine.toggle();
     setAudioOn(next);
@@ -383,7 +412,7 @@ export default function App() {
                       type="button"
                       onClick={() => handleStopClick(ch)}
                       disabled={locked}
-                      title={`${ch.roman}. ${ch.title}`}
+                      title={`${ch.stopLabel} · ${ch.title}`}
                       className="relative z-10 flex flex-col items-center gap-1.5 group cursor-pointer px-1"
                     >
                       <span
