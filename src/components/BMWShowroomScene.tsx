@@ -13,7 +13,7 @@ export function BMWShowroomScene() {
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.65;
+    renderer.toneMappingExposure = 2.05;
     renderer.setClearColor(0x050812, 1);
     host.appendChild(renderer.domElement);
 
@@ -22,16 +22,19 @@ export function BMWShowroomScene() {
     const camera = new THREE.PerspectiveCamera(34, (host.clientWidth || window.innerWidth) / Math.max(1, host.clientHeight || window.innerHeight), 0.1, 100);
     camera.position.set(-3.8, 2.65, -11.8);
     camera.lookAt(0, 0.95, 0);
-    scene.add(new THREE.HemisphereLight(0xdce8ff, 0x202633, 2.0));
-    const key = new THREE.DirectionalLight(0xf0f4ff, 4.0);
+    scene.add(new THREE.HemisphereLight(0xe4edff, 0x303744, 2.5));
+    const key = new THREE.DirectionalLight(0xf4f7ff, 5.0);
     key.position.set(5, 9, 7);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9bb9e8, 3.0);
+    const rim = new THREE.DirectionalLight(0xb4c9ee, 3.8);
     rim.position.set(-7, 4, -5);
     scene.add(rim);
-    const warm = new THREE.DirectionalLight(0xffdfc2, 1.1);
+    const warm = new THREE.DirectionalLight(0xffe5ce, 1.5);
     warm.position.set(-4, 2, 8);
     scene.add(warm);
+    const frontFill = new THREE.DirectionalLight(0xd7e3ff, 3.2);
+    frontFill.position.set(-3, 4, -10);
+    scene.add(frontFill);
 
     let disposed = false;
     let model: THREE.Group | null = null;
@@ -74,12 +77,12 @@ export function BMWShowroomScene() {
             const texturedPaint = !protectedFinish && !namedBody && Boolean(m.map);
             if ((namedBody || (!protectedFinish && (greenTint || texturedPaint))) && (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
               material.map = null;
-              material.color.set(0x08090b);
-              material.metalness = 0.2;
-              material.roughness = 0.78;
+              material.color.set(0x292d35);
+              material.metalness = 0.28;
+              material.roughness = 0.68;
               if (material instanceof THREE.MeshPhysicalMaterial) {
-                material.clearcoat = 0.12;
-                material.clearcoatRoughness = 0.8;
+                material.clearcoat = 0.18;
+                material.clearcoatRoughness = 0.68;
               }
               material.needsUpdate = true;
             }
