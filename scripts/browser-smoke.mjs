@@ -187,7 +187,7 @@ async function main() {
     await clickButtonByText('Hide Controls');
     console.log(`PASS Parked state and HUD collapse/reopen at chapter ${chapter}`);
     await clickButtonByText('Parked · Visit');
-    await waitFor(() => evaluate(`document.body.innerText.includes(${JSON.stringify(String(chapter).padStart(2, '0') + ' / 07')})`), `chapter ${chapter} opens`, 20000);
+    await waitFor(() => evaluate(`document.querySelector('main')?.getAttribute('data-active-chapter') === ${JSON.stringify(String(chapter))}`), `chapter ${chapter} opens`, 20000);
     await waitFor(() => evaluate(`![...document.querySelectorAll('div')].some(el => el.style.animation?.includes('curtainFadePulse'))`), `chapter ${chapter} entrance curtain clears`, 5000);
     console.log(`PASS Auto-Drive -> Park -> Visit chapter ${chapter}`);
 
@@ -211,15 +211,16 @@ async function main() {
 
     if (chapter === 4 || chapter === 5 || chapter === 7) {
       const layout = await evaluate(`(() => {
-        const header = document.querySelector('header');
+        const utility = document.querySelector('button[aria-label="Return to road"]');
         const heading = [...document.querySelectorAll('h1,h2')].find(el => el.getBoundingClientRect().width > 0);
-        if (!header || !heading) return null;
-        const h = header.getBoundingClientRect();
+        if (!heading) return null;
         const t = heading.getBoundingClientRect();
-        return { headerBottom: h.bottom, headingTop: t.top, headingBottom: t.bottom, viewportHeight: innerHeight };
+        const u = utility?.getBoundingClientRect();
+        const overlapsUtility = Boolean(u && t.left < u.right && t.right > u.left && t.top < u.bottom && t.bottom > u.top);
+        return { headingTop: t.top, headingBottom: t.bottom, viewportHeight: innerHeight, overlapsUtility };
       })()`);
-      if (!layout || layout.headingTop < layout.headerBottom - 2 || layout.headingBottom > layout.viewportHeight + 2) {
-        throw new Error(`Chapter ${chapter} header/title overlap or clipping: ${JSON.stringify(layout)}`);
+      if (!layout || layout.headingTop < 40 || layout.headingBottom > layout.viewportHeight + 2 || layout.overlapsUtility) {
+        throw new Error(`Chapter ${chapter} heading/utility overlap or clipping: ${JSON.stringify(layout)}`);
       }
       console.log(`PASS Chapter ${chapter} heading clear of chapter header`);
     }

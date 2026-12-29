@@ -247,7 +247,7 @@ export default function App() {
   };
 
   return (
-    <main data-journey-phase={journeyPhase} className="relative h-full w-full overflow-hidden bg-[#080c14] text-[#eef4ff]">
+    <main data-journey-phase={journeyPhase} data-active-chapter={activeChapter ?? undefined} className="relative h-full w-full overflow-hidden bg-[#080c14] text-[#eef4ff]">
       {/* Separate Full-Screen Chapter Universe OR Active 3D Arctic Road */}
       {activeChapter === null ? (
         <div className="relative h-full w-full">
