@@ -434,6 +434,25 @@ function createArcticCar(disposables: ArcticWorldAssets['disposables']): CarRig 
   tailGlow.position.set(0, 0.72, 2.9);
   bodyTilt.add(tailGlow);
 
+  // Camera-facing soft emissive halo adds taillight bloom without a costly
+  // full-screen post-processing pass.
+  const tailGlowTexture = createSoftGlowTexture();
+  const tailGlowSpriteMaterial = new THREE.SpriteMaterial({
+    map: tailGlowTexture,
+    color: 0xff405b,
+    transparent: true,
+    opacity: 0.2,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const tailGlowSprite = new THREE.Sprite(tailGlowSpriteMaterial);
+  tailGlowSprite.position.set(0, 0.82, 2.82);
+  tailGlowSprite.scale.set(2.65, 1.15, 1);
+  bodyTilt.add(tailGlowSprite);
+  disposables.textures.push(tailGlowTexture);
+  disposables.materials.push(tailGlowSpriteMaterial);
+
   // Quad M performance exhaust outlets (two per side).
   const quadExhaustGeo = new THREE.CylinderGeometry(0.085, 0.085, 0.13, 16);
   quadExhaustGeo.rotateX(Math.PI / 2);
@@ -615,8 +634,8 @@ export function buildArcticWorld(
   const roadTex = createRoadTexture(maxAnisotropy);
   const roadMat = new THREE.MeshStandardMaterial({
     map: roadTex,
-    roughness: 0.42,
-    metalness: 0.18,
+    roughness: 0.36,
+    metalness: 0.22,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
