@@ -206,8 +206,8 @@ export function ArcticRoadScene({
         startCarZ + _tan.z * 4.5 + _right.z * (s * 4.2),
       );
     } else {
-      camera.position.set(startCarX - _tan.x * 11.4, 4.35, startCarZ - _tan.z * 11.4);
-      _lookCurrent.set(startCarX + _tan.x * 12, 1.55, startCarZ + _tan.z * 12);
+      camera.position.set(startCarX - _tan.x * 9.8, 3.15, startCarZ - _tan.z * 9.8);
+      _lookCurrent.set(startCarX + _tan.x * 12.5, 1.25, startCarZ + _tan.z * 12.5);
     }
     camera.lookAt(_lookCurrent);
 
@@ -307,7 +307,6 @@ export function ArcticRoadScene({
 
     let disposed = false;
     let loadedCar: THREE.Group | null = null;
-    const loadedCarSideIndicators: THREE.MeshStandardMaterial[] = [];
     const loadedCarWheelNodes: THREE.Object3D[] = [];
 
     // Replace the temporary scene car with the supplied BMW G90 M5 model.
@@ -373,33 +372,10 @@ export function ArcticRoadScene({
         model.position.y -= bounds.min.y;
         model.position.z -= center.z;
 
-        // Add discreet amber side repeater lamps to the real GLB. The source
-        // asset has no reliably named indicator meshes, so place them from its
-        // measured bounds near the front and rear side sections.
-        const sideLampGeometry = new THREE.BoxGeometry(0.035, Math.max(0.045, initialSize.y * scale * 0.035), Math.max(0.14, initialSize.z * scale * 0.055));
-        const halfWidth = Math.max(0.5, initialSize.x * scale * 0.5);
-        const bodyHeight = Math.max(0.5, initialSize.y * scale);
-        const halfLength = Math.max(1, initialSize.z * scale * 0.5);
-        [-1, 1].forEach((side) => {
-          const sideLampMaterial = new THREE.MeshStandardMaterial({
-            color: 0xffa12b,
-            emissive: 0xff7a12,
-            emissiveIntensity: 0.05,
-            roughness: 0.38,
-            metalness: 0.05,
-            toneMapped: false,
-          });
-          sideLampMaterial.userData.side = side < 0 ? 'left' : 'right';
-          loadedCarSideIndicators.push(sideLampMaterial);
-          [-0.34, 0.34].forEach((longitudinal) => {
-            const lamp = new THREE.Mesh(sideLampGeometry, sideLampMaterial);
-            lamp.name = side < 0 ? 'BMW_Left_Side_Indicator' : 'BMW_Right_Side_Indicator';
-            lamp.position.set(side * (halfWidth + 0.008), bodyHeight * 0.48, longitudinal * halfLength);
-            lamp.castShadow = false;
-            lamp.receiveShadow = false;
-            model.add(lamp);
-          });
-        });
+        // Do not synthesize side repeater meshes: their positions cannot be
+        // inferred safely from a generic GLB bounding box and were rendering as
+        // detached amber blocks beside the vehicle. Keep the supplied BMW's
+        // original lamp geometry/materials intact.
 
         const wheelNodes: THREE.Object3D[] = [];
         model.traverse((object) => {
@@ -672,14 +648,6 @@ export function ArcticRoadScene({
         const rightSignalOn = isParkedInBay || autoPullingInto === 1 || (Math.abs(manualSteer) > 0.05 && manualSteer > 0);
         world.car.leftBlinkMat.emissiveIntensity = leftSignalOn ? blinkWave : 0;
         world.car.rightBlinkMat.emissiveIntensity = rightSignalOn ? blinkWave : 0;
-        // The imported G90 M5 uses dedicated amber side repeaters; flash the
-        // corresponding side while steering or pulling into a chapter bay.
-        for (let i = 0; i < loadedCarSideIndicators.length; i += 1) {
-          const material = loadedCarSideIndicators[i];
-          const isLeft = material.userData.side === 'left';
-          material.emissiveIntensity = (isLeft ? leftSignalOn : rightSignalOn) ? (blinkWave > 0 ? 3.4 : 0.05) : 0.05;
-        }
-
         // Rotate all four wheels forward & visibly steer the front two (indices 0 & 1)
         wheelAngle = (wheelAngle + forwardMps * dt * 2.4) % (Math.PI * 2);
         for (let i = 0; i < world.car.wheels.length; i += 1) {
@@ -712,8 +680,8 @@ export function ArcticRoadScene({
         parkBlendSmooth = THREE.MathUtils.damp(parkBlendSmooth, isParkedInBay ? 1 : 0, 2.8, dt);
         const parkSide = closestBeacon.side;
         const chapterCamera = CHAPTERS.find((chapter) => chapter.id === closestBeacon.id)?.cameraTarget;
-        const camBack = THREE.MathUtils.lerp(11.4 + Math.abs(speed) * 14, chapterCamera?.z ?? 7.6, approachFactor) + parkBlendSmooth * 2.2;
-        const camHeight = THREE.MathUtils.lerp(4.3, chapterCamera?.y ?? 3.0, approachFactor) + parkBlendSmooth * 0.7;
+        const camBack = THREE.MathUtils.lerp(9.8 + Math.abs(speed) * 11, chapterCamera?.z ?? 7.2, approachFactor) + parkBlendSmooth * 1.8;
+        const camHeight = THREE.MathUtils.lerp(3.15, chapterCamera?.y ?? 2.8, approachFactor) + parkBlendSmooth * 0.55;
         const camSideSwing = parkBlendSmooth * (-parkSide * 3.8) + lateralOffset * 0.2 + headingOffset * 2.4 + (chapterCamera?.x ?? 0) * parkBlendSmooth;
 
         _camDesired.set(
@@ -727,8 +695,8 @@ export function ArcticRoadScene({
         camera.position.z = THREE.MathUtils.damp(camera.position.z, _camDesired.z, 4.2, dt);
 
         const lookSideShift = parkBlendSmooth * (parkSide * 4.2) - headingOffset * 5.5 + (chapterCamera?.lookX ?? 0) * parkBlendSmooth;
-        const lookAhead = THREE.MathUtils.lerp(14.5, chapterCamera?.lookZ ?? 4.5, parkBlendSmooth);
-        const lookY = THREE.MathUtils.lerp(1.55, chapterCamera?.lookY ?? 2.8, parkBlendSmooth);
+        const lookAhead = THREE.MathUtils.lerp(12.5, chapterCamera?.lookZ ?? 4.5, parkBlendSmooth);
+        const lookY = THREE.MathUtils.lerp(1.25, chapterCamera?.lookY ?? 2.8, parkBlendSmooth);
         _lookDesired.set(
           carX + _tan.x * lookAhead + _right.x * lookSideShift,
           lookY,
