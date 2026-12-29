@@ -61,7 +61,7 @@ function createParkingBayTexture(accentHex: string, maxAnisotropy: number): THRE
 }
 
 function createDestinationSignTexture(
-  roman: string,
+  stopLabel: string,
   title: string,
   accentHex: string,
   maxAnisotropy: number,
@@ -89,7 +89,7 @@ function createDestinationSignTexture(
   ctx.font = '500 26px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`STOP ${roman}  ·  P`, 256, 76);
+  ctx.fillText(stopLabel, 256, 76);
 
   // Exact chapter title (auto-wrap gracefully if long)
   ctx.fillStyle = '#f2f6ff';
@@ -365,7 +365,7 @@ export function buildDestinationSite(
   const signPostGeo = new THREE.BoxGeometry(0.14, 2.35, 0.14);
   signPostGeo.translate(0, 1.175, 0);
   const signPanelGeo = new THREE.BoxGeometry(2.95, 1.28, 0.12);
-  const signTex = createDestinationSignTexture(chapter.roman, chapter.title, chapter.accent, maxAnisotropy);
+  const signTex = createDestinationSignTexture(chapter.stopLabel, chapter.title, chapter.accent, maxAnisotropy);
   const signFaceMat = new THREE.MeshStandardMaterial({
     map: signTex,
     emissive: new THREE.Color(0xffffff),
