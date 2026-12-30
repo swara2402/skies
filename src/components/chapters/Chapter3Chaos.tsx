@@ -83,12 +83,28 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         @keyframes c3Left { to { opacity:0; transform:translateX(42%) scale(.72); filter:blur(18px) } }
         @keyframes c3Right { to { opacity:0; transform:translateX(-42%) scale(.72); filter:blur(18px) } }
         @keyframes c3Particle { 0% { opacity:0; transform:translate(0,0) scale(.4) } 35% { opacity:1 } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.6) } }
+        @keyframes c3OrbPulse { 0%,100% { scale:1; opacity:.72 } 50% { scale:1.1; opacity:1 } }
+        @keyframes c3Entry { from { opacity:0; transform:translateY(14px); filter:blur(8px) } to { opacity:1; transform:translateY(0); filter:blur(0) } }
+        @keyframes c3Core { 0% { opacity:0; transform:scale(.6); filter:blur(35px) } 55% { opacity:1; filter:blur(12px) } 100% { opacity:1; transform:scale(1); filter:blur(0) } }
         .c3-star { animation:c3Twinkle 3s ease-in-out infinite }
         .c3-float { animation:c3Float 6s ease-in-out infinite }
         .c3-line { animation:c3Text .7s cubic-bezier(.2,.75,.2,1) both }
-        .c3-glass { background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025)); border:1px solid rgba(230,210,255,.17); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 55px rgba(0,0,0,.25); backdrop-filter:blur(16px) }
-        .c3-kicker { color:#d7b9f4; font-size:9px; letter-spacing:.25em; text-transform:uppercase }
-        .c3-title { font-family:Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.02 }
+        .c3-glass { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 55px rgba(0,0,0,.25); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px) }
+        .c3-side-left { box-shadow:inset 0 0 42px rgba(105,145,255,.035),0 18px 55px rgba(0,0,0,.25) }
+        .c3-side-right { box-shadow:inset 0 0 42px rgba(255,130,194,.035),0 18px 55px rgba(0,0,0,.25) }
+        .c3-kicker { color:#d7b9f4; font-size:9px; letter-spacing:.25em; text-transform:uppercase; font-family:Inter,ui-sans-serif,system-ui,sans-serif }
+        .c3-title { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.02 }
+        .c3-point-text,.c3-scene button { font-family:Inter,ui-sans-serif,system-ui,sans-serif }
+        .c3-point { transform:translateY(12px); animation:c3Entry .72s cubic-bezier(.2,.75,.2,1) both; user-select:none; -webkit-user-select:none }
+        .c3-orb { animation:c3OrbPulse 7s ease-in-out infinite; transition:transform 1.3s cubic-bezier(.2,.75,.2,1),opacity 1s ease }
+        .c3-reveal-core { animation:c3Core 1.8s cubic-bezier(.2,.75,.2,1) both }
+        .c3-cosmic-gif { width:min(76vw,520px); height:min(76vw,520px); max-height:52vh; object-fit:cover; border-radius:50%; -webkit-mask-image:radial-gradient(circle, #000 48%, rgba(0,0,0,.92) 61%, transparent 100%); mask-image:radial-gradient(circle, #000 48%, rgba(0,0,0,.92) 61%, transparent 100%); filter:saturate(1.12) contrast(1.04); }
+        .c3-cosmic-wrap { position:relative; display:flex; align-items:center; justify-content:center; width:min(82vw,580px); aspect-ratio:1; flex:none }
+        .c3-cosmic-wrap::before { content:''; position:absolute; inset:5%; border-radius:50%; background:conic-gradient(from 30deg,rgba(105,143,255,.22),rgba(245,151,211,.25),rgba(225,194,255,.2),rgba(105,143,255,.22)); filter:blur(38px); animation:c3OrbPulse 8s ease-in-out infinite }
+        .c3-cosmic-wrap::after { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,transparent 47%,rgba(6,7,20,.2) 69%,#060714 100%); pointer-events:none }
+        .c3-reveal-screen { background:radial-gradient(ellipse at 50% 35%,rgba(106,83,166,.18),transparent 50%),#060714 }
+        .c3-reveal-screen .c3-final-copy { animation:c3Entry 1.1s .45s both }
+        .c3-reveal-screen .c3-blend-line { animation:c3Entry .7s both }
         .c3-panel { transition:opacity 1.1s ease }
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
         .c3-reveal-screen { opacity:0; pointer-events:none; visibility:hidden; transition:opacity 1.15s ease, visibility 0s linear 1.15s }
@@ -100,6 +116,8 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-mixing .c3-side-left { animation:c3Left 2.5s cubic-bezier(.2,.75,.2,1) forwards; }
         .c3-mixing .c3-side-right { animation:c3Right 2.5s cubic-bezier(.2,.75,.2,1) forwards; }
         .c3-mixing .c3-mist { animation:c3Smoke 4s ease-in-out forwards; }
+        .c3-mixing .c3-orb { animation:c3OrbPulse 1.5s ease-in-out infinite; transform:translateX(0) scale(1.25); }
+        .c3-reveal .c3-orb { transform:translateX(0) scale(1.5); opacity:.95; }
         .c3-mixing .c3-particle { animation:c3Particle 2.2s ease-out forwards; }
         .c3-reveal .c3-mist { opacity:.78; }
         
@@ -109,14 +127,17 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
           .c3-point-text { font-size:clamp(9px,1.45vh,13px)!important; line-height:1.25!important; }
           .c3-list { gap:5px!important; }
           .c3-card { padding:10px!important; }
+          .c3-cosmic-wrap { width:min(72vw,390px); }
         }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important } }
       `}</style>
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -left-28 -top-28 h-80 w-80 rounded-full bg-fuchsia-600/20 blur-[100px]" />
-        <div className="absolute -right-28 top-[18%] h-96 w-96 rounded-full bg-blue-500/20 blur-[110px]" />
-        <div className="absolute bottom-[-220px] left-[28%] h-96 w-96 rounded-full bg-violet-600/15 blur-[110px]" />
+        <div className="c3-orb absolute -left-28 top-[18%] h-[min(62vw,620px)] w-[min(62vw,620px)] rounded-full bg-[radial-gradient(circle,rgba(239,125,178,.19)_0%,rgba(196,94,167,.10)_36%,transparent_72%)] blur-[54px]" style={{ transform: `translateX(${revealedCount * 8}px)` }} />
+        <div className="c3-orb absolute -right-28 top-[18%] h-[min(62vw,620px)] w-[min(62vw,620px)] rounded-full bg-[radial-gradient(circle,rgba(91,126,255,.2)_0%,rgba(75,102,210,.11)_38%,transparent_72%)] blur-[58px]" style={{ transform: `translateX(-${revealedCount * 8}px)`, animationDelay:'-3.5s' }} />
+        <div className="absolute bottom-[-220px] left-[28%] h-96 w-96 rounded-full bg-violet-600/10 blur-[110px]" />
+        <div className="pointer-events-none absolute inset-0 opacity-[.035]" style={{ backgroundImage:'url("data:image/svg+xml,%3Csvg viewBox=%270 0 180 180%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%270.7%27/%3E%3C/svg%3E")' }} />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(0,0,0,.58)_100%)]" />
         {Array.from({ length: 46 }, (_, i) => <span key={i} className="c3-star absolute h-[2px] w-[2px] rounded-full bg-white" style={{ left: `${(i * 43 + 7) % 100}%`, top: `${(i * 67 + 11) % 100}%`, animationDelay: `${(i % 9) * .31}s`, opacity: .25 + (i % 4) * .12 }} />)}
         <div className="c3-mist c3-mist-a absolute left-[13%] top-[34%] h-56 w-64 rounded-full blur-3xl" />
         <div className="c3-mist c3-mist-b absolute right-[13%] top-[34%] h-56 w-64 rounded-full blur-3xl" />
@@ -129,8 +150,8 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
       <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 pb-3 pt-1 sm:px-7">
         <div className="relative mx-auto flex h-full w-full max-w-5xl flex-col justify-center">
           <header className="c3-heading mb-3 shrink-0 text-center sm:mb-5">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-fuchsia-200/20 bg-white/[.055] px-3 py-1.5 text-[9px] tracking-[.23em] text-fuchsia-100/85"><Orbit className="h-3 w-3" /> TWO WORLDS · ONE UNIVERSE</div>
-            <h1 className="c3-title text-4xl sm:text-6xl">OUR <span className="bg-gradient-to-r from-[#f6b8df] via-[#e4c8ff] to-[#a9bdff] bg-clip-text text-transparent">UNIVERSES.</span></h1>
+            <div className="c3-line mb-2 inline-flex items-center gap-2 rounded-full border border-fuchsia-200/20 bg-white/[.055] px-3 py-1.5 text-[9px] tracking-[.23em] text-fuchsia-100/85"><Orbit className="h-3 w-3" /> TWO WORLDS · ONE UNIVERSE</div>
+            <h1 className="c3-line c3-title text-4xl sm:text-6xl" style={{ animationDelay:'.16s' }}>OUR <span className="bg-gradient-to-r from-[#f6b8df] via-[#e4c8ff] to-[#a9bdff] bg-clip-text text-transparent">UNIVERSES.</span></h1>
             <p className="mt-2 text-[10px] tracking-[.16em] text-white/55 sm:text-xs">Two people. Their own little worlds. Every point matters.</p>
           </header>
 
@@ -142,7 +163,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HIM.</h2>
                 <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
-                    <div key={index} className="c3-point rounded-xl border border-blue-200/15 bg-blue-950/25 px-2 py-2 sm:px-3 sm:py-2.5">
+                    <div key={index} className="c3-point rounded-xl border border-blue-200/10 bg-[rgba(255,255,255,.025)] px-2 py-2 sm:px-3 sm:py-2.5" style={{ animationDelay:`${index * 100}ms` }}>
                       <div className="mb-1 text-[8px] tracking-[.18em] text-blue-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
                       <p className="c3-point-text font-serif text-[11px] leading-snug text-blue-50 sm:text-base">{point.him}</p>
                     </div>
@@ -157,7 +178,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HER.</h2>
                 <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
-                    <div key={index} className="c3-point rounded-xl border border-pink-200/15 bg-fuchsia-950/20 px-2 py-2 sm:px-3 sm:py-2.5">
+                    <div key={index} className="c3-point rounded-xl border border-pink-200/10 bg-[rgba(255,255,255,.025)] px-2 py-2 sm:px-3 sm:py-2.5" style={{ animationDelay:`${index * 100 + 110}ms` }}>
                       <div className="mb-1 text-[8px] tracking-[.18em] text-pink-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
                       <p className="c3-point-text font-serif text-[11px] leading-snug text-pink-50 sm:text-base">{point.her}</p>
                     </div>
@@ -167,35 +188,40 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </article>
             </div>
 
-            <div className="c3-reveal-screen absolute inset-0 z-20 overflow-y-auto bg-[#070511] text-center quiet-scroll">
-              <div className="relative flex h-[100svh] min-h-[560px] w-full items-center justify-center overflow-hidden bg-black">
-                <img loading="eager" decoding="async"
-                  src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
-                  alt="Two galaxies merging into one cosmic universe"
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#070511]/65" />
-              </div>
-              <div className="mx-auto w-full max-w-3xl px-6 pb-12 pt-8 text-left">
-                <p className="mb-3 text-center text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
-                <h2 className="c3-title mb-3 text-center text-3xl text-white sm:text-5xl">Not the same. <span className="text-fuchsia-200">In sync.</span></h2>
-                <p className="mx-auto mb-8 max-w-2xl text-center text-sm leading-relaxed text-white/65">
-                  We balance each other in the ways that matter — not because everything is effortless, but because there is care, trust, honesty and a willingness to understand.
-                </p>
-                <div className="space-y-5">
-                  {pairs.map((point, index) => (
-                    <p key={index} className="c3-point border-b border-white/10 pb-4 text-sm leading-relaxed text-white/85" style={{ animationDelay: `${index * 140}ms` }}>
-                      {point.blend}
-                    </p>
-                  ))}
+            <div className="c3-reveal-screen absolute inset-0 z-20 overflow-y-auto px-4 py-5 text-center quiet-scroll">
+              <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center">
+                <div className="relative mb-1 flex w-full flex-col items-center justify-center">
+                  <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-rose-400/30 via-violet-300/30 to-blue-400/30 blur-[75px]" />
+                  <div className="c3-cosmic-wrap c3-reveal-core">
+                    <img loading="eager" decoding="async"
+                      src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
+                      alt="Two galaxies merging into one cosmic universe"
+                      className="c3-cosmic-gif relative z-10"
+                    />
+                    <div className="pointer-events-none absolute inset-[13%] z-20 rounded-full bg-gradient-to-tr from-rose-300/15 via-transparent to-blue-300/20 mix-blend-soft-light" />
+                  </div>
                 </div>
-                <p className="mt-7 text-center font-serif text-base italic text-fuchsia-100/85">
-                  Two different ways of loving. One shared choice to keep showing up.
-                </p>
-                <div className="mt-8 text-center">
-                  <button type="button" onClick={onReturnToRoad} className="inline-flex items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2.5 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
-                    BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                <div className="c3-final-copy mx-auto w-full max-w-3xl px-2 pb-8 pt-0 text-center">
+                  <p className="mb-3 text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
+                  <h2 className="c3-title mb-4 text-4xl text-white sm:text-6xl">Not the same. <span className="bg-gradient-to-r from-[#f5b6d8] via-[#e5c7ff] to-[#a9bdff] bg-clip-text text-transparent">In sync.</span></h2>
+                  <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-white/65">
+                    We balance each other in the ways that matter — not because everything is effortless, but because there is care, trust, honesty and a willingness to understand.
+                  </p>
+                  <div className="mx-auto max-w-2xl space-y-4 text-left">
+                    {pairs.map((point, index) => (
+                      <p key={index} className="c3-blend-line border-b border-white/[.08] pb-4 text-sm leading-relaxed text-white/85" style={{ animationDelay: `${index * 140 + 450}ms` }}>
+                        {point.blend}
+                      </p>
+                    ))}
+                  </div>
+                  <p className="mt-7 text-center font-serif text-lg italic text-fuchsia-100/85">
+                    Two different ways of loving. One shared choice to keep showing up.
+                  </p>
+                  <div className="mt-8 text-center">
+                    <button type="button" onClick={onReturnToRoad} className="cursor-pointer select-none inline-flex items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2.5 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
+                      BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -211,7 +237,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                   <Stars className="h-3 w-3" />
                 </div>
                 {revealedCount === pairs.length ? (
-                  <button type="button" onClick={startMix} className="inline-flex items-center gap-2 rounded-full border border-fuchsia-100/45 bg-gradient-to-r from-fuchsia-500/25 to-indigo-500/25 px-7 py-2.5 text-xs font-semibold tracking-[.18em] text-white shadow-[0_0_28px_rgba(196,132,255,.2)] transition hover:scale-105 hover:border-fuchsia-100/75">
+                  <button type="button" onClick={startMix} className="cursor-pointer select-none inline-flex items-center gap-2 rounded-full border border-fuchsia-100/45 bg-gradient-to-r from-fuchsia-500/25 to-indigo-500/25 px-7 py-2.5 text-xs font-semibold tracking-[.18em] text-white shadow-[0_0_28px_rgba(196,132,255,.2)] transition hover:scale-105 hover:border-fuchsia-100/75">
                     <Heart className="h-3.5 w-3.5" /> MIX OUR UNIVERSES <Sparkles className="h-3.5 w-3.5" />
                   </button>
                 ) : (
