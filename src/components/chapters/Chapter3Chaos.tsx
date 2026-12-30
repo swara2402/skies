@@ -91,9 +91,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-title { font-family:Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.02 }
         .c3-panel { transition:opacity 1.1s ease }
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
-        .c3-reveal-screen { opacity:0; pointer-events:none; transition:opacity 1.15s ease }
+        .c3-reveal-screen { opacity:0; pointer-events:none; visibility:hidden; transition:opacity 1.15s ease, visibility 0s linear 1.15s }
         .c3-mixing .c3-panel,.c3-reveal .c3-panel { opacity:0; pointer-events:none }
-        .c3-reveal .c3-reveal-screen { opacity:1; pointer-events:auto }
+        .c3-reveal .c3-reveal-screen { opacity:1; pointer-events:auto; visibility:visible; transition-delay:0s }
         .c3-mist { opacity:0; }
         .c3-mist-a { background:#e879d5; }
         .c3-mist-b { background:#668cff; }
@@ -102,7 +102,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-mixing .c3-mist { animation:c3Smoke 4s ease-in-out forwards; }
         .c3-mixing .c3-particle { animation:c3Particle 2.2s ease-out forwards; }
         .c3-reveal .c3-mist { opacity:.78; }
-        .c3-reveal { animation:c3Photo 2s cubic-bezier(.2,.75,.2,1) both; }
+        
         .c3-point { animation:c3Text .65s cubic-bezier(.2,.75,.2,1) both; }
         @media(max-height:700px) {
           .c3-heading { margin-bottom:10px!important; }
@@ -167,38 +167,37 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </article>
             </div>
 
-            <div className="c3-photo-screen absolute inset-0 z-10 flex flex-col items-center justify-start overflow-y-auto px-2 py-2 text-center quiet-scroll">
-              <div className="mb-2 inline-flex shrink-0 items-center gap-2 text-[9px] tracking-[.25em] text-fuchsia-100/80">
-                <Sparkles className="h-3.5 w-3.5" /> TWO WORLDS · ONE STORY
-              </div>
-              <div className="relative flex min-h-[190px] h-[38vh] max-h-[420px] w-full shrink-0 items-center justify-center overflow-hidden rounded-[22px]">
-                <div className="pointer-events-none absolute inset-0 rounded-[30px] bg-[radial-gradient(ellipse_at_center,rgba(205,137,255,.28),transparent_68%)] blur-2xl" />
+            <div className="c3-reveal-screen absolute inset-0 z-20 overflow-y-auto bg-[#070511] text-center quiet-scroll">
+              <div className="relative flex h-[100svh] min-h-[560px] w-full items-center justify-center overflow-hidden bg-black">
                 <img loading="eager" decoding="async"
                   src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
                   alt="Two galaxies merging into one cosmic universe"
-                  className="relative z-10 h-full w-full rounded-[22px] object-contain shadow-[0_0_65px_rgba(190,125,255,.42)]"
+                  className="h-full w-full object-cover"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#070511]/65" />
               </div>
-              <div className="mt-3 w-full max-w-3xl shrink-0">
-                <h2 className="c3-title mb-2 text-3xl text-white sm:text-5xl">Not the same. <span className="text-fuchsia-200">In sync.</span></h2>
-                <p className="mx-auto mb-3 max-w-2xl text-[10px] leading-relaxed text-white/65 sm:mb-5 sm:text-sm">
+              <div className="mx-auto w-full max-w-3xl px-6 pb-12 pt-8 text-left">
+                <p className="mb-3 text-center text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
+                <h2 className="c3-title mb-3 text-center text-3xl text-white sm:text-5xl">Not the same. <span className="text-fuchsia-200">In sync.</span></h2>
+                <p className="mx-auto mb-8 max-w-2xl text-center text-sm leading-relaxed text-white/65">
                   We balance each other in the ways that matter — not because everything is effortless, but because there is care, trust, honesty and a willingness to understand.
                 </p>
-                <div className="grid grid-cols-1 gap-2 text-left sm:grid-cols-2 sm:gap-3">
+                <div className="space-y-5">
                   {pairs.map((point, index) => (
-                    <article key={index} className="c3-glass rounded-xl px-3 py-2.5 sm:rounded-2xl sm:px-4 sm:py-3">
-                      <div className="mb-1 text-[8px] tracking-[.18em] text-fuchsia-200/75 sm:text-[9px]">CONNECTION {String(index + 1).padStart(2, '0')}</div>
-                      <p className="text-[11px] leading-snug text-white/90 sm:text-sm">{point.blend}</p>
-                    </article>
+                    <p key={index} className="c3-point border-b border-white/10 pb-4 text-sm leading-relaxed text-white/85" style={{ animationDelay: `${index * 140}ms` }}>
+                      {point.blend}
+                    </p>
                   ))}
                 </div>
-                <p className="mt-3 font-serif text-sm italic text-fuchsia-100/85 sm:mt-4 sm:text-base">
+                <p className="mt-7 text-center font-serif text-base italic text-fuchsia-100/85">
                   Two different ways of loving. One shared choice to keep showing up.
                 </p>
+                <div className="mt-8 text-center">
+                  <button type="button" onClick={onReturnToRoad} className="inline-flex items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2.5 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
+                    BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-              <button type="button" onClick={onReturnToRoad} className="mt-4 mb-2 inline-flex shrink-0 items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
-                BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
-              </button>
             </div>
 
           </div>
