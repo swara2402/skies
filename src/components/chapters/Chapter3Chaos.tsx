@@ -43,7 +43,7 @@ const pairs = [
 
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [revealedCount, setRevealedCount] = useState(0);
-  const [phase, setPhase] = useState<'building' | 'mixing' | 'photo'>('building');
+  const [phase, setPhase] = useState<'building' | 'mixing' | 'reveal'>('building');
 
   // Keep the latest paired point visible on short phone screens without
   // forcing motion for visitors who prefer reduced motion.
@@ -63,7 +63,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
 
   useEffect(() => {
     if (phase !== 'mixing') return;
-    const timer = window.setTimeout(() => setPhase('photo'), 4200);
+    const timer = window.setTimeout(() => setPhase('reveal'), 4200);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
@@ -91,8 +91,8 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-title { font-family:Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.02 }
         .c3-panel { transition:opacity 1.1s ease }
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
-        .c3-photo-screen { opacity:0; pointer-events:none; transition:opacity 1.15s ease }
-        .c3-mixing .c3-panel,.c3-photo .c3-panel { opacity:0; pointer-events:none }
+        .c3-reveal-screen { opacity:0; pointer-events:none; transition:opacity 1.15s ease }
+        .c3-mixing .c3-panel,.c3-reveal .c3-panel { opacity:0; pointer-events:none }
         .c3-photo .c3-photo-screen { opacity:1; pointer-events:auto }
         .c3-mist { opacity:0; }
         .c3-mist-a { background:#e879d5; }
@@ -101,8 +101,8 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-mixing .c3-side-right { animation:c3Right 2.5s cubic-bezier(.2,.75,.2,1) forwards; }
         .c3-mixing .c3-mist { animation:c3Smoke 4s ease-in-out forwards; }
         .c3-mixing .c3-particle { animation:c3Particle 2.2s ease-out forwards; }
-        .c3-photo .c3-mist { opacity:.78; }
-        .c3-photo { animation:c3Photo 2s cubic-bezier(.2,.75,.2,1) both; }
+        .c3-reveal .c3-mist { opacity:.78; }
+        .c3-reveal { animation:c3Photo 2s cubic-bezier(.2,.75,.2,1) both; }
         .c3-point { animation:c3Text .65s cubic-bezier(.2,.75,.2,1) both; }
         @media(max-height:700px) {
           .c3-heading { margin-bottom:10px!important; }
@@ -171,12 +171,12 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               <div className="mb-2 inline-flex shrink-0 items-center gap-2 text-[9px] tracking-[.25em] text-fuchsia-100/80">
                 <Sparkles className="h-3.5 w-3.5" /> TWO WORLDS · ONE STORY
               </div>
-              <div className="relative flex h-[34vh] min-h-[150px] max-h-[360px] w-full shrink-0 items-center justify-center">
-                <div className="pointer-events-none absolute inset-0 rounded-[30px] bg-[radial-gradient(ellipse_at_center,rgba(205,137,255,.32),transparent_65%)] blur-2xl" />
+              <div className="relative flex min-h-[190px] h-[38vh] max-h-[420px] w-full shrink-0 items-center justify-center overflow-hidden rounded-[22px]">
+                <div className="pointer-events-none absolute inset-0 rounded-[30px] bg-[radial-gradient(ellipse_at_center,rgba(205,137,255,.28),transparent_68%)] blur-2xl" />
                 <img loading="eager" decoding="async"
-                  src={`${import.meta.env.BASE_URL}images/memory3_pic01.png`}
-                  alt="Our memory together, rising from the smoke after our universes merge"
-                  className="c3-photo relative z-10 max-h-full max-w-full rounded-[22px] object-contain shadow-[0_0_65px_rgba(190,125,255,.42)]"
+                  src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
+                  alt="Two galaxies merging into one cosmic universe"
+                  className="relative z-10 h-full w-full rounded-[22px] object-contain shadow-[0_0_65px_rgba(190,125,255,.42)]"
                 />
               </div>
               <div className="mt-3 w-full max-w-3xl shrink-0">
@@ -221,7 +221,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </>
             )}
             {phase === 'mixing' && <p className="animate-pulse text-[10px] tracking-[.22em] text-fuchsia-100/80">WATCH YOUR UNIVERSES FIND EACH OTHER…</p>}
-            {phase === 'photo' && <div className="flex items-center gap-2 text-fuchsia-100/45"><Stars className="h-3 w-3" /><span className="text-[8px] tracking-[.2em]">OUR UNIVERSES TOGETHER</span><Stars className="h-3 w-3" /></div>}
+            {phase === 'reveal' && <div className="flex items-center gap-2 text-fuchsia-100/45"><Stars className="h-3 w-3" /><span className="text-[8px] tracking-[.2em]">OUR UNIVERSES TOGETHER</span><Stars className="h-3 w-3" /></div>}
           </footer>
         </div>
       </main>
