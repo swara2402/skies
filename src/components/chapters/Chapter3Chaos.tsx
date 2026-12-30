@@ -44,7 +44,6 @@ const pairs = [
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [revealedCount, setRevealedCount] = useState(0);
   const [phase, setPhase] = useState<'building' | 'mixing' | 'reveal'>('building');
-  const [showFinalText, setShowFinalText] = useState(false);
 
   // Keep the latest paired point visible on short phone screens without
   // forcing motion for visitors who prefer reduced motion.
@@ -116,12 +115,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         @keyframes c3MergeCore { 0% { transform:scale(.1); opacity:0; filter:blur(35px) } 48% { transform:scale(1.35); opacity:1; filter:blur(12px) } 82% { transform:scale(2.7); opacity:.95; filter:blur(36px) } 100% { transform:scale(5.5); opacity:0; filter:blur(65px) } }
         @keyframes c3MergeParticle { 0% { opacity:0; transform:translate(0,0) scale(.2) } 28% { opacity:1 } 100% { opacity:0; transform:translate(var(--tx),var(--ty)) scale(2.1) } }
         .c3-reveal-screen { position:fixed; inset:0; z-index:110; width:100vw; height:100vh; height:100dvh; isolation:isolate; background:#060714; }
-        .c3-reveal-screen .c3-final-copy { position:relative; z-index:2; opacity:0; visibility:hidden; transform:translateY(16px); filter:blur(8px); transition:opacity 1.1s ease, transform 1.2s ease, filter 1.2s ease, visibility 0s linear 1.2s; }
-        .c3-text-revealed .c3-cosmic-gif { filter:blur(13px) brightness(.42) saturate(.82); transform:scale(1.055); }
-        .c3-text-revealed .c3-final-copy { opacity:1; visibility:visible; transform:translateY(0); filter:blur(0); transition-delay:0s; }
-        .c3-reveal-prompt { position:absolute; z-index:4; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; transition:opacity .7s ease, transform .7s ease, visibility 0s linear 0s; }
-        .c3-text-revealed .c3-reveal-prompt { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-8px); transition:opacity .6s ease, transform .6s ease, visibility 0s linear .6s; }
-        .c3-reveal-screen .c3-blend-line { animation:c3Entry .7s both }
+        .c3-reveal-screen .c3-cosmic-wrap::after { background:linear-gradient(180deg,rgba(6,7,20,.02),rgba(6,7,20,.04)); }
         .c3-panel { transition:opacity 1.1s ease }
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
         .c3-reveal-screen { opacity:0; pointer-events:none; visibility:hidden; transition:opacity 1.15s ease, visibility 0s linear 1.15s }
@@ -211,38 +205,17 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </article>
             </div>
 
-            <div className="c3-reveal-screen absolute inset-0 z-20 overflow-y-auto px-4 py-5 text-center quiet-scroll">
-              <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center">
-                <div className="c3-cosmic-wrap" aria-hidden="true">
-                  <img loading="eager" decoding="async"
-                    src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
-                    alt=""
-                    className="c3-cosmic-gif"
-                  />
-                </div>
-                <div className="c3-reveal-prompt">
-                  <button type="button" onClick={() => setShowFinalText(true)} className="cursor-pointer select-none inline-flex items-center gap-3 rounded-full border border-fuchsia-100/45 bg-[#100d20]/75 px-7 py-3.5 text-[10px] font-semibold tracking-[.2em] text-white shadow-[0_0_42px_rgba(196,132,255,.25)] backdrop-blur-xl transition hover:scale-105 hover:border-fuchsia-100/80">
-                    <Sparkles className="h-4 w-4 text-fuchsia-200" /> REVEAL WHAT MAKES US WORK <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="c3-final-copy mx-auto w-full max-w-3xl px-2 pb-8 pt-0 text-center">
-                  <p className="mb-3 text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
-                  <h2 className="c3-title mb-4 text-4xl text-white sm:text-6xl">Not the same. <span className="bg-gradient-to-r from-[#f5b6d8] via-[#e5c7ff] to-[#a9bdff] bg-clip-text text-transparent">In sync.</span></h2>
-                  <p className="c3-blend-line mx-auto mb-3 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg" style={{ animationDelay:'650ms' }}>
-                    Different rhythms. The same intention.
-                  </p>
-                  <p className="c3-blend-line mx-auto max-w-xl font-serif text-lg italic text-fuchsia-100/85 sm:text-xl" style={{ animationDelay:'850ms' }}>
-                    A little patience. A little reassurance. Both choosing to understand.
-                  </p>
-                  <div className="mt-8 text-center">
-                    <button type="button" onClick={onReturnToRoad} className="cursor-pointer select-none inline-flex items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2.5 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
-                      BACK TO OUR STARS <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
+            <div className="c3-reveal-screen" aria-label="Our universes together">
+              <div className="c3-cosmic-wrap" aria-hidden="true">
+                <img
+                  loading="eager"
+                  decoding="async"
+                  src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
+                  alt=""
+                  className="c3-cosmic-gif"
+                />
               </div>
             </div>
-
           </div>
 
           <footer className="mt-2 flex shrink-0 flex-col items-center justify-center gap-2">
