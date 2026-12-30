@@ -195,18 +195,19 @@ async function main() {
       await waitFor(() => evaluate(`document.querySelectorAll('.c3-point').length >= 12 && [...document.querySelectorAll('h1')].some(el => el.innerText.includes('OUR UNIVERSES'))`), 'Chapter III paired universe points render', 18000);
       await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.includes('MIX OUR UNIVERSES') && !b.disabled)`), 'Chapter III mix control becomes available', 18000);
       await clickButtonByText('MIX OUR UNIVERSES');
-      await waitFor(() => evaluate(`document.querySelector('.c3-compatibility-screen') && getComputedStyle(document.querySelector('.c3-compatibility-screen')).opacity === '1'`), 'Chapter III cosmic merge reveals compatibility explanation', 12000);
-      const explanation = await evaluate(`document.querySelector('.c3-compatibility-screen')?.innerText || ''`);
-      if (!explanation.includes('trust') || !explanation.includes('willingness to understand')) throw new Error('Chapter III compatibility explanation is missing its core message');
-      await clickButtonByText('LET THE SMOKE REVEAL US');
+      await waitFor(() => evaluate(`document.querySelector('.c3-reveal-screen') && getComputedStyle(document.querySelector('.c3-reveal-screen')).opacity === '1'`), 'Chapter III cosmic merge reveals full-screen GIF and compatibility text', 12000);
       const reveal = await waitFor(() => evaluate(`(() => {
-        const image = document.querySelector('.c3-photo-screen img');
-        return image && image.complete && image.naturalWidth > 0
-          ? { width: image.naturalWidth, height: image.naturalHeight, src: image.getAttribute('src') }
+        const image = document.querySelector('.c3-reveal-screen img');
+        const text = document.querySelector('.c3-reveal-screen')?.innerText || '';
+        const rect = image?.getBoundingClientRect();
+        return image && image.complete && image.naturalWidth > 0 && rect && rect.width >= innerWidth - 2 && text.includes('trust') && text.includes('willingness to understand')
+          ? { width: image.naturalWidth, height: image.naturalHeight, renderedWidth: rect.width }
           : false;
-      })()`), 'Chapter III final photo poster loads after smoke reveal', 12000);
-      if (!reveal || !reveal.src.includes('compatibility-poster')) throw new Error(`Chapter III compatibility poster failed to load: ${JSON.stringify(reveal)}`);
-      console.log('PASS Chapter III paired points, cosmic merge, compatibility explanation and final photo poster');
+      })()`), 'Chapter III full-screen cosmic GIF and compatibility explanation load', 12000);
+      if (!reveal) throw new Error('Chapter III full-screen GIF or compatibility explanation is missing');
+      const compatibilityLines = await evaluate(`document.querySelectorAll('.c3-reveal-screen .space-y-5 > p').length`);
+      if (compatibilityLines !== 6) throw new Error(`Chapter III expected 6 simple compatibility lines, found ${compatibilityLines}`);
+      console.log('PASS Chapter III paired points, cosmic merge, full-screen GIF and six compatibility lines');
     }
 
     if (chapter === 4 || chapter === 5 || chapter === 7) {
