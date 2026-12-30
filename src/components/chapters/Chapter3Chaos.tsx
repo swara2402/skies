@@ -218,7 +218,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </article>
             </div>
 
-            {phase === 'reveal' && (
+            {(phase === 'reveal' || phase === 'reasons') && (
               <div className="c3-reveal-screen" aria-label="Our universes together">
                 <div className="c3-cosmic-wrap" aria-hidden="true">
                   <img
