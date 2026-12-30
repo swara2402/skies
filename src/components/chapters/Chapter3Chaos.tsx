@@ -99,12 +99,12 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-point { transform:translateY(12px); animation:c3Entry .72s cubic-bezier(.2,.75,.2,1) both; user-select:none; -webkit-user-select:none }
         .c3-orb { animation:c3OrbPulse 7s ease-in-out infinite; transition:transform 1.3s cubic-bezier(.2,.75,.2,1),opacity 1s ease }
         .c3-reveal-core { animation:c3Core 1.8s cubic-bezier(.2,.75,.2,1) both }
-        .c3-cosmic-gif { width:min(76vw,520px); height:min(76vw,520px); max-height:52vh; object-fit:cover; border-radius:50%; -webkit-mask-image:radial-gradient(circle, #000 48%, rgba(0,0,0,.92) 61%, transparent 100%); mask-image:radial-gradient(circle, #000 48%, rgba(0,0,0,.92) 61%, transparent 100%); filter:saturate(1.12) contrast(1.04); }
-        .c3-cosmic-wrap { position:relative; display:flex; align-items:center; justify-content:center; width:min(82vw,580px); aspect-ratio:1; flex:none }
-        .c3-cosmic-wrap::before { content:''; position:absolute; inset:5%; border-radius:50%; background:conic-gradient(from 30deg,rgba(105,143,255,.22),rgba(245,151,211,.25),rgba(225,194,255,.2),rgba(105,143,255,.22)); filter:blur(38px); animation:c3OrbPulse 8s ease-in-out infinite }
-        .c3-cosmic-wrap::after { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,transparent 47%,rgba(6,7,20,.2) 69%,#060714 100%); pointer-events:none }
-        .c3-reveal-screen { background:radial-gradient(ellipse at 50% 35%,rgba(106,83,166,.18),transparent 50%),#060714 }
-        .c3-reveal-screen .c3-final-copy { animation:c3Entry 1.1s .45s both }
+        .c3-cosmic-gif { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:cover; object-position:center; border-radius:0; -webkit-mask-image:radial-gradient(ellipse at center, #000 52%, rgba(0,0,0,.94) 76%, transparent 100%); mask-image:radial-gradient(ellipse at center, #000 52%, rgba(0,0,0,.94) 76%, transparent 100%); filter:saturate(1.12) contrast(1.04); }
+        .c3-cosmic-wrap { position:absolute; inset:0; display:block; width:100%; height:100%; aspect-ratio:auto; overflow:hidden; }
+        .c3-cosmic-wrap::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(105,143,255,.12),rgba(245,151,211,.1) 48%,transparent 78%); filter:blur(38px); animation:c3OrbPulse 8s ease-in-out infinite; pointer-events:none }
+        .c3-cosmic-wrap::after { content:''; position:absolute; inset:0; border-radius:0; background:linear-gradient(180deg,rgba(6,7,20,.12) 0%,rgba(6,7,20,.18) 45%,rgba(6,7,20,.88) 100%); pointer-events:none }
+        .c3-reveal-screen { position:relative; isolation:isolate; background:#060714 }
+        .c3-reveal-screen .c3-final-copy { position:relative; z-index:2; animation:c3Entry 1.1s .45s both }
         .c3-reveal-screen .c3-blend-line { animation:c3Entry .7s both }
         .c3-panel { transition:opacity 1.1s ease }
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
@@ -190,16 +190,12 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
 
             <div className="c3-reveal-screen absolute inset-0 z-20 overflow-y-auto px-4 py-5 text-center quiet-scroll">
               <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center">
-                <div className="relative mb-1 flex w-full flex-col items-center justify-center">
-                  <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-rose-400/30 via-violet-300/30 to-blue-400/30 blur-[75px]" />
-                  <div className="c3-cosmic-wrap c3-reveal-core">
-                    <img loading="eager" decoding="async"
-                      src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
-                      alt="Two galaxies merging into one cosmic universe"
-                      className="c3-cosmic-gif relative z-10"
-                    />
-                    <div className="pointer-events-none absolute inset-[13%] z-20 rounded-full bg-gradient-to-tr from-rose-300/15 via-transparent to-blue-300/20 mix-blend-soft-light" />
-                  </div>
+                <div className="c3-cosmic-wrap c3-reveal-core" aria-hidden="true">
+                  <img loading="eager" decoding="async"
+                    src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
+                    alt=""
+                    className="c3-cosmic-gif"
+                  />
                 </div>
                 <div className="c3-final-copy mx-auto w-full max-w-3xl px-2 pb-8 pt-0 text-center">
                   <p className="mb-3 text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
