@@ -44,6 +44,7 @@ const pairs = [
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [revealedCount, setRevealedCount] = useState(0);
   const [phase, setPhase] = useState<'building' | 'mixing' | 'reveal'>('building');
+  const [showFinalText, setShowFinalText] = useState(false);
 
   // Keep the latest paired point visible on short phone screens without
   // forcing motion for visitors who prefer reduced motion.
@@ -99,12 +100,16 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-point { transform:translateY(12px); animation:c3Entry .72s cubic-bezier(.2,.75,.2,1) both; user-select:none; -webkit-user-select:none }
         .c3-orb { animation:c3OrbPulse 7s ease-in-out infinite; transition:transform 1.3s cubic-bezier(.2,.75,.2,1),opacity 1s ease }
         .c3-reveal-core { animation:c3Core 1.8s cubic-bezier(.2,.75,.2,1) both }
-        .c3-cosmic-gif { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:cover; object-position:center; border-radius:0; -webkit-mask-image:radial-gradient(ellipse at center, #000 52%, rgba(0,0,0,.94) 76%, transparent 100%); mask-image:radial-gradient(ellipse at center, #000 52%, rgba(0,0,0,.94) 76%, transparent 100%); filter:saturate(1.12) contrast(1.04); }
+        .c3-cosmic-gif { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:cover; object-position:center; border-radius:0; -webkit-mask-image:radial-gradient(ellipse at center, #000 52%, rgba(0,0,0,.94) 76%, transparent 100%); mask-image:radial-gradient(ellipse at center, #000 52%, rgba(0,0,0,.94) 76%, transparent 100%); filter:saturate(1.12) contrast(1.04); transform:scale(1); transition:filter 1.5s ease, transform 1.8s ease; }
         .c3-cosmic-wrap { position:absolute; inset:0; display:block; width:100%; height:100%; aspect-ratio:auto; overflow:hidden; }
         .c3-cosmic-wrap::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(105,143,255,.12),rgba(245,151,211,.1) 48%,transparent 78%); filter:blur(38px); animation:c3OrbPulse 8s ease-in-out infinite; pointer-events:none }
         .c3-cosmic-wrap::after { content:''; position:absolute; inset:0; border-radius:0; background:linear-gradient(180deg,rgba(6,7,20,.12) 0%,rgba(6,7,20,.18) 45%,rgba(6,7,20,.88) 100%); pointer-events:none }
         .c3-reveal-screen { position:relative; isolation:isolate; background:#060714 }
-        .c3-reveal-screen .c3-final-copy { position:relative; z-index:2; animation:c3Entry 1.1s .45s both }
+        .c3-reveal-screen .c3-final-copy { position:relative; z-index:2; opacity:0; visibility:hidden; transform:translateY(16px); filter:blur(8px); transition:opacity 1.1s ease, transform 1.2s ease, filter 1.2s ease, visibility 0s linear 1.2s; }
+        .c3-text-revealed .c3-cosmic-gif { filter:blur(13px) brightness(.42) saturate(.82); transform:scale(1.055); }
+        .c3-text-revealed .c3-final-copy { opacity:1; visibility:visible; transform:translateY(0); filter:blur(0); transition-delay:0s; }
+        .c3-reveal-prompt { position:absolute; z-index:4; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; transition:opacity .7s ease, transform .7s ease, visibility 0s linear 0s; }
+        .c3-text-revealed .c3-reveal-prompt { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-8px); transition:opacity .6s ease, transform .6s ease, visibility 0s linear .6s; }
         .c3-reveal-screen .c3-blend-line { animation:c3Entry .7s both }
         .c3-panel { transition:opacity 1.1s ease }
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
@@ -125,13 +130,11 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-point { animation:c3Text .65s cubic-bezier(.2,.75,.2,1) both; }
         .c3-heading { animation:c3Intro 1.25s cubic-bezier(.2,.75,.2,1) both; }
         .c3-panel { animation:c3Entry 1s .38s both; }
-        .c3-cosmic-gif { clip-path:circle(50% at 50% 50%); }
         @media(max-height:700px) {
           .c3-heading { margin-bottom:10px!important; }
           .c3-point-text { font-size:clamp(9px,1.45vh,13px)!important; line-height:1.25!important; }
           .c3-list { gap:5px!important; }
           .c3-card { padding:10px!important; }
-          .c3-cosmic-wrap { width:min(72vw,390px); }
         }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important } }
       `}</style>
@@ -190,12 +193,17 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
 
             <div className="c3-reveal-screen absolute inset-0 z-20 overflow-y-auto px-4 py-5 text-center quiet-scroll">
               <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center">
-                <div className="c3-cosmic-wrap c3-reveal-core" aria-hidden="true">
+                <div className="c3-cosmic-wrap" aria-hidden="true">
                   <img loading="eager" decoding="async"
                     src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
                     alt=""
                     className="c3-cosmic-gif"
                   />
+                </div>
+                <div className="c3-reveal-prompt">
+                  <button type="button" onClick={() => setShowFinalText(true)} className="cursor-pointer select-none inline-flex items-center gap-3 rounded-full border border-fuchsia-100/45 bg-[#100d20]/75 px-7 py-3.5 text-[10px] font-semibold tracking-[.2em] text-white shadow-[0_0_42px_rgba(196,132,255,.25)] backdrop-blur-xl transition hover:scale-105 hover:border-fuchsia-100/80">
+                    <Sparkles className="h-4 w-4 text-fuchsia-200" /> REVEAL WHAT MAKES US WORK <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
                 <div className="c3-final-copy mx-auto w-full max-w-3xl px-2 pb-8 pt-0 text-center">
                   <p className="mb-3 text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
