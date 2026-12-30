@@ -104,7 +104,18 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-cosmic-wrap { position:absolute; inset:0; display:block; width:100%; height:100%; aspect-ratio:auto; overflow:hidden; }
         .c3-cosmic-wrap::before { content:''; position:absolute; inset:-5%; background-image:linear-gradient(135deg,rgba(7,5,17,.12),rgba(7,5,17,.3)),url('${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif'); background-size:cover; background-position:center; filter:blur(28px) saturate(1.1); opacity:.72; transform:scale(1.08); animation:c3OrbPulse 8s ease-in-out infinite; pointer-events:none }
         .c3-cosmic-wrap::after { content:''; position:absolute; z-index:2; inset:0; border-radius:0; background:linear-gradient(180deg,rgba(6,7,20,.06) 0%,rgba(6,7,20,.12) 55%,rgba(6,7,20,.48) 100%); pointer-events:none }
-        .c3-reveal-screen { position:relative; isolation:isolate; background:#060714 }
+        .c3-full-transition { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(ellipse at center,#17102d 0%,#090716 48%,#03030a 100%); isolation:isolate; }
+        .c3-transition-glow { position:absolute; width:min(78vw,850px); aspect-ratio:1; border-radius:50%; filter:blur(72px); opacity:.82; animation:c3MergeGlow 4.1s cubic-bezier(.2,.75,.2,1) forwards; }
+        .c3-transition-pink { left:-22%; top:8%; background:radial-gradient(circle,rgba(240,111,194,.88),rgba(170,74,190,.28) 48%,transparent 72%); }
+        .c3-transition-blue { right:-22%; bottom:8%; background:radial-gradient(circle,rgba(91,135,255,.9),rgba(85,94,211,.3) 48%,transparent 72%); animation-name:c3MergeGlowBlue; }
+        .c3-transition-core { position:absolute; width:min(30vw,300px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(255,245,255,.96) 0%,rgba(218,167,255,.62) 16%,rgba(143,119,255,.18) 45%,transparent 72%); filter:blur(9px); animation:c3MergeCore 4.1s ease-in-out forwards; }
+        .c3-transition-particle { position:absolute; left:50%; top:50%; width:3px; height:3px; border-radius:50%; background:#fff4ff; box-shadow:0 0 18px 5px rgba(219,174,255,.8); opacity:0; animation:c3MergeParticle 3.4s ease-out forwards; }
+        .c3-transition-caption { position:absolute; bottom:12%; color:rgba(255,235,255,.78); font:500 9px Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:.28em; animation:c3Text 1s 1.3s both; }
+        @keyframes c3MergeGlow { 0% { transform:translateX(-24%) scale(.58); opacity:0 } 45% { opacity:.95 } 100% { transform:translateX(68%) scale(1.45); opacity:.72 } }
+        @keyframes c3MergeGlowBlue { 0% { transform:translateX(24%) scale(.58); opacity:0 } 45% { opacity:.95 } 100% { transform:translateX(-68%) scale(1.45); opacity:.72 } }
+        @keyframes c3MergeCore { 0% { transform:scale(.1); opacity:0; filter:blur(35px) } 48% { transform:scale(1.35); opacity:1; filter:blur(12px) } 82% { transform:scale(2.7); opacity:.95; filter:blur(36px) } 100% { transform:scale(5.5); opacity:0; filter:blur(65px) } }
+        @keyframes c3MergeParticle { 0% { opacity:0; transform:translate(0,0) scale(.2) } 28% { opacity:1 } 100% { opacity:0; transform:translate(var(--tx),var(--ty)) scale(2.1) } }
+        .c3-reveal-screen { position:fixed; inset:0; z-index:110; width:100vw; height:100vh; height:100dvh; isolation:isolate; background:#060714; }
         .c3-reveal-screen .c3-final-copy { position:relative; z-index:2; opacity:0; visibility:hidden; transform:translateY(16px); filter:blur(8px); transition:opacity 1.1s ease, transform 1.2s ease, filter 1.2s ease, visibility 0s linear 1.2s; }
         .c3-text-revealed .c3-cosmic-gif { filter:blur(13px) brightness(.42) saturate(.82); transform:scale(1.055); }
         .c3-text-revealed .c3-final-copy { opacity:1; visibility:visible; transform:translateY(0); filter:blur(0); transition-delay:0s; }
@@ -153,6 +164,15 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
       </div>
 
       <ChapterChrome chapterId={3} onReturnToRoad={onReturnToRoad} audioOn={audioOn} onToggleAudio={onToggleAudio} tone="soft" />
+      {phase === 'mixing' && (
+        <div className="c3-full-transition" aria-label="The two universes are blending">
+          <div className="c3-transition-glow c3-transition-pink" />
+          <div className="c3-transition-glow c3-transition-blue" />
+          <div className="c3-transition-core" />
+          {Array.from({ length: 54 }, (_, i) => <span key={i} className="c3-transition-particle" style={{ ['--tx' as string]: `${((i * 47) % 520) - 260}px`, ['--ty' as string]: `${((i * 71) % 420) - 210}px`, animationDelay: `${(i % 12) * .055}s` }} />)}
+          <p className="c3-transition-caption">TWO WORLDS · BECOMING ONE</p>
+        </div>
+      )}
 
       <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 pb-3 pt-1 sm:px-7">
         <div className="relative mx-auto flex h-full w-full max-w-5xl flex-col justify-center">
