@@ -93,7 +93,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
         .c3-reveal-screen { opacity:0; pointer-events:none; transition:opacity 1.15s ease }
         .c3-mixing .c3-panel,.c3-reveal .c3-panel { opacity:0; pointer-events:none }
-        .c3-photo .c3-photo-screen { opacity:1; pointer-events:auto }
+        .c3-reveal .c3-reveal-screen { opacity:1; pointer-events:auto }
         .c3-mist { opacity:0; }
         .c3-mist-a { background:#e879d5; }
         .c3-mist-b { background:#668cff; }
