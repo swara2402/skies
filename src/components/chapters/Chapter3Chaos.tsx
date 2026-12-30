@@ -43,7 +43,7 @@ const pairs = [
 
 export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapter3ChaosProps) {
   const [revealedCount, setRevealedCount] = useState(0);
-  const [phase, setPhase] = useState<'building' | 'mixing' | 'reveal'>('building');
+  const [phase, setPhase] = useState<'building' | 'mixing' | 'reveal' | 'reasons'>('building');
 
   // Keep the latest paired point visible on short phone screens without
   // forcing motion for visitors who prefer reduced motion.
@@ -64,6 +64,14 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
   useEffect(() => {
     if (phase !== 'mixing') return;
     const timer = window.setTimeout(() => setPhase('reveal'), 4200);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  // Let the one-shot cosmic GIF finish, then hold its final frame for three
+  // seconds before revealing the compatibility reasons over the blurred scene.
+  useEffect(() => {
+    if (phase !== 'reveal') return;
+    const timer = window.setTimeout(() => setPhase('reasons'), 11000);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
@@ -121,6 +129,11 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-reveal-screen { opacity:0; pointer-events:none; visibility:hidden; transition:opacity 1.15s ease, visibility 0s linear 1.15s }
         .c3-mixing .c3-panel,.c3-reveal .c3-panel { opacity:0; pointer-events:none }
         .c3-reveal .c3-reveal-screen { opacity:1; pointer-events:auto; visibility:visible; transition-delay:0s }
+        .c3-reasons .c3-cosmic-gif { filter:blur(19px) brightness(.48) saturate(.85); transform:scale(1.055); }
+        .c3-reasons .c3-reveal-screen::after { content:''; position:absolute; inset:0; z-index:2; background:linear-gradient(135deg,rgba(8,8,24,.42),rgba(15,8,30,.7)); pointer-events:none; }
+        .c3-reasons-panel { position:absolute; z-index:4; inset:0; display:flex; flex-direction:column; align-items:center; overflow-y:auto; padding:clamp(24px,5vh,58px) 18px 34px; background:rgba(5,5,18,.12); animation:c3Entry 1.1s cubic-bezier(.2,.75,.2,1) both; }
+        .c3-reason-card { background:rgba(15,15,34,.56); border:1px solid rgba(231,199,255,.17); box-shadow:0 12px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px); }
+
         .c3-mist { opacity:0; }
         .c3-mist-a { background:#e879d5; }
         .c3-mist-b { background:#668cff; }
@@ -216,6 +229,31 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                     className="c3-cosmic-gif"
                   />
                 </div>
+                {phase === 'reasons' && (
+                  <div className="c3-reasons-panel">
+                    <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-fuchsia-100/20 bg-white/[.07] px-4 py-2 text-[9px] tracking-[.24em] text-fuchsia-100/85">
+                      <Heart className="h-3 w-3" /> THE REASONS, BEYOND THE STARS
+                    </div>
+                    <h2 className="c3-title mb-2 text-center text-4xl sm:text-6xl">WHY WE <span className="bg-gradient-to-r from-[#f6b8df] via-[#e4c8ff] to-[#a9bdff] bg-clip-text text-transparent">WORK.</span></h2>
+                    <p className="mb-6 max-w-xl text-center text-xs leading-relaxed text-white/70 sm:text-sm">Not because we are the same. Because the ways we are different can make room for something stronger.</p>
+                    <div className="grid w-full max-w-4xl grid-cols-1 gap-3 sm:grid-cols-2">
+                      {[
+                        ['01 · THE BALANCE','His calm gives a moment room to breathe. Her openness makes sure the important feelings are heard. Together, quiet and expression can become balance.'],
+                        ['02 · THE WAY WE CARE','He shows love by showing up and following through. She makes love felt in the little details. Different languages, same intention: making the other feel valued.'],
+                        ['03 · THE LOGIC','One can slow a decision down and think it through; the other can bring fresh ideas and notice what might be missed. Different perspectives make better decisions when both are heard.'],
+                        ['04 · THE HEART','She needs reassurance when things feel uncertain; he sometimes needs space to process. Learning to give both is how comfort and breathing room can exist together.'],
+                        ['05 · THE REPAIR','Misunderstandings do not have to become the whole story. The willingness to listen, own mistakes, explain gently, and try again matters more than always getting it right.'],
+                        ['06 · THE FUTURE','There is room for honesty, trust, playfulness, patience, and growth. Neither has to become a different person; both just keep choosing to meet halfway.'],
+                      ].map(([heading, body]) => (
+                        <article key={heading} className="c3-reason-card rounded-2xl p-4 text-left sm:p-5">
+                          <h3 className="mb-2 text-[10px] font-semibold tracking-[.2em] text-fuchsia-100 sm:text-[11px]">{heading}</h3>
+                          <p className="text-xs leading-relaxed text-white/85 sm:text-sm">{body}</p>
+                        </article>
+                      ))}
+                    </div>
+                    <p className="mt-6 max-w-2xl text-center font-serif text-xl italic leading-snug text-[#f4d9ff] sm:text-2xl">“Perfect” does not mean effortless. It means two people who keep learning how to love each other well.</p>
+                  </div>
+                )}
               </div>
             )}
           </div>
