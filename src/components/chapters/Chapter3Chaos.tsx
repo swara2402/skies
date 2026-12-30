@@ -205,17 +205,19 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
               </article>
             </div>
 
-            <div className="c3-reveal-screen" aria-label="Our universes together">
-              <div className="c3-cosmic-wrap" aria-hidden="true">
-                <img
-                  loading="eager"
-                  decoding="async"
-                  src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
-                  alt=""
-                  className="c3-cosmic-gif"
-                />
+            {phase === 'reveal' && (
+              <div className="c3-reveal-screen" aria-label="Our universes together">
+                <div className="c3-cosmic-wrap" aria-hidden="true">
+                  <img
+                    loading="eager"
+                    decoding="async"
+                    src={`${import.meta.env.BASE_URL}Cosmic%20Love_%20From%20Galaxies%20to%20Us.gif`}
+                    alt=""
+                    className="c3-cosmic-gif"
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <footer className="mt-2 flex shrink-0 flex-col items-center justify-center gap-2">
