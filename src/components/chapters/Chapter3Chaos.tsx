@@ -128,7 +128,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-side { transition:opacity 1.1s ease, transform 1.7s cubic-bezier(.2,.75,.2,1), filter 1.1s ease }
         .c3-reveal-screen { opacity:0; pointer-events:none; visibility:hidden; transition:opacity 1.15s ease, visibility 0s linear 1.15s }
         .c3-mixing .c3-panel,.c3-reveal .c3-panel { opacity:0; pointer-events:none }
-        .c3-reveal .c3-reveal-screen { opacity:1; pointer-events:auto; visibility:visible; transition-delay:0s }
+        .c3-reveal .c3-reveal-screen,.c3-reasons .c3-reveal-screen { opacity:1; pointer-events:auto; visibility:visible; transition-delay:0s }
         .c3-reasons .c3-cosmic-gif { filter:blur(19px) brightness(.48) saturate(.85); transform:scale(1.055); }
         .c3-reasons .c3-reveal-screen::after { content:''; position:absolute; inset:0; z-index:2; background:linear-gradient(135deg,rgba(8,8,24,.42),rgba(15,8,30,.7)); pointer-events:none; }
         .c3-reasons-panel { position:absolute; z-index:4; inset:0; display:flex; flex-direction:column; align-items:center; overflow-y:auto; padding:clamp(24px,5vh,58px) 18px 34px; background:rgba(5,5,18,.12); animation:c3Entry 1.1s cubic-bezier(.2,.75,.2,1) both; }
