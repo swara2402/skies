@@ -85,6 +85,7 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         @keyframes c3Particle { 0% { opacity:0; transform:translate(0,0) scale(.4) } 35% { opacity:1 } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.6) } }
         @keyframes c3OrbPulse { 0%,100% { scale:1; opacity:.72 } 50% { scale:1.1; opacity:1 } }
         @keyframes c3Entry { from { opacity:0; transform:translateY(14px); filter:blur(8px) } to { opacity:1; transform:translateY(0); filter:blur(0) } }
+        @keyframes c3Intro { 0% { opacity:0; transform:translateY(10px) scale(.96); filter:blur(10px) } 65% { opacity:1; filter:blur(0) } 100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0) } }
         @keyframes c3Core { 0% { opacity:0; transform:scale(.6); filter:blur(35px) } 55% { opacity:1; filter:blur(12px) } 100% { opacity:1; transform:scale(1); filter:blur(0) } }
         .c3-star { animation:c3Twinkle 3s ease-in-out infinite }
         .c3-float { animation:c3Float 6s ease-in-out infinite }
@@ -122,6 +123,9 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-reveal .c3-mist { opacity:.78; }
         
         .c3-point { animation:c3Text .65s cubic-bezier(.2,.75,.2,1) both; }
+        .c3-heading { animation:c3Intro 1.25s cubic-bezier(.2,.75,.2,1) both; }
+        .c3-panel { animation:c3Entry 1s .38s both; }
+        .c3-cosmic-gif { clip-path:circle(50% at 50% 50%); }
         @media(max-height:700px) {
           .c3-heading { margin-bottom:10px!important; }
           .c3-point-text { font-size:clamp(9px,1.45vh,13px)!important; line-height:1.25!important; }
@@ -164,12 +168,10 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
                     <div key={index} className="c3-point rounded-xl border border-blue-200/10 bg-[rgba(255,255,255,.025)] px-2 py-2 sm:px-3 sm:py-2.5" style={{ animationDelay:`${index * 100}ms` }}>
-                      <div className="mb-1 text-[8px] tracking-[.18em] text-blue-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
-                      <p className="c3-point-text font-serif text-[11px] leading-snug text-blue-50 sm:text-base">{point.him}</p>
+                      <span className="sr-only">Point {index + 1}. </span><p className="c3-point-text font-serif text-[11px] leading-snug text-blue-50 sm:text-base">{point.him}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 shrink-0 text-[8px] text-blue-100/40 sm:text-[10px]">His way of seeing the world</p>
               </article>
 
               <article className="c3-side c3-side-right c3-card c3-glass flex min-h-0 flex-col rounded-[20px] p-2.5 text-center sm:rounded-[30px] sm:p-5">
@@ -179,12 +181,10 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
                     <div key={index} className="c3-point rounded-xl border border-pink-200/10 bg-[rgba(255,255,255,.025)] px-2 py-2 sm:px-3 sm:py-2.5" style={{ animationDelay:`${index * 100 + 110}ms` }}>
-                      <div className="mb-1 text-[8px] tracking-[.18em] text-pink-200/55">POINT {String(index + 1).padStart(2, '0')}</div>
-                      <p className="c3-point-text font-serif text-[11px] leading-snug text-pink-50 sm:text-base">{point.her}</p>
+                      <span className="sr-only">Point {index + 1}. </span><p className="c3-point-text font-serif text-[11px] leading-snug text-pink-50 sm:text-base">{point.her}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 shrink-0 text-[8px] text-pink-100/40 sm:text-[10px]">Her way of seeing the world</p>
               </article>
             </div>
 
@@ -204,18 +204,11 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
                 <div className="c3-final-copy mx-auto w-full max-w-3xl px-2 pb-8 pt-0 text-center">
                   <p className="mb-3 text-[9px] tracking-[.25em] text-fuchsia-200/70">TWO WORLDS · ONE STORY</p>
                   <h2 className="c3-title mb-4 text-4xl text-white sm:text-6xl">Not the same. <span className="bg-gradient-to-r from-[#f5b6d8] via-[#e5c7ff] to-[#a9bdff] bg-clip-text text-transparent">In sync.</span></h2>
-                  <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-white/65">
-                    We balance each other in the ways that matter — not because everything is effortless, but because there is care, trust, honesty and a willingness to understand.
+                  <p className="c3-blend-line mx-auto mb-3 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg" style={{ animationDelay:'650ms' }}>
+                    Different rhythms. The same intention.
                   </p>
-                  <div className="mx-auto max-w-2xl space-y-4 text-left">
-                    {pairs.map((point, index) => (
-                      <p key={index} className="c3-blend-line border-b border-white/[.08] pb-4 text-sm leading-relaxed text-white/85" style={{ animationDelay: `${index * 140 + 450}ms` }}>
-                        {point.blend}
-                      </p>
-                    ))}
-                  </div>
-                  <p className="mt-7 text-center font-serif text-lg italic text-fuchsia-100/85">
-                    Two different ways of loving. One shared choice to keep showing up.
+                  <p className="c3-blend-line mx-auto max-w-xl font-serif text-lg italic text-fuchsia-100/85 sm:text-xl" style={{ animationDelay:'850ms' }}>
+                    A little patience. A little reassurance. Both choosing to understand.
                   </p>
                   <div className="mt-8 text-center">
                     <button type="button" onClick={onReturnToRoad} className="cursor-pointer select-none inline-flex items-center gap-2 rounded-full border border-fuchsia-100/25 bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 px-5 py-2.5 text-[10px] font-semibold tracking-wide text-white transition hover:scale-[1.02]">
