@@ -15,7 +15,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ArcticRoadScene } from './components/ArcticRoadScene';
-import { BMWShowroomScene } from './components/BMWShowroomScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
 import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
@@ -316,16 +315,30 @@ export default function App() {
                     78% { opacity: .28; }
                     100% { transform: translate3d(12%, -7%, 0); opacity: 0; }
                   }
+                  @keyframes skies-snow-fall {
+                    0% { transform: translate3d(0,-8vh,0); opacity: 0; }
+                    12% { opacity: .68; }
+                    88% { opacity: .42; }
+                    100% { transform: translate3d(-3vw,108vh,0); opacity: 0; }
+                  }
+                  @keyframes skies-aurora-breathe {
+                    0%,100% { opacity: .28; transform: translate3d(-1.5%,0,0) scale(1); }
+                    50% { opacity: .52; transform: translate3d(1.5%,-1%,0) scale(1.04); }
+                  }
                   @keyframes skies-reflection {
+
                     0% { transform: translateX(-115%) skewX(-18deg); opacity: 0; }
                     18% { opacity: .16; }
                     62% { opacity: .11; }
                     100% { transform: translateX(145%) skewX(-18deg); opacity: 0; }
                   }
                   @media (prefers-reduced-motion: reduce) {
-                    .skies-mist, .skies-reflection { animation: none !important; }
+                    .skies-mist, .skies-reflection, .skies-snow, .skies-aurora { animation: none !important; }
                   }
                 `}</style>
+                {/* Quiet, natural motion in the night sky — the car itself stays still. */}
+                <div aria-hidden="true" className="skies-aurora pointer-events-none absolute -top-[24%] right-[-8%] h-[78%] w-[78%] rounded-full bg-[radial-gradient(ellipse,rgba(115,161,190,.16),rgba(105,133,173,.07)_38%,transparent_72%)] blur-3xl" style={{ animation: reducedMotion ? "none" : "skies-aurora-breathe 18s ease-in-out infinite" }} />
+                <div aria-hidden="true" className="skies-snow pointer-events-none absolute inset-0 z-[4] opacity-70" style={{ backgroundImage: "radial-gradient(1.2px 1.2px at 7% 13%,rgba(239,246,255,.8) 50%,transparent 100%),radial-gradient(1px 1px at 19% 62%,rgba(221,235,255,.7) 50%,transparent 100%),radial-gradient(1.5px 1.5px at 38% 31%,rgba(245,249,255,.75) 50%,transparent 100%),radial-gradient(1px 1px at 58% 77%,rgba(225,237,255,.65) 50%,transparent 100%),radial-gradient(1.2px 1.2px at 74% 21%,rgba(244,248,255,.8) 50%,transparent 100%),radial-gradient(1px 1px at 91% 53%,rgba(223,236,255,.65) 50%,transparent 100%)", backgroundSize: "310px 260px", animation: reducedMotion ? "none" : "skies-snow-fall 24s linear infinite" }} />
                 {/* Deep alpine-night atmosphere */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_43%,rgba(96,130,170,.32),transparent_39%),radial-gradient(ellipse_at_20%_75%,rgba(68,91,137,.2),transparent_42%),linear-gradient(112deg,#080e1c_0%,#101d31_48%,#040812_100%)]" />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
@@ -339,9 +352,27 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[27%] hidden h-[48vw] max-h-[560px] w-[48vw] max-w-[560px] rounded-full border border-[#b9c9e2]/[.09] sm:block" />
                 <div aria-hidden="true" className="pointer-events-none absolute right-[13%] top-[34%] hidden h-[36vw] max-h-[420px] w-[36vw] max-w-[420px] rounded-full border border-[#b9c9e2]/[.06] sm:block" />
 
-                {/* Live 3D BMW showroom: the actual G90 M5 model, not a flat hero image. */}
-                <div className="pointer-events-none absolute bottom-[3%] right-[-10%] z-[2] h-[54%] w-[116%] sm:bottom-[5%] sm:right-[-1%] sm:h-[82%] sm:w-[72%] lg:right-[0%] lg:w-[70%]">
-                  <BMWShowroomScene />
+                {/* Keep the real BMW hero image still; let the alpine atmosphere move around it. */}
+                <div className="pointer-events-none absolute bottom-[5%] right-[-12%] z-[2] flex h-[42%] w-[112%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
+                  <div
+                    className="relative h-full w-full"
+                    style={{
+                      transform: `translate3d(${heroPointer.x * 5}px, ${heroPointer.y * -3}px, 0) scale(1.015)`,
+                      transition: "transform 900ms cubic-bezier(.2,.8,.2,1)",
+                      willChange: "transform",
+                    }}
+                  >
+                    <img
+                      src={`${import.meta.env.BASE_URL}bmw.webp`}
+                      alt="BMW M5"
+                      fetchPriority="high"
+                      draggable={false}
+                      className="h-full w-full object-contain object-bottom drop-shadow-[0_34px_46px_rgba(0,0,0,.72)]"
+                    />
+                    <div aria-hidden="true" className="skies-reflection absolute inset-[12%_5%_8%] overflow-hidden opacity-70" style={{ maskImage: "linear-gradient(105deg, transparent 5%, black 30%, black 70%, transparent 95%)" }}>
+                      <div className="skies-reflection absolute -left-[30%] top-0 h-full w-[34%] bg-gradient-to-r from-transparent via-[#dceaff]/65 to-transparent blur-xl" style={{ animation: reducedMotion ? "none" : "skies-reflection 14s ease-in-out infinite" }} />
+                    </div>
+                  </div>
                 </div>
                 <div aria-hidden="true" className="skies-mist pointer-events-none absolute bottom-[18%] right-[-8%] z-[3] h-[19%] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#b8cce8]/[.12] to-transparent blur-2xl" style={{ animation: reducedMotion ? "none" : "skies-mist-drift 19s ease-in-out infinite alternate" }} />
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[8%] right-[9%] z-[2] h-[10%] w-[52%] rounded-[50%] bg-[#9ebde5]/[.13] blur-[34px]" />
