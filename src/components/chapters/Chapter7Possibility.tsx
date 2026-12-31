@@ -175,32 +175,30 @@ export function Chapter7Possibility({
             <p className="mt-1 text-[10px] tracking-[0.16em] uppercase text-[#c6c3e2]/65">A little song from my heart</p>
             <p className="mt-4 text-xs leading-[1.9] text-[#eee8dc]">
               We drove through nights, we chased the moon,<br />
-              I never thought we'd end so soon.<br />
-              And even when the skies turned grey,<br />
-              You're still my favourite yesterday.
+              And made our memories beneath its glow.<br />
+              Even when the skies turned grey,<br />
+              I'm grateful for the light you brought my way.
             </p>
             <div className="my-3 text-[#d8c49a]/65">♡</div>
             <p className="text-xs leading-[1.9] text-[#eee8dc]">
-              If there's a road that leads to you,<br />
-              I'd drive beneath a sky of blue.<br />
               No perfect words, no grand goodbye,<br />
-              Just one more chance beneath the sky.<br />
+              Just a quiet wish beneath the sky.<br />
               And if you look up tonight,<br />
-              I'm somewhere wishing on the same starlight.
+              I hope the stars make you smile.
             </p>
             <div className="my-3 text-[#d8c49a]/65">♡</div>
             <p className="text-xs leading-[1.9] text-[#eee8dc]">
               I know we stumbled, I know we fell,<br />
-              There are a thousand things I'd tell.<br />
+              There are things I wish I'd handled well.<br />
               I can't undo the things I've done,<br />
-              But I'd still choose you, my favourite one.
+              But I can learn from where we've come.
             </p>
             <div className="my-3 text-[#d8c49a]/65">♡</div>
             <p className="text-xs leading-[1.9] text-[#eee8dc]">
-              Maybe someday, somewhere, somehow,<br />
-              We'll find our way beneath the stars again.<br />
-              Until then, when you see the moon,<br />
-              Just know I still think of you.
+              Wherever life may take us now,<br />
+              I hope it brings you reasons to smile.<br />
+              And when you look up at the moon,<br />
+              I hope it brings you peace for a while.
             </p>
             <button
               type="button"
