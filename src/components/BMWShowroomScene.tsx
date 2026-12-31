@@ -67,6 +67,7 @@ export function BMWShowroomScene() {
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.035;
+    floor.visible = false;
     scene.add(floor);
 
     const halo = new THREE.Mesh(
@@ -76,6 +77,7 @@ export function BMWShowroomScene() {
     halo.rotation.x = -Math.PI / 2;
     halo.position.set(4.4, 0.008, 0);
     halo.scale.set(1.55, 0.58, 1);
+    halo.visible = false;
     scene.add(halo);
 
     const ringMaterial = new THREE.MeshBasicMaterial({
@@ -88,6 +90,7 @@ export function BMWShowroomScene() {
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(4.4, 0.012, 0);
     ring.scale.set(1.55, 0.58, 1);
+    ring.visible = false;
     scene.add(ring);
 
     // Sparse floating glints add depth without turning the showroom into a particle demo.
