@@ -50,6 +50,7 @@ export default function App() {
   const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
   const [audioOn, setAudioOn] = useState<boolean>(false);
   const [showEpilogue, setShowEpilogue] = useState<boolean>(false);
+  const [heroPointer, setHeroPointer] = useState({ x: 0, y: 0 });
 
   // Parked landmarks get the clean view by default; the driver can reopen the dock.
   useEffect(() => {
@@ -295,7 +296,35 @@ export default function App() {
           {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
             <div className="absolute inset-0 z-30 overflow-hidden bg-[#030611]">
-              <section className="relative isolate h-full min-h-0 w-full overflow-hidden bg-[#050a16]">
+              <section
+                className="relative isolate h-full min-h-0 w-full overflow-hidden bg-[#050a16]"
+                onPointerMove={(event) => {
+                  if (reducedMotion || event.pointerType === 'touch') return;
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  setHeroPointer({
+                    x: ((event.clientX - bounds.left) / bounds.width - 0.5) * 2,
+                    y: ((event.clientY - bounds.top) / bounds.height - 0.5) * 2,
+                  });
+                }}
+                onPointerLeave={() => setHeroPointer({ x: 0, y: 0 })}
+              >
+                <style>{`
+                  @keyframes skies-mist-drift {
+                    0% { transform: translate3d(-8%, 0, 0); opacity: 0; }
+                    18% { opacity: .48; }
+                    78% { opacity: .28; }
+                    100% { transform: translate3d(12%, -7%, 0); opacity: 0; }
+                  }
+                  @keyframes skies-reflection {
+                    0% { transform: translateX(-115%) skewX(-18deg); opacity: 0; }
+                    18% { opacity: .16; }
+                    62% { opacity: .11; }
+                    100% { transform: translateX(145%) skewX(-18deg); opacity: 0; }
+                  }
+                  @media (prefers-reduced-motion: reduce) {
+                    .skies-mist, .skies-reflection { animation: none !important; }
+                  }
+                `}</style>
                 {/* Deep alpine-night atmosphere */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_43%,rgba(96,130,170,.32),transparent_39%),radial-gradient(ellipse_at_20%_75%,rgba(68,91,137,.2),transparent_42%),linear-gradient(112deg,#080e1c_0%,#101d31_48%,#040812_100%)]" />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
@@ -305,20 +334,34 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[9%] right-[5%] h-[2px] w-[66%] bg-gradient-to-r from-transparent via-[#a9c7ed]/40 to-transparent blur-[2px]" />
 
                 {/* Oversized model lettering sits behind the real car */}
-                <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-[2%] hidden select-none font-display text-[clamp(190px,27vw,430px)] font-medium leading-none tracking-[-.11em] text-[#c2d2e8]/[.11] sm:block">M5</div>
+                <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-[2%] hidden select-none font-display text-[clamp(190px,27vw,430px)] font-medium leading-none tracking-[-.11em] text-[#c2d2e8]/[.11] sm:block" style={{ transform: `translate3d(${heroPointer.x * -9}px, ${heroPointer.y * -6}px, 0)`, transition: "transform 700ms cubic-bezier(.2,.8,.2,1)" }}>M5</div>
                 <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[27%] hidden h-[48vw] max-h-[560px] w-[48vw] max-w-[560px] rounded-full border border-[#b9c9e2]/[.09] sm:block" />
                 <div aria-hidden="true" className="pointer-events-none absolute right-[13%] top-[34%] hidden h-[36vw] max-h-[420px] w-[36vw] max-w-[420px] rounded-full border border-[#b9c9e2]/[.06] sm:block" />
 
                 {/* Keep the exact BMW hero asset and its right-side placement */}
                 <div className="pointer-events-none absolute bottom-[5%] right-[-12%] z-[2] flex h-[42%] w-[112%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
-                  <img
-                    src={`${import.meta.env.BASE_URL}bmw.webp`}
-                    alt="BMW M5"
-                    fetchPriority="high"
-                    draggable={false}
-                    className="h-full w-full object-contain object-bottom drop-shadow-[0_34px_46px_rgba(0,0,0,.72)]"
-                  />
+                  <div
+                    className="relative h-full w-full"
+                    style={{
+                      transform: `perspective(1100px) rotateY(${heroPointer.x * -2.2}deg) rotateX(${heroPointer.y * 1.1}deg) translate3d(${heroPointer.x * 7}px, ${heroPointer.y * -4}px, 0)`,
+                      transition: "transform 650ms cubic-bezier(.2,.8,.2,1)",
+                      willChange: "transform",
+                    }}
+                  >
+                    <img
+                      src={`${import.meta.env.BASE_URL}bmw.webp`}
+                      alt="BMW M5"
+                      fetchPriority="high"
+                      draggable={false}
+                      className="h-full w-full object-contain object-bottom drop-shadow-[0_34px_46px_rgba(0,0,0,.72)]"
+                    />
+                    <div aria-hidden="true" className="skies-reflection absolute inset-[12%_5%_8%] overflow-hidden opacity-70" style={{ maskImage: "linear-gradient(105deg, transparent 5%, black 30%, black 70%, transparent 95%)" }}>
+                      <div className="skies-reflection absolute -left-[30%] top-0 h-full w-[34%] bg-gradient-to-r from-transparent via-[#dceaff]/65 to-transparent blur-xl" style={{ animation: reducedMotion ? "none" : "skies-reflection 11s ease-in-out infinite" }} />
+                    </div>
+                  </div>
                 </div>
+                <div aria-hidden="true" className="skies-mist pointer-events-none absolute bottom-[18%] right-[-8%] z-[3] h-[19%] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#b8cce8]/[.12] to-transparent blur-2xl" style={{ animation: reducedMotion ? "none" : "skies-mist-drift 19s ease-in-out infinite alternate" }} />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-[8%] right-[9%] z-[2] h-[10%] w-[52%] rounded-[50%] bg-[#9ebde5]/[.13] blur-[34px]" />
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#a9c9ef]/25 blur-3xl" />
 
                 {/* More intentional editorial welcome */}
