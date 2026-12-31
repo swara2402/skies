@@ -168,8 +168,9 @@ export function ArcticRoadScene({
 
     const world = buildArcticWorld(scene, renderer.capabilities.getMaxAnisotropy());
 
-    // Keep the complete procedural Three.js world visible. The BMW GLB replaces
-    // the procedural car when it loads; the world and its driving logic stay live.
+    // Keep the 3D environment visible, but hide the procedural placeholder car
+    // until the supplied matte-black BMW G90 M5 GLB has loaded successfully.
+    world.car.root.visible = false;
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
