@@ -121,13 +121,13 @@ async function main() {
   await cdp('Network.enable');
 
   await cdp('Page.navigate', { url: 'http://127.0.0.1:3000/' });
-  await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.includes('START OUR JOURNEY'))`), 'landing page');
+  await waitFor(() => evaluate(`[...document.querySelectorAll('button')].some(b => b.innerText.toLowerCase().includes('start the journey'))`), 'landing page');
   await checkViewport(390, 844, true);
   await checkViewport(375, 812, true);
   await checkViewport(812, 375, true);
   await checkViewport(844, 390, true);
   await checkViewport(390, 844, true);
-  await clickButtonByText('START OUR JOURNEY');
+  await clickButtonByText('Start the journey');
   await waitFor(() => evaluate(`document.querySelector('canvas') !== null && !!document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]')`), '3D road and driving controls', 30000);
   console.log('PASS landing page -> 3D road');
 
