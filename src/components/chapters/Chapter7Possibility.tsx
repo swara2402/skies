@@ -524,6 +524,21 @@ export function Chapter7Possibility({
           </div>
         )}
       </div>
+
+      {/* Always-visible route to the real final memory page once the letter is open. */}
+      {isReading && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] flex justify-center px-4">
+          <button
+            type="button"
+            onClick={onContinueToEpilogue}
+            aria-label="Turn to Chapter Eight, A Few More Memories"
+            className="pointer-events-auto group inline-flex min-h-12 items-center gap-3 rounded-full border border-[#f0d9c3]/65 bg-[linear-gradient(135deg,#fff1e3_0%,#ead2c4_55%,#c7a9a5_100%)] px-6 py-3 text-[10px] font-bold uppercase tracking-[.17em] text-[#211923] shadow-[0_12px_42px_rgba(0,0,0,.48),0_0_32px_rgba(230,190,174,.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_52px_rgba(0,0,0,.52),0_0_42px_rgba(230,190,174,.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f5e8dd]"
+          >
+            <span>One last page · More memories</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
