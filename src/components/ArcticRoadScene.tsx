@@ -126,10 +126,10 @@ export function ArcticRoadScene({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070b16);
+    scene.background = new THREE.Color(0x050a17);
     // A deeper blue-black distance haze gives the alpine road the same layered,
     // aurora-lit atmosphere as the reference drive screen without hiding the 3D road.
-    scene.fog = new THREE.FogExp2(0x0b1425, 0.0039);
+    scene.fog = new THREE.FogExp2(0x101d34, 0.0028);
 
     // Mandatory procedural studio environment reflection for metallic car finish
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -140,10 +140,10 @@ export function ArcticRoadScene({
     roomEnv.dispose();
 
     // Balanced warm/cool three-point outdoor lighting rig
-    const hemiLight = new THREE.HemisphereLight(0x344b7a, 0x080d1c, 0.62);
+    const hemiLight = new THREE.HemisphereLight(0x526f9d, 0x101a2b, 0.78);
     scene.add(hemiLight);
 
-    const moonKeyLight = new THREE.DirectionalLight(0xb9ccf2, 1.18);
+    const moonKeyLight = new THREE.DirectionalLight(0xd0ddf5, 1.42);
     moonKeyLight.position.set(45, 72, -160);
     moonKeyLight.castShadow = !isSoftwareGl;
     moonKeyLight.shadow.mapSize.set(1024, 1024);
@@ -157,7 +157,7 @@ export function ArcticRoadScene({
     moonKeyLight.shadow.normalBias = 0.02;
     scene.add(moonKeyLight);
 
-    const auroraRimLight = new THREE.DirectionalLight(0x62d9c2, 0.48);
+    const auroraRimLight = new THREE.DirectionalLight(0x70e5d0, 0.62);
     auroraRimLight.position.set(-55, 38, -280);
     scene.add(auroraRimLight);
 
