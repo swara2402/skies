@@ -196,8 +196,8 @@ export function BMWShowroomScene() {
 
     const tick = () => {
       if (disposed) return;
-      const elapsed = clock.getElapsedTime();
       const delta = Math.min(clock.getDelta(), 0.04);
+      const elapsed = clock.elapsedTime;
       smoothX += (pointerX - smoothX) * Math.min(1, delta * 2.1);
       smoothY += (pointerY - smoothY) * Math.min(1, delta * 2.1);
       if (model) {
