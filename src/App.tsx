@@ -360,7 +360,7 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070d1b]/65 via-[#0b1424]/[.12] to-[#02050c]/20" />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-[#02050c]/95 via-[#050a15]/35 to-transparent" />
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[12%] right-[7%] h-[7%] w-[58%] rounded-[50%] bg-[#9db9df]/25 blur-3xl" />
-                <div className="skies-bg-drift pointer-events-none absolute right-[-2%] top-[12%] z-[3] h-[72%] w-[70%] sm:right-[1%] sm:top-[12%] sm:h-[76%] sm:w-[68%]" style={{ animation: reducedMotion ? "none" : "skies-bg-drift 20s ease-in-out infinite alternate", transform: `translate3d(${heroPointer.x * -5}px, ${heroPointer.y * -3}px, 0)` }}>
+                <div className="skies-bg-drift pointer-events-none absolute right-[-22%] top-[16%] z-[3] h-[64%] w-[112%] sm:right-[-8%] sm:top-[5%] sm:h-[88%] sm:w-[82%]" style={{ animation: reducedMotion ? "none" : "skies-bg-drift 20s ease-in-out infinite alternate", transform: `translate3d(${heroPointer.x * -5}px, ${heroPointer.y * -3}px, 0)` }}>
                   <BMWShowroomScene />
                 </div>
                 {/* Oversized model lettering sits behind the real car */}
