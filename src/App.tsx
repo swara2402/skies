@@ -274,7 +274,7 @@ export default function App() {
           />
 
           {/* Subtle Top Wordmark & Quick Utility Bar (no backdrop-filter over WebGL!) */}
-          <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-5">
+          {!introVisible && <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-5">
             <div className="pointer-events-auto flex items-center gap-3">
               <span className="font-display text-2xl sm:text-[26px] font-medium tracking-[0.06em] text-[#f2f6ff]">
                 Skies
@@ -291,7 +291,7 @@ export default function App() {
                 {audioOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
               </button>
             </div>
-          </header>
+          </header>}
 
           {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
@@ -383,29 +383,32 @@ export default function App() {
                     <p className="text-[9px] font-semibold uppercase tracking-[.34em] text-[#dce8fa]/85 sm:text-[10px]">A New Year · A New Drive</p>
                     <span aria-hidden="true" className="text-[10px] text-[#b7c9e6]">✦</span>
                   </div>
-                  <p className="mb-2 text-[9px] font-medium uppercase tracking-[.38em] text-[#9eafc9] sm:text-[10px]">A little journey made for you</p>
-                  <h1 className="font-display text-[clamp(64px,14vw,86px)] font-medium leading-[.78] tracking-[-.065em] text-[#fbf8f1] drop-shadow-[0_12px_38px_rgba(0,0,0,.5)] sm:text-[clamp(92px,8.8vw,132px)]">Skies<span className="text-[#b8c8e1]">.</span></h1>
-                  <p className="mt-5 max-w-[420px] font-display text-lg italic leading-snug text-[#e1e7f1]/90 sm:mt-7 sm:text-[27px]">For every little moment that made the journey ours.</p>
+                  <p className="mb-2 text-[9px] font-medium uppercase tracking-[.34em] text-[#aeb8ca] sm:text-[10px]">A little journey made for you</p>
+                  <h1 className="font-display text-[clamp(64px,14vw,86px)] font-medium leading-[.78] tracking-[-.065em] text-[#f2f3f8] drop-shadow-[0_12px_38px_rgba(0,0,0,.5)] sm:text-[clamp(92px,8.8vw,112px)]">Skies<span className="text-[#c8d0df]">.</span></h1>
+                  <p className="mt-5 max-w-[420px] font-display text-lg italic leading-snug text-[#d8dbe4]/90 sm:mt-7 sm:text-[27px]">For every little moment that made<br className="hidden sm:block" /> the journey ours.</p>
                   <div className="mt-6 flex items-center gap-3 sm:mt-9">
                     <span className="h-px w-12 bg-gradient-to-r from-[#d8e4f4]/70 to-transparent" />
-                    <span className="text-[9px] font-medium uppercase tracking-[.3em] text-[#b7c7df]/75">Seven chapters · One last page · Endless skies</span>
+                    <span className="text-[9px] font-medium uppercase tracking-[.25em] text-[#aeb8ca]/80">Seven chapters · One story · Endless skies</span>
                   </div>
                   <button
                     type="button"
                     onClick={handleBeginJourney}
-                    className="pointer-events-auto group mt-8 inline-flex items-center gap-7 rounded-full border border-[#f3d9bd]/75 bg-gradient-to-b from-[#fff3e7] via-[#ead6c4] to-[#c9b5aa] px-7 py-4 text-[10px] font-bold uppercase tracking-[.2em] text-[#211923] shadow-[0_12px_42px_rgba(226,185,170,.24),0_0_34px_rgba(231,192,183,.12)] transition-all duration-500 hover:scale-[1.045] hover:shadow-[0_18px_58px_rgba(226,185,170,.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-9 sm:py-[18px]"
+                    className="pointer-events-auto group mt-8 inline-flex items-center gap-7 rounded-full border border-white/[.08] bg-[#1b1e2b]/95 px-8 py-4 text-[10px] font-semibold uppercase tracking-[.22em] text-[#e7e9f0] shadow-[0_12px_42px_rgba(0,0,0,.28)] transition-all duration-500 hover:scale-[1.035] hover:bg-[#252938] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-9 sm:py-[18px]"
                   >
                     <span>Start the journey</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                   </button>
-                  <p className="mt-5 text-[8px] font-medium uppercase tracking-[.28em] text-[#aebdd3]/55 sm:mt-7 sm:text-[9px]">BMW G90 · M5 · Matte Black</p>
+                  <p className="mt-5 text-[8px] font-medium uppercase tracking-[.28em] text-[#aeb8ca]/70 sm:mt-4 sm:text-[9px]">BMW G90 · M5 · Matte Black</p>
                 </div>
 
-                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 hidden -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[8px] font-medium uppercase tracking-[.32em] text-[#c2cde0]/65 sm:flex sm:text-[9px]">
-                  <span className="h-px w-8 bg-[#c2cde0]/30" />
-                  Some journeys are worth taking slowly
-                  <span className="h-px w-8 bg-[#c2cde0]/30" />
+                <div className="pointer-events-none absolute inset-x-[9.8%] bottom-[8.8%] z-10 hidden items-center justify-between text-[8px] font-medium uppercase tracking-[.25em] text-[#c2cde0]/65 sm:flex sm:text-[9px]">
+                  <div className="flex items-center gap-5"><span>4.4L V8 Twin-Turbo</span><i className="h-1 w-1 rounded-full bg-white/35" /><span>717 HP</span><i className="h-1 w-1 rounded-full bg-white/35" /><span>0–60 3.4s</span></div>
+                  <span className="rounded-full border border-white/10 bg-[#111827]/55 px-4 py-1 tracking-[.22em]">◦ Mode · Stealth</span>
                 </div>
+                <div className="pointer-events-none absolute bottom-[3.2%] left-1/2 z-10 hidden -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[8px] font-medium uppercase tracking-[.3em] text-[#c2cde0]/65 sm:flex sm:text-[9px]">
+                  <span className="h-px w-8 bg-[#c2cde0]/30" />Some journeys are worth taking slowly<span className="h-px w-8 bg-[#c2cde0]/30" />
+                </div>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[6.2%] z-[8] hidden h-px bg-white/[.08] sm:block" />
               </section>
             </div>
           )}
