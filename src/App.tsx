@@ -417,11 +417,11 @@ export default function App() {
                   The end of the road
                   <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#e7d5c9]/55" />
                 </div>
-                <h2 className="font-display text-4xl italic leading-tight text-[#fff7ef] drop-shadow-[0_4px_24px_rgba(0,0,0,.8)] sm:text-6xl">Some memories are worth<br className="hidden sm:block" /> taking home.</h2>
-                <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#e4dce5]/85 sm:text-sm">You made it to the end of the road. A few more little moments are waiting here.</p>
+                <h2 className="font-display text-4xl italic leading-tight text-[#fff7ef] drop-shadow-[0_4px_24px_rgba(0,0,0,.8)] sm:text-6xl">A little hope<br className="hidden sm:block" /> to carry forward.</h2>
+                <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#e4dce5]/85 sm:text-sm">You made it to the end of the road. Something I made with a little hope is waiting here.</p>
                 <button type="button" onClick={() => { audioEngine.playSoftChime(784); setShowEpilogue(true); setActiveChapter(7); setJourneyPhase('reading'); }}
                   className="group mt-6 inline-flex min-h-12 items-center gap-3 rounded-full border border-[#f0d9c3]/65 bg-[linear-gradient(135deg,#fff1e3_0%,#ead2c4_55%,#c7a9a5_100%)] px-7 py-3 text-[10px] font-bold uppercase tracking-[.18em] text-[#211923] shadow-[0_12px_42px_rgba(0,0,0,.5),0_0_32px_rgba(230,190,174,.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_52px_rgba(0,0,0,.52),0_0_42px_rgba(230,190,174,.28)]">
-                  <span>Discover the last memories</span><ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                  <span>Discover Hope</span><ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </button>
               </div>
             </div>
