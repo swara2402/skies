@@ -8,9 +8,12 @@ interface Chapter8EpilogueProps {
   onToggleAudio: () => void;
 }
 
-const memoryImages = Array.from({ length: 8 }, (_, index) =>
-  `memory8_pic${String(index).padStart(2, '0')}.jpg`,
-);
+const memoryImages = [
+  'memory8_pic1.png',
+  'memory8_pic2.png',
+  'memory8_pic3.png',
+  'memory8_pic4.png',
+];
 
 /**
  * A quiet epilogue after the seven road chapters. Images are progressive:
