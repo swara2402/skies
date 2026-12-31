@@ -126,8 +126,10 @@ export function ArcticRoadScene({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080c14);
-    scene.fog = new THREE.FogExp2(0x121a2b, 0.0047);
+    scene.background = new THREE.Color(0x070b16);
+    // A deeper blue-black distance haze gives the alpine road the same layered,
+    // aurora-lit atmosphere as the reference drive screen without hiding the 3D road.
+    scene.fog = new THREE.FogExp2(0x0b1425, 0.0039);
 
     // Mandatory procedural studio environment reflection for metallic car finish
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
