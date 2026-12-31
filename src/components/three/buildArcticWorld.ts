@@ -734,6 +734,7 @@ export function buildArcticWorld(
         const capMat = new THREE.MeshStandardMaterial({ color: snowColor, roughness: 0.96, metalness: 0.01, side: THREE.DoubleSide });
         const capMesh = new THREE.Mesh(cap, capMat);
         capMesh.position.set(side * 105, 0, depth);
+        capMesh.scale.x = side;
         scene.add(capMesh);
         disposables.geometries.push(cap);
         disposables.materials.push(capMat);
