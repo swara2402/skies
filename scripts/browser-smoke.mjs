@@ -71,11 +71,18 @@ async function checkViewport(width, height, mobile) {
 async function clickButtonByText(text) {
   await waitFor(() => evaluate(`(() => {
     const button = [...document.querySelectorAll('button,[role="button"]')]
-      .find((item) => (item.innerText || item.textContent || item.getAttribute('aria-label') || '').trim().toLowerCase().includes(${JSON.stringify(text).toLowerCase()}));
-    if (!button || button.disabled) return false;
+      .find((item) => {
+        const label = (item.innerText || item.textContent || item.getAttribute('aria-label') || '').trim().toLowerCase();
+        const style = getComputedStyle(item);
+        const rect = item.getBoundingClientRect();
+        return label.includes(${JSON.stringify(text.toLowerCase())}) &&
+          !item.disabled && style.display !== 'none' && style.visibility !== 'hidden' &&
+          Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+      });
+    if (!button) return false;
     button.click();
     return true;
-  })()`), `enabled button: ${text}`, 10000);
+  })()`), `visible enabled button: ${text}`, 12000);
 }
 
 async function main() {
@@ -247,7 +254,10 @@ async function main() {
     await clickButtonByText('Return to Road');
     // Let the 810ms cinematic return complete before querying the remounted road UI.
     await sleep(1000);
-    await waitFor(() => evaluate(`!!document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]')`), `road HUD returns after chapter ${chapter}`, 20000);
+    await waitFor(() => evaluate(`(() => {
+      const button = document.querySelector('button[aria-label="Auto-Drive to the next unlocked stop"]');
+      return !!button && button.getBoundingClientRect().width > 0 && getComputedStyle(button).visibility !== 'hidden';
+    })()`), `visible road HUD returns after chapter ${chapter}`, 20000);
     const roadCanvas = await evaluate(`document.querySelectorAll('canvas').length`);
     if (!roadCanvas) {
       const state = await evaluate(`({ text: document.body.innerText.slice(0, 500), buttons: [...document.querySelectorAll('button')].map(b => b.innerText).slice(0, 12) })()`);
