@@ -127,10 +127,10 @@ export function ArcticRoadScene({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = null;
-    // A deeper blue-black distance haze gives the alpine road the same layered,
-    // aurora-lit atmosphere as the reference drive screen without hiding the 3D road.
-    scene.fog = null;
+    // The environment is rendered entirely in Three.js: sky dome, stars, moon,
+    // animated aurora, mountain ridges, forest, snow terrain and road.
+    scene.background = new THREE.Color(0x030612);
+    scene.fog = new THREE.FogExp2(0x101a2b, 0.00115);
 
     // Mandatory procedural studio environment reflection for metallic car finish
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -168,19 +168,8 @@ export function ArcticRoadScene({
 
     const world = buildArcticWorld(scene, renderer.capabilities.getMaxAnisotropy());
 
-    // The ui_new reference image is the complete alpine environment. Keep only
-    // the live Three.js BMW and lighting visible over that photographic plate.
-    // Road, mountains, trees, sky, aurora and destination meshes stay hidden;
-    // the world curve and stop metadata remain active for driving/parking logic.
-    scene.children.forEach((child) => {
-      if (child !== world.car.root && !(child instanceof THREE.Light)) {
-        child.visible = false;
-      }
-    });
-
-    // Do not display the procedural stand-in while the supplied BMW GLB loads.
-    // The road scene should show the real vehicle, never a second placeholder car.
-    world.car.root.visible = false;
+    // Keep the complete procedural Three.js world visible. The BMW GLB replaces
+    // the procedural car when it loads; the world and its driving logic stay live.
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
@@ -853,26 +842,9 @@ export function ArcticRoadScene({
     };
   }, []);
 
-  const driveBackground = (
-    <div className="absolute inset-0 z-0 overflow-hidden bg-[#07111f]" aria-hidden="true">
-      <img
-        src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/drive_m5_aurora_1798723129956.jpg"
-        alt=""
-        draggable={false}
-        className="drive-reference-background h-full w-full object-cover object-[50%_72%]"
-        onError={(event) => {
-          event.currentTarget.style.display = 'none';
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#06101d]/10 via-transparent to-[#050a16]/35" />
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(3, 8, 18, 0.28) 100%)' }} />
-    </div>
-  );
-
   if (webglFailed) {
     return (
-      <div className="absolute inset-0 overflow-hidden bg-[#07111f]">
-        {driveBackground}
+      <div className="absolute inset-0 overflow-hidden bg-[#030612]">
         <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
           <p className="font-display text-3xl text-[#eef4ff]">Skies</p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-[#b2c3e0]">
@@ -885,11 +857,7 @@ export function ArcticRoadScene({
 
   return (
     <div className="absolute inset-0 h-full w-full overflow-hidden" aria-label="Cinematic alpine drive scene">
-      {driveBackground}
-      {/* The reference artwork contains the rear-view BMW and the complete alpine road.
-          Keep the existing Three.js simulation mounted for its drive/stop state, but
-          don't paint its older procedural landscape over the supplied reference image. */}
-      <div ref={mountRef} className="absolute inset-0 z-10 h-full w-full" aria-hidden="true" />
+      <div ref={mountRef} className="absolute inset-0 z-0 h-full w-full" aria-hidden="true" />
     </div>
   );
 }
