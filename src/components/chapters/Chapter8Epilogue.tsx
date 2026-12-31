@@ -8,10 +8,10 @@ interface Chapter8EpilogueProps {
 }
 
 const memoryImages = [
-  { src: 'memory8_pic1.png', caption: 'A little moment worth keeping.' },
-  { src: 'memory8_pic2.png', caption: 'One of the many reasons to smile.' },
-  { src: 'memory8_pic3.png', caption: 'A memory from our little universe.' },
-  { src: 'memory8_pic4.png', caption: 'A year made of little moments.' },
+  { src: 'memory8_pic1.png', caption: 'A little moment that gave me hope.' },
+  { src: 'memory8_pic2.png', caption: 'A reason to keep believing in brighter days.' },
+  { src: 'memory8_pic3.png', caption: 'A little piece of what I hoped for.' },
+  { src: 'memory8_pic4.png', caption: 'A hope I wanted to leave with you.' },
 ];
 
 /** The true final page: four saved moments, then a gentle year-end note. */
@@ -23,7 +23,7 @@ export function Chapter8Epilogue({
   return (
     <section
       className="relative h-full w-full overflow-hidden bg-[#070a18] text-[#f3f0ff]"
-      aria-label="Chapter VIII: A Few More Memories"
+      aria-label="Chapter VIII: Hope"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0"
         style={{ background: 'radial-gradient(ellipse at 50% 4%,rgba(196,157,174,.19),transparent 38%),radial-gradient(ellipse at 12% 55%,rgba(74,113,174,.13),transparent 38%),radial-gradient(ellipse at 88% 78%,rgba(183,153,125,.10),transparent 36%),linear-gradient(180deg,#070a18 0%,#101326 54%,#080b18 100%)' }} />
@@ -34,14 +34,14 @@ export function Chapter8Epilogue({
 
       <div className="relative z-10 h-full overflow-y-auto quiet-scroll px-5 pb-20 pt-[calc(5.5rem+env(safe-area-inset-top))] sm:px-10 sm:pt-24">
         <header className="mx-auto max-w-3xl text-center animate-blur-in">
-          <p className="text-[10px] font-medium uppercase tracking-[.34em] text-[#dfc6c8]/80">Chapter VIII · The little things</p>
-          <h1 className="font-display mt-4 text-5xl font-medium leading-[.98] tracking-[-.045em] text-[#fbf8ff] sm:text-7xl">A Few More Memories<span className="text-[#d7b8b0]">.</span></h1>
+          <p className="text-[10px] font-medium uppercase tracking-[.34em] text-[#dfc6c8]/80">Chapter VIII · A little hope</p>
+          <h1 className="font-display mt-4 text-5xl font-medium leading-[.98] tracking-[-.045em] text-[#fbf8ff] sm:text-7xl">Hope<span className="text-[#d7b8b0]">.</span></h1>
           <p className="mx-auto mt-5 max-w-xl font-display text-lg italic leading-relaxed text-[#e5dce8]/85 sm:text-2xl">
-            Before the year slips away, a few more moments I wanted to leave here.
+            Something I made with a little hope, and a wish for all the good that may still lie ahead.
           </p>
           <div className="mx-auto mt-7 flex items-center justify-center gap-3 text-[9px] uppercase tracking-[.28em] text-[#cbb9c5]/55">
             <span className="h-px w-8 bg-[#d7b8b0]/35" />
-            Little pieces of 2026
+            A little hope for 2027
             <span className="h-px w-8 bg-[#d7b8b0]/35" />
           </div>
         </header>
@@ -71,7 +71,7 @@ export function Chapter8Epilogue({
           </div>
           <p className="text-[9px] font-medium uppercase tracking-[.34em] text-[#d8c2c7]/65">As 2026 comes to a close</p>
           <h2 className="font-display mt-4 text-3xl italic leading-tight text-[#fbf3ee] sm:text-5xl">
-            And just like that, another year becomes a memory.
+            And with a new year, a little hope begins.
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-sm leading-[2] text-[#d1cede]/82 sm:text-base">
             Thank you for being a part of some of my favourite moments of 2026. I hope you carry the good parts of this year with you, and that the next one brings you new places to see, things to be proud of, plenty of laughter, and a little more peace in all the right places.
