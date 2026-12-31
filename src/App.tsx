@@ -294,57 +294,63 @@ export default function App() {
 
           {/* Dedicated first-screen showroom landing page. */}
           {introVisible && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center overflow-hidden bg-[#030712]">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(35,55,82,.38),transparent_60%),linear-gradient(180deg,#050a16_0%,#020611_100%)]" />
-              <div className="pointer-events-none absolute inset-0 opacity-[.12]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)', backgroundSize: '86px 86px' }} />
+            <div className="absolute inset-0 z-30 overflow-hidden bg-[#030611]">
+              <section className="relative isolate h-full min-h-0 w-full overflow-hidden bg-[#050a16]">
+                {/* Deep alpine-night atmosphere */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_43%,rgba(96,130,170,.32),transparent_39%),radial-gradient(ellipse_at_20%_75%,rgba(68,91,137,.2),transparent_42%),linear-gradient(112deg,#080e1c_0%,#101d31_48%,#040812_100%)]" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-[12%] top-[-28%] h-[90%] w-[58%] rotate-[22deg] bg-gradient-to-b from-[#c7d9f4]/[.12] via-[#9bb5dc]/[.035] to-transparent blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-[36%] top-[-15%] h-[88%] w-[13%] rotate-[19deg] bg-gradient-to-b from-white/[.10] via-white/[.025] to-transparent blur-2xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-[#02050c] via-[#050a15]/80 to-transparent" />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-[9%] right-[5%] h-[2px] w-[66%] bg-gradient-to-r from-transparent via-[#a9c7ed]/40 to-transparent blur-[2px]" />
 
-              <section className="relative isolate h-full min-h-0 w-full overflow-hidden bg-[#07101f]">
-                {/* Cinematic night-sky showroom atmosphere */}
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_35%,rgba(104,137,169,.34),transparent_42%),radial-gradient(ellipse_at_46%_76%,rgba(72,102,132,.28),transparent_48%),linear-gradient(105deg,#081326_0%,#0b1a2c_48%,#050b18_100%)]" />
-                <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(ellipse_at_70%_18%,rgba(178,198,219,.18),transparent_28%),radial-gradient(ellipse_at_53%_42%,rgba(125,153,180,.13),transparent_35%)]" />
-                <div className="pointer-events-none absolute left-[34%] top-[-22%] h-[78%] w-[24%] rotate-[17deg] bg-gradient-to-b from-white/15 via-white/[.035] to-transparent blur-2xl" />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-[linear-gradient(180deg,transparent_0%,rgba(7,16,29,.32)_24%,rgba(3,8,17,.92)_100%)]" />
-                <div className="pointer-events-none absolute inset-x-[25%] bottom-[11%] h-[2px] bg-gradient-to-r from-transparent via-[#9fb8d4]/35 to-transparent blur-sm" />
+                {/* Oversized model lettering sits behind the real car */}
+                <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-[2%] hidden select-none font-display text-[clamp(190px,27vw,430px)] font-medium leading-none tracking-[-.11em] text-[#c2d2e8]/[.11] sm:block">M5</div>
+                <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[27%] hidden h-[48vw] max-h-[560px] w-[48vw] max-w-[560px] rounded-full border border-[#b9c9e2]/[.09] sm:block" />
+                <div aria-hidden="true" className="pointer-events-none absolute right-[13%] top-[34%] hidden h-[36vw] max-h-[420px] w-[36vw] max-w-[420px] rounded-full border border-[#b9c9e2]/[.06] sm:block" />
 
-                {/* Oversized model mark behind the car */}
-                <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[4%] hidden select-none font-display text-[clamp(170px,25vw,390px)] sm:block leading-none tracking-[-.09em] text-[#9eb0c5]/[.17]">M5</div>
-
-                {/* Keep the original static landing-page hero; the live BMW model belongs in the driving scene. */}
+                {/* Keep the exact BMW hero asset and its right-side placement */}
                 <div className="pointer-events-none absolute bottom-[5%] right-[-12%] z-[2] flex h-[42%] w-[112%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
                   <img
                     src={`${import.meta.env.BASE_URL}bmw.webp`}
                     alt="BMW M5"
                     fetchPriority="high"
                     draggable={false}
-                    className="h-full w-full object-contain object-bottom drop-shadow-[0_28px_32px_rgba(0,0,0,.58)]"
+                    className="h-full w-full object-contain object-bottom drop-shadow-[0_34px_46px_rgba(0,0,0,.72)]"
                   />
                 </div>
-                <div className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#9cb4cf]/20 blur-2xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#a9c9ef]/25 blur-3xl" />
 
-                {/* Editorial copy column */}
-                <div className="absolute left-[7%] top-[6%] z-10 w-[86%] max-w-[500px] animate-blur-in sm:left-[5.6%] sm:top-1/2 sm:w-[39%] sm:-translate-y-1/2 lg:left-[5.6%]">
-                  <div className="mb-3 flex items-center gap-3 sm:mb-5 sm:gap-4">
-                    <p className="text-[9px] font-semibold tracking-[.34em] text-[#dce4ee] sm:text-[10px]">A NEW YEAR&nbsp;&nbsp; A NEW DRIVE</p>
-                    <span aria-hidden="true" className="flex h-[8px] w-[42px] -skew-x-[28deg] overflow-hidden">
-                      <i className="w-1/3 bg-[#53a9df]" /><i className="w-1/3 bg-[#e9edf2]" /><i className="w-1/3 bg-[#d94b50]" />
-                    </span>
+                {/* More intentional editorial welcome */}
+                <div className="absolute left-[7%] top-[7%] z-10 w-[86%] max-w-[540px] animate-blur-in sm:left-[6.2%] sm:top-1/2 sm:w-[42%] sm:-translate-y-1/2 lg:left-[7.2%]">
+                  <div className="mb-5 flex items-center gap-3 sm:mb-7">
+                    <span className="h-px w-9 bg-[#c8d8ef]/70" />
+                    <p className="text-[9px] font-semibold uppercase tracking-[.34em] text-[#dce8fa]/85 sm:text-[10px]">A New Year · A New Drive</p>
+                    <span aria-hidden="true" className="text-[10px] text-[#b7c9e6]">✦</span>
                   </div>
-                  <h1 className="font-display text-[clamp(44px,12vw,58px)] font-medium leading-[.92] tracking-[-.045em] text-[#f5f5f4] drop-shadow-[0_8px_30px_rgba(0,0,0,.5)] sm:text-7xl lg:text-[clamp(76px,6vw,104px)]">Skies</h1>
-                  <p className="mt-2 max-w-[440px] font-display text-base italic leading-snug text-[#d5dce5] sm:mt-4 sm:text-2xl">One road. Seven little chapters. Our story.</p>
-                  <div className="mt-4 h-px w-20 bg-gradient-to-r from-[#c8d5e3]/65 to-transparent sm:mt-7" />
-                  <p className="mt-4 text-[9px] font-medium tracking-[.28em] text-[#c2ccda]/80 sm:mt-6 sm:text-[10px]">BMW G90 · M5</p>
-                  <p className="mt-1.5 text-[9px] tracking-[.2em] text-[#c2ccda]/78 sm:mt-2 sm:text-[10px]">MATTE BLACK · READY WHEN YOU ARE</p>
+                  <p className="mb-2 text-[9px] font-medium uppercase tracking-[.38em] text-[#9eafc9] sm:text-[10px]">A little journey made for you</p>
+                  <h1 className="font-display text-[clamp(64px,14vw,86px)] font-medium leading-[.78] tracking-[-.065em] text-[#fbf8f1] drop-shadow-[0_12px_38px_rgba(0,0,0,.5)] sm:text-[clamp(92px,8.8vw,132px)]">Skies<span className="text-[#b8c8e1]">.</span></h1>
+                  <p className="mt-5 max-w-[420px] font-display text-lg italic leading-snug text-[#e1e7f1]/90 sm:mt-7 sm:text-[27px]">For every little moment that made the journey ours.</p>
+                  <div className="mt-6 flex items-center gap-3 sm:mt-9">
+                    <span className="h-px w-12 bg-gradient-to-r from-[#d8e4f4]/70 to-transparent" />
+                    <span className="text-[9px] font-medium uppercase tracking-[.3em] text-[#b7c7df]/75">Seven chapters · One story · Endless skies</span>
+                  </div>
                   <button
                     type="button"
                     onClick={handleBeginJourney}
-                    className="pointer-events-auto mt-5 inline-flex items-center justify-center gap-4 rounded-full border border-white/75 bg-gradient-to-b from-[#fff] to-[#dce3eb] px-6 py-3.5 text-[10px] font-bold tracking-[.13em] text-[#182232] shadow-[0_8px_30px_rgba(207,222,239,.22)] transition-all duration-300 hover:scale-[1.035] hover:from-white hover:to-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-8 sm:px-8 sm:py-[17px]"
+                    className="pointer-events-auto group mt-8 inline-flex items-center gap-7 rounded-full border border-[#e6edf8]/55 bg-gradient-to-b from-[#f8f8f5] to-[#d7e0ec] px-7 py-4 text-[10px] font-bold uppercase tracking-[.18em] text-[#101a2b] shadow-[0_12px_42px_rgba(172,197,230,.22)] transition-all duration-500 hover:scale-[1.035] hover:shadow-[0_16px_54px_rgba(172,197,230,.34)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-9 sm:py-[18px]"
                   >
-                    <span>START OUR JOURNEY</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <span>Start the journey</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                   </button>
+                  <p className="mt-5 text-[8px] font-medium uppercase tracking-[.28em] text-[#aebdd3]/55 sm:mt-7 sm:text-[9px]">BMW G90 · M5 · Matte Black</p>
                 </div>
 
-                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap text-[8px] font-medium tracking-[.28em] text-[#b9c6d6]/70 sm:block sm:text-[9px]">SOME JOURNEYS ARE WORTH TAKING SLOWLY</div>
+                <div className="pointer-events-none absolute bottom-[4.5%] left-1/2 z-10 hidden -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[8px] font-medium uppercase tracking-[.32em] text-[#c2cde0]/65 sm:flex sm:text-[9px]">
+                  <span className="h-px w-8 bg-[#c2cde0]/30" />
+                  Some journeys are worth taking slowly
+                  <span className="h-px w-8 bg-[#c2cde0]/30" />
+                </div>
               </section>
             </div>
           )}
