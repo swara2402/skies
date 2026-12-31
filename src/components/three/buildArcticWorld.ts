@@ -72,6 +72,21 @@ function createRoadTexture(maxAnisotropy: number): THREE.CanvasTexture {
   ctx.fillStyle = rightTrack;
   ctx.fillRect(302, 0, 100, 1024);
 
+  // Thin broken wet-asphalt reflections: long low-contrast streaks catch the moon
+  // and the BMW lamps without turning the road into a mirror.
+  for (let i = 0; i < 150; i += 1) {
+    const x = THREE.MathUtils.randFloat(68, 444);
+    const y = Math.random() * 1024;
+    const width = THREE.MathUtils.randFloat(2, 18);
+    const alpha = THREE.MathUtils.randFloat(0.018, 0.075);
+    const streak = ctx.createLinearGradient(x, y, x + width, y + 26);
+    streak.addColorStop(0, `rgba(154,190,232,${alpha.toFixed(3)})`);
+    streak.addColorStop(0.5, `rgba(205,224,248,${(alpha * 0.55).toFixed(3)})`);
+    streak.addColorStop(1, 'rgba(154,190,232,0)');
+    ctx.fillStyle = streak;
+    ctx.fillRect(x, y, width, THREE.MathUtils.randFloat(12, 54));
+  }
+
   // Fine frosty surface noise
   for (let i = 0; i < 4200; i += 1) {
     const x = Math.random() * 512;
@@ -634,8 +649,8 @@ export function buildArcticWorld(
   const roadTex = createRoadTexture(maxAnisotropy);
   const roadMat = new THREE.MeshStandardMaterial({
     map: roadTex,
-    roughness: 0.36,
-    metalness: 0.22,
+    roughness: 0.2,
+    metalness: 0.34,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
@@ -655,9 +670,9 @@ export function buildArcticWorld(
 
   const tPos = terrainGeo.attributes.position as THREE.BufferAttribute;
   const tColors = new Float32Array(tPos.count * 3);
-  const colorLow = new THREE.Color(0x1b2d4c);
-  const colorSnow = new THREE.Color(0x526b94);
-  const colorPeak = new THREE.Color(0xb4c9e8);
+  const colorLow = new THREE.Color(0x263b58);
+  const colorSnow = new THREE.Color(0x91a9c8);
+  const colorPeak = new THREE.Color(0xe0eaf7);
   const tmpColor = new THREE.Color();
 
   for (let i = 0; i < tPos.count; i += 1) {
@@ -681,8 +696,8 @@ export function buildArcticWorld(
 
   const terrainMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.9,
-    metalness: 0.04,
+    roughness: 0.96,
+    metalness: 0.01,
   });
   disposables.geometries.push(terrainGeo);
   disposables.materials.push(terrainMat);
@@ -743,7 +758,7 @@ export function buildArcticWorld(
         cap.computeVertexNormals();
         const capMat = new THREE.MeshStandardMaterial({ color: snowColor, roughness: 0.96, metalness: 0.01, side: THREE.DoubleSide });
         const capMesh = new THREE.Mesh(cap, capMat);
-        capMesh.position.set(side * 105, 0, depth);
+        capMesh.position.set(side * 82, 0, depth);
         capMesh.scale.x = side;
         scene.add(capMesh);
         disposables.geometries.push(cap);
@@ -757,7 +772,7 @@ export function buildArcticWorld(
     geo.computeVertexNormals();
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0.02, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(side * 105, 0, depth);
+    mesh.position.set(side * 82, 0, depth);
     mesh.scale.x = side;
     mesh.frustumCulled = false;
     scene.add(mesh);
@@ -765,8 +780,8 @@ export function buildArcticWorld(
     disposables.materials.push(mat);
   };
   ([-1, 1] as const).forEach((side) => {
-    addMountainRidge(side, -185, 1.0, 1.0, 0x263b5b);
-    addMountainRidge(side, -390, 1.28, 1.24, 0x1b2c49);
+    addMountainRidge(side, -150, 1.12, 1.08, 0x344b6c);
+    addMountainRidge(side, -365, 1.34, 1.3, 0x253a5b);
   });
 
   // 4. Realistic multi-tiered snow-laden Arctic spruce forest & boulders
