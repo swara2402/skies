@@ -71,7 +71,7 @@ async function checkViewport(width, height, mobile) {
 async function clickButtonByText(text) {
   await waitFor(() => evaluate(`(() => {
     const button = [...document.querySelectorAll('button,[role="button"]')]
-      .find((item) => (item.innerText || item.textContent || item.getAttribute('aria-label') || '').trim().includes(${JSON.stringify(text)}));
+      .find((item) => (item.innerText || item.textContent || item.getAttribute('aria-label') || '').trim().toLowerCase().includes(${JSON.stringify(text).toLowerCase()}));
     if (!button || button.disabled) return false;
     button.click();
     return true;
