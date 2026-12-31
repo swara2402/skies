@@ -660,11 +660,6 @@ export default function App() {
         <Chapter7Possibility
           data={story.chapter7}
           onReturnToRoad={returnToRoad}
-          onContinueToEpilogue={() => {
-            audioEngine.playSoftChime(784);
-            setShowEpilogue(true);
-            setJourneyPhase('reading');
-          }}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
