@@ -842,22 +842,43 @@ export function ArcticRoadScene({
     };
   }, []);
 
+  const driveBackground = (
+    <div className="absolute inset-0 z-0 overflow-hidden bg-[#07111f]" aria-hidden="true">
+      <img
+        src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/drive_m5_aurora_1798723129956.jpg"
+        alt=""
+        draggable={false}
+        className="drive-reference-background h-full w-full object-cover object-[50%_72%]"
+        onError={(event) => {
+          event.currentTarget.style.display = 'none';
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#06101d]/10 via-transparent to-[#050a16]/35" />
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(3, 8, 18, 0.28) 100%)' }} />
+    </div>
+  );
+
   if (webglFailed) {
     return (
-      <div
-        className="absolute inset-0 flex flex-col items-center justify-center text-center px-6"
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 25%, rgba(107, 232, 200, 0.16), transparent 55%), linear-gradient(180deg, #040814 0%, #0b1938 60%, #070f22 100%)',
-        }}
-      >
-        <p className="font-display text-3xl text-[#eef4ff]">Skies</p>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-[#b2c3e0]">
-          3D graphics are unavailable in this browser. Use the chapter stops below to explore all seven destinations.
-        </p>
+      <div className="absolute inset-0 overflow-hidden bg-[#07111f]">
+        {driveBackground}
+        <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+          <p className="font-display text-3xl text-[#eef4ff]">Skies</p>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-[#b2c3e0]">
+            3D graphics are unavailable in this browser. Use the chapter stops below to explore all seven destinations.
+          </p>
+        </div>
       </div>
     );
   }
 
-  return <div ref={mountRef} className="absolute inset-0 h-full w-full" aria-label="Arctic highway 3D scene" />;
+  return (
+    <div className="absolute inset-0 h-full w-full overflow-hidden" aria-label="Cinematic alpine drive scene">
+      {driveBackground}
+      {/* The reference artwork contains the rear-view BMW and the complete alpine road.
+          Keep the existing Three.js simulation mounted for its drive/stop state, but
+          don't paint its older procedural landscape over the supplied reference image. */}
+      <div ref={mountRef} className="absolute inset-0 z-10 h-full w-full opacity-0" aria-hidden="true" />
+    </div>
+  );
 }
