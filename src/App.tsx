@@ -297,7 +297,7 @@ export default function App() {
           {introVisible && (
             <div className="absolute inset-0 z-30 overflow-hidden bg-[#030611]">
               <section
-                className="relative isolate h-full min-h-0 w-full overflow-hidden bg-[#050a16]"
+                className="relative isolate h-full min-h-0 w-full overflow-hidden rounded-xl border border-white/10 bg-[#050a16]"
                 onPointerMove={(event) => {
                   if (reducedMotion || event.pointerType === 'touch') return;
                   const bounds = event.currentTarget.getBoundingClientRect();
@@ -357,7 +357,7 @@ export default function App() {
                       transition: "transform 1100ms cubic-bezier(.2,.8,.2,1)",
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/34 via-[#0b1424]/[.025] to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/55 via-[#0b1424]/[.08] to-[#02050c]/25" />
                 </div>
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] opacity-70" style={{ background: `radial-gradient(560px circle at ${50 + heroPointer.x * 18}% ${42 + heroPointer.y * 18}%, rgba(190,222,255,.22), transparent 68%)`, transition: "background 450ms ease-out" }} />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
@@ -377,7 +377,7 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#b9d7ff]/35 blur-3xl" />
 
                 {/* More intentional editorial welcome */}
-                <div className="absolute left-[7%] top-[7%] z-10 w-[86%] max-w-[540px] animate-blur-in sm:left-[6.2%] sm:top-1/2 sm:w-[42%] sm:-translate-y-1/2 lg:left-[7.2%]">
+                <div className="absolute left-[7%] top-[7%] z-10 w-[86%] max-w-[540px] animate-blur-in sm:left-[9.8%] sm:top-1/2 sm:w-[38%] sm:-translate-y-1/2 lg:left-[9.8%]">
                   <div className="mb-5 flex items-center gap-3 sm:mb-7">
                     <span className="h-px w-9 bg-[#c8d8ef]/70" />
                     <p className="text-[9px] font-semibold uppercase tracking-[.34em] text-[#dce8fa]/85 sm:text-[10px]">A New Year · A New Drive</p>
