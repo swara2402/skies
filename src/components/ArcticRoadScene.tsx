@@ -104,6 +104,7 @@ export function ArcticRoadScene({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
+        alpha: true,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -126,10 +127,10 @@ export function ArcticRoadScene({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050a17);
+    scene.background = null;
     // A deeper blue-black distance haze gives the alpine road the same layered,
     // aurora-lit atmosphere as the reference drive screen without hiding the 3D road.
-    scene.fog = new THREE.FogExp2(0x101d34, 0.0028);
+    scene.fog = null;
 
     // Mandatory procedural studio environment reflection for metallic car finish
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -166,6 +167,16 @@ export function ArcticRoadScene({
     scene.add(warmFillLight);
 
     const world = buildArcticWorld(scene, renderer.capabilities.getMaxAnisotropy());
+
+    // The ui_new reference image is the complete alpine environment. Keep only
+    // the live Three.js BMW and lighting visible over that photographic plate.
+    // Road, mountains, trees, sky, aurora and destination meshes stay hidden;
+    // the world curve and stop metadata remain active for driving/parking logic.
+    scene.children.forEach((child) => {
+      if (child !== world.car.root && !(child instanceof THREE.Light)) {
+        child.visible = false;
+      }
+    });
 
     // Do not display the procedural stand-in while the supplied BMW GLB loads.
     // The road scene should show the real vehicle, never a second placeholder car.
@@ -878,7 +889,7 @@ export function ArcticRoadScene({
       {/* The reference artwork contains the rear-view BMW and the complete alpine road.
           Keep the existing Three.js simulation mounted for its drive/stop state, but
           don't paint its older procedural landscape over the supplied reference image. */}
-      <div ref={mountRef} className="absolute inset-0 z-10 h-full w-full opacity-0" aria-hidden="true" />
+      <div ref={mountRef} className="absolute inset-0 z-10 h-full w-full" aria-hidden="true" />
     </div>
   );
 }
