@@ -137,11 +137,11 @@ export function BMWShowroomScene() {
         car.updateMatrixWorld(true);
         const initialBounds = new THREE.Box3().setFromObject(car);
         const initialSize = initialBounds.getSize(new THREE.Vector3());
-        car.scale.setScalar(6.35 / Math.max(initialSize.z, 0.001));
+        car.scale.setScalar(7.35 / Math.max(initialSize.z, 0.001));
         car.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(car);
         const center = bounds.getCenter(new THREE.Vector3());
-        car.position.set(-center.x + 4.35, -bounds.min.y, -center.z);
+        car.position.set(-center.x + 5.55, -bounds.min.y, -center.z);
 
         car.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
