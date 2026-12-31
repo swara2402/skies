@@ -695,12 +695,22 @@ export function buildArcticWorld(
   // Two depth bands create the distant scale and silhouette of a real mountain pass.
   const addMountainRidge = (side: -1 | 1, depth: number, spread: number, heightScale: number, tint: number) => {
     const ridgeWidth = 250 * spread;
-    const segments = 18;
+    // Broad, connected alpine ridges: layered low-frequency profiles avoid the
+    // saw-tooth skyline of repeated triangular peaks while retaining rugged variation.
+    const segments = 64;
     const ridge: Array<{ x: number; y: number }> = [];
+    const profile = Array.from({ length: 9 }, (_, i) =>
+      THREE.MathUtils.randFloat(0.82, 1.18) * (i % 2 === 0 ? 1 : -1),
+    );
     for (let i = 0; i <= segments; i += 1) {
-      const x = (i / segments) * ridgeWidth;
-      const envelope = 0.68 + 0.32 * Math.sin((i / segments) * Math.PI);
-      const peak = (i % 2 === 0 ? 1 : 0.58) * THREE.MathUtils.randFloat(38, 76) * heightScale * envelope;
+      const u = i / segments;
+      const x = u * ridgeWidth;
+      const envelope = 0.42 + 0.58 * Math.pow(Math.sin(u * Math.PI), 0.72);
+      const broad = Math.sin(u * Math.PI * 2.15 + profile[0]) * 0.16
+        + Math.sin(u * Math.PI * 4.7 + profile[1]) * 0.11
+        + Math.sin(u * Math.PI * 7.9 + profile[2]) * 0.065;
+      const shoulder = Math.pow(Math.max(0, Math.sin(u * Math.PI * 3.1 + profile[3])), 1.7) * 0.18;
+      const peak = (43 + broad * 54 + shoulder * 48) * heightScale * envelope;
       ridge.push({ x, y: peak });
     }
     const vertices: number[] = [];
