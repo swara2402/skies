@@ -85,13 +85,14 @@ function mergeWithDefaults(parsed: Partial<SkiesStoryData>): SkiesStoryData {
     chapter7: {
       ...DEFAULT_STORY.chapter7,
       ...parsed.chapter7,
-      // The final letter's salutation is an intentional site-wide copy change.
-      // Override older localStorage values so previous "To you," saves cannot persist.
+      // Chapter VII's New Year letter is canonical site copy. Older localStorage
+      // versions must not restore the previous relationship-focused ending.
       greeting: DEFAULT_STORY.chapter7.greeting,
-      paragraphs:
-        Array.isArray(parsed.chapter7?.paragraphs) && parsed.chapter7.paragraphs.length > 0
-          ? parsed.chapter7.paragraphs
-          : DEFAULT_STORY.chapter7.paragraphs,
+      paragraphs: DEFAULT_STORY.chapter7.paragraphs,
+      closingLine: DEFAULT_STORY.chapter7.closingLine,
+      question: DEFAULT_STORY.chapter7.question,
+      reassurance: DEFAULT_STORY.chapter7.reassurance,
+      photoGallery: DEFAULT_STORY.chapter7.photoGallery,
     },
   };
 }
