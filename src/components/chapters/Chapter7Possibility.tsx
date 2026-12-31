@@ -478,12 +478,7 @@ export function Chapter7Possibility({
               <p className="mx-auto mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#d8d4e8]/90">
                 {data.reassurance}
               </p>
-              <p className="mt-2 text-[11px] tracking-wide text-[#e8d7b2]/72">No need to reply right now.</p>
-              {/* Reserved space for your own final line. No personal text is pre-filled. */}
-              <div className="mx-auto mt-6 w-full max-w-lg rounded-xl border border-dashed border-[#e8d7b2]/35 bg-[#0a1024]/45 px-5 py-4 text-left" aria-label="Space reserved for your final line">
-                <p className="text-[9px] font-medium uppercase tracking-[0.24em] text-[#e8d7b2]/75">Your final line</p>
-                <div className="mt-4 min-h-8 border-b border-[#e8d7b2]/35" />
-              </div>
+              <p className="mt-3 text-[11px] tracking-wide text-[#e8d7b2]/72">Just a little wish for the year ahead. No expectations attached.</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#d9cba9]/85">
                 <button
                   type="button"
