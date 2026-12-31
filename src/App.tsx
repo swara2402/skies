@@ -412,6 +412,25 @@ export default function App() {
             </div>
           )}
 
+          {/* The road's true ending: Chapter VIII waits at the physical dead end, beyond the final letter stop. */}
+          {!introVisible && unlockedThrough >= 7 && roadProgress >= 0.965 && (
+            <div className="pointer-events-none absolute inset-0 z-[24] flex items-end justify-center px-5 pb-[max(7.5rem,env(safe-area-inset-bottom))] sm:items-center sm:pb-0">
+              <div className="pointer-events-auto w-full max-w-xl animate-rise-fade text-center">
+                <div className="mx-auto mb-4 flex items-center justify-center gap-3 text-[9px] font-medium uppercase tracking-[.34em] text-[#e7d5c9]/75">
+                  <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#e7d5c9]/55" />
+                  The end of the road
+                  <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#e7d5c9]/55" />
+                </div>
+                <h2 className="font-display text-4xl italic leading-tight text-[#fff7ef] drop-shadow-[0_4px_24px_rgba(0,0,0,.8)] sm:text-6xl">Some memories are worth<br className="hidden sm:block" /> taking home.</h2>
+                <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#e4dce5]/85 sm:text-sm">The road ends here. But there are a few more little moments waiting.</p>
+                <button type="button" onClick={() => { audioEngine.playSoftChime(784); setShowEpilogue(true); setActiveChapter(7); setJourneyPhase('reading'); }}
+                  className="group mt-6 inline-flex min-h-12 items-center gap-3 rounded-full border border-[#f0d9c3]/65 bg-[linear-gradient(135deg,#fff1e3_0%,#ead2c4_55%,#c7a9a5_100%)] px-7 py-3 text-[10px] font-bold uppercase tracking-[.18em] text-[#211923] shadow-[0_12px_42px_rgba(0,0,0,.5),0_0_32px_rgba(230,190,174,.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_52px_rgba(0,0,0,.52),0_0_42px_rgba(230,190,174,.28)]">
+                  <span>Discover the last memories</span><ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Unified bottom dock: all stop actions live in this one safe-area-aware stack. */}
           {!introVisible && (
           <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center px-3 pb-[max(16px,env(safe-area-inset-bottom))] pointer-events-none">
