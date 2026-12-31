@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, MailOpen, Music2, Pause, Play, RotateCcw } from 'lucide-react';
+import { MailOpen, Music2, Pause, Play, RotateCcw } from 'lucide-react';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
 interface Chapter7PossibilityProps {
   data: SkiesStoryData['chapter7'];
   onReturnToRoad: () => void;
-  onContinueToEpilogue: () => void;
   onOpenEditor: () => void;
   audioOn: boolean;
   onToggleAudio: () => void;
@@ -18,7 +17,6 @@ type EnvelopeStage = 'sealed' | 'unsealing' | 'flap' | 'sliding' | 'reading' | '
 export function Chapter7Possibility({
   data,
   onReturnToRoad,
-  onContinueToEpilogue,
   onOpenEditor,
   audioOn,
   onToggleAudio,
@@ -506,14 +504,6 @@ export function Chapter7Possibility({
                 </button>
                 <button
                   type="button"
-                  onClick={onContinueToEpilogue}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#e8d7b2]/35 bg-[#d8c49a]/10 px-5 py-2.5 text-xs font-medium tracking-wide text-[#fff2d5] transition-all duration-300 hover:border-[#f0d9a4]/75 hover:bg-[#d8c49a]/20"
-                >
-                  <span>Turn the page · A few more memories</span>
-                  <span aria-hidden="true">✦</span>
-                </button>
-                <button
-                  type="button"
                   onClick={onReturnToRoad}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
@@ -525,20 +515,6 @@ export function Chapter7Possibility({
         )}
       </div>
 
-      {/* Always-visible route to the real final memory page once the letter is open. */}
-      {isReading && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] flex justify-center px-4">
-          <button
-            type="button"
-            onClick={onContinueToEpilogue}
-            aria-label="Turn to Chapter Eight, A Few More Memories"
-            className="pointer-events-auto group inline-flex min-h-12 items-center gap-3 rounded-full border border-[#f0d9c3]/65 bg-[linear-gradient(135deg,#fff1e3_0%,#ead2c4_55%,#c7a9a5_100%)] px-6 py-3 text-[10px] font-bold uppercase tracking-[.17em] text-[#211923] shadow-[0_12px_42px_rgba(0,0,0,.48),0_0_32px_rgba(230,190,174,.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_52px_rgba(0,0,0,.52),0_0_42px_rgba(230,190,174,.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f5e8dd]"
-          >
-            <span>One last page · More memories</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-          </button>
-        </div>
-      )}
     </section>
   );
 }
