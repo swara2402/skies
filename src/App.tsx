@@ -337,7 +337,7 @@ export default function App() {
                   }
                 `}</style>
                 {/* Quiet, natural motion in the night sky — the car itself stays still. */}
-                <div aria-hidden="true" className="skies-aurora pointer-events-none absolute -top-[24%] right-[-8%] h-[78%] w-[78%] rounded-full bg-[radial-gradient(ellipse,rgba(115,161,190,.16),rgba(105,133,173,.07)_38%,transparent_72%)] blur-3xl" style={{ animation: reducedMotion ? "none" : "skies-aurora-breathe 18s ease-in-out infinite" }} />
+                <div aria-hidden="true" className="skies-aurora pointer-events-none absolute -top-[24%] right-[-8%] h-[78%] w-[78%] rounded-full bg-[radial-gradient(ellipse,rgba(115,161,190,.25),rgba(105,133,173,.11)_38%,transparent_72%)] blur-3xl" style={{ animation: reducedMotion ? "none" : "skies-aurora-breathe 18s ease-in-out infinite" }} />
                 <div aria-hidden="true" className="skies-snow pointer-events-none absolute inset-0 z-[4] opacity-70" style={{ backgroundImage: "radial-gradient(1.2px 1.2px at 7% 13%,rgba(239,246,255,.8) 50%,transparent 100%),radial-gradient(1px 1px at 19% 62%,rgba(221,235,255,.7) 50%,transparent 100%),radial-gradient(1.5px 1.5px at 38% 31%,rgba(245,249,255,.75) 50%,transparent 100%),radial-gradient(1px 1px at 58% 77%,rgba(225,237,255,.65) 50%,transparent 100%),radial-gradient(1.2px 1.2px at 74% 21%,rgba(244,248,255,.8) 50%,transparent 100%),radial-gradient(1px 1px at 91% 53%,rgba(223,236,255,.65) 50%,transparent 100%)", backgroundSize: "310px 260px", animation: reducedMotion ? "none" : "skies-snow-fall 24s linear infinite" }} />
                 {/* Deep alpine-night atmosphere */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse at 78% 45%,rgba(190,145,151,.19),transparent 34%),radial-gradient(ellipse_at_72%_43%,rgba(96,130,170,.32),transparent_39%),radial-gradient(ellipse at 20% 75%,rgba(92,78,119,.22),transparent 42%),linear-gradient(112deg,#080e1c 0%,#101d31 48%,#040812 100%)]" />
@@ -347,13 +347,13 @@ export default function App() {
                     src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/drive_m5_aurora_1798723129956.jpg"
                     alt=""
                     draggable={false}
-                    className="h-full w-full object-cover object-center opacity-[.24] blur-[3px] saturate-[.78] brightness-[.62]"
+                    className="h-full w-full object-cover object-[70%_58%] opacity-[.58] blur-[1px] saturate-[.96] brightness-[.82]"
                     style={{
                       transform: `scale(1.055) translate3d(${heroPointer.x * -7}px, ${heroPointer.y * -4}px, 0)`,
                       transition: "transform 1100ms cubic-bezier(.2,.8,.2,1)",
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/75 via-[#0b1424]/30 to-[#050914]/45" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/62 via-[#0b1424]/12 to-[#050914]/18" />
                 </div>
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
                 <div aria-hidden="true" className="pointer-events-none absolute -right-[12%] top-[-28%] h-[90%] w-[58%] rotate-[22deg] bg-gradient-to-b from-[#c7d9f4]/[.12] via-[#9bb5dc]/[.035] to-transparent blur-3xl" />
@@ -362,7 +362,7 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[9%] right-[5%] h-[2px] w-[66%] bg-gradient-to-r from-transparent via-[#a9c7ed]/40 to-transparent blur-[2px]" />
 
                 {/* Oversized model lettering sits behind the real car */}
-                <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-[2%] hidden select-none font-display text-[clamp(190px,27vw,430px)] font-medium leading-none tracking-[-.11em] text-[#c2d2e8]/[.11] sm:block" style={{ transform: `translate3d(${heroPointer.x * -9}px, ${heroPointer.y * -6}px, 0)`, transition: "transform 700ms cubic-bezier(.2,.8,.2,1)" }}>M5</div>
+                <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-[2%] hidden select-none font-display text-[clamp(190px,27vw,430px)] font-medium leading-none tracking-[-.11em] text-[#c2d2e8]/[.17] sm:block" style={{ transform: `translate3d(${heroPointer.x * -9}px, ${heroPointer.y * -6}px, 0)`, transition: "transform 700ms cubic-bezier(.2,.8,.2,1)" }}>M5</div>
                 <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[27%] hidden h-[48vw] max-h-[560px] w-[48vw] max-w-[560px] rounded-full border border-[#b9c9e2]/[.09] sm:block" />
                 <div aria-hidden="true" className="pointer-events-none absolute right-[13%] top-[34%] hidden h-[36vw] max-h-[420px] w-[36vw] max-w-[420px] rounded-full border border-[#b9c9e2]/[.06] sm:block" />
 
