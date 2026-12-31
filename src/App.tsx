@@ -348,7 +348,7 @@ export default function App() {
                 {/* Soft-focus alpine BMW atmosphere from the visual reference; the crisp bmw.webp remains the hero car. */}
                 <div aria-hidden="true" className="skies-bg-drift pointer-events-none absolute inset-[-2%] z-[1] overflow-hidden" style={{ animation: reducedMotion ? "none" : "skies-bg-drift 28s ease-in-out infinite alternate" }}>
                   <img
-                    src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/hero_m5_midnight_1798723128614.jpg"
+                    src={`${import.meta.env.BASE_URL}bmw.webp`}
                     alt=""
                     draggable={false}
                     className="h-full w-full object-cover object-[68%_54%] opacity-100 saturate-[1.22] brightness-[1.08] contrast-[1.08]"
