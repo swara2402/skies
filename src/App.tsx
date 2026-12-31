@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ArcticRoadScene } from './components/ArcticRoadScene';
+import { BMWShowroomScene } from './components/BMWShowroomScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
 import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
@@ -343,33 +344,27 @@ export default function App() {
                 {/* Quiet, natural motion in the night sky — the car itself stays still. */}
                 <div aria-hidden="true" className="skies-aurora pointer-events-none absolute -top-[24%] right-[-8%] h-[78%] w-[78%] rounded-full bg-[radial-gradient(ellipse,rgba(133,190,224,.38),rgba(105,153,205,.19)_38%,transparent_72%)] blur-3xl" style={{ animation: reducedMotion ? "none" : "skies-aurora-breathe 18s ease-in-out infinite" }} />
                 <div aria-hidden="true" className="skies-snow pointer-events-none absolute inset-0 z-[4] opacity-70" style={{ backgroundImage: "radial-gradient(1.2px 1.2px at 7% 13%,rgba(239,246,255,.8) 50%,transparent 100%),radial-gradient(1px 1px at 19% 62%,rgba(221,235,255,.7) 50%,transparent 100%),radial-gradient(1.5px 1.5px at 38% 31%,rgba(245,249,255,.75) 50%,transparent 100%),radial-gradient(1px 1px at 58% 77%,rgba(225,237,255,.65) 50%,transparent 100%),radial-gradient(1.2px 1.2px at 74% 21%,rgba(244,248,255,.8) 50%,transparent 100%),radial-gradient(1px 1px at 91% 53%,rgba(223,236,255,.65) 50%,transparent 100%)", backgroundSize: "310px 260px", animation: reducedMotion ? "none" : "skies-snow-fall 24s linear infinite" }} />
-                {/* Deep alpine-night atmosphere */}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse at 78% 45%,rgba(205,158,168,.24),transparent 34%),radial-gradient(ellipse_at_72%_43%,rgba(116,165,211,.42),transparent_39%),radial-gradient(ellipse at 20% 75%,rgba(115,95,151,.29),transparent 42%),linear-gradient(112deg,#080e1c 0%,#101d31 48%,#040812 100%)]" />
-                {/* Soft-focus alpine BMW atmosphere from the visual reference; the crisp bmw.webp remains the hero car. */}
-                <div aria-hidden="true" className="skies-bg-drift pointer-events-none absolute inset-[-2%] z-[1] overflow-hidden" style={{ animation: reducedMotion ? "none" : "skies-bg-drift 28s ease-in-out infinite alternate" }}>
-                  <img
-                    src={`${import.meta.env.BASE_URL}bmw.webp`}
-                    alt=""
-                    draggable={false}
-                    className="h-full w-full object-cover object-[68%_54%] opacity-100 saturate-[1.22] brightness-[1.08] contrast-[1.08]"
-                    style={{
-                      transform: `scale(1.055) translate3d(${heroPointer.x * -7}px, ${heroPointer.y * -4}px, 0)`,
-                      transition: "transform 1100ms cubic-bezier(.2,.8,.2,1)",
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/55 via-[#0b1424]/[.08] to-[#02050c]/25" />
+                {/* Cinematic alpine night, layered mountains and a wet road — no static car photo. */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_38%,rgba(95,145,190,.42),transparent_38%),linear-gradient(180deg,#08101f_0%,#152b46_42%,#111a2a_68%,#050912_100%)]" />
+                <svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+                  <defs>
+                    <linearGradient id="skiesMountain" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#344b68"/><stop offset="1" stopColor="#101a2b"/></linearGradient>
+                    <linearGradient id="skiesRoad" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#28384c"/><stop offset="1" stopColor="#05080f"/></linearGradient>
+                  </defs>
+                  <path d="M0 465 L130 385 230 422 390 310 520 405 680 292 820 405 1000 300 1130 390 1280 270 1430 390 1600 310 1600 640 0 640Z" fill="#192a40" opacity=".88"/>
+                  <path d="M0 500 L180 420 310 460 500 350 650 455 830 340 980 445 1160 330 1330 440 1480 355 1600 415 1600 680 0 680Z" fill="url(#skiesMountain)" opacity=".92"/>
+                  <path d="M0 580 Q360 520 700 565 T1600 540 L1600 900 0 900Z" fill="url(#skiesRoad)"/>
+                  <path d="M720 900 L790 570 825 570 1010 900Z" fill="#9fb5d0" opacity=".09"/>
+                  <path d="M0 760 Q450 680 800 730 T1600 690" fill="none" stroke="#9fb9d7" strokeOpacity=".16" strokeWidth="3"/>
+                </svg>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070d1b]/65 via-[#0b1424]/[.12] to-[#02050c]/20" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-[#02050c]/95 via-[#050a15]/35 to-transparent" />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-[12%] right-[7%] h-[7%] w-[58%] rounded-[50%] bg-[#9db9df]/25 blur-3xl" />
+                <div className="skies-bg-drift pointer-events-none absolute right-[-2%] top-[12%] z-[3] h-[72%] w-[70%] sm:right-[1%] sm:top-[12%] sm:h-[76%] sm:w-[68%]" style={{ animation: reducedMotion ? "none" : "skies-bg-drift 20s ease-in-out infinite alternate", transform: `translate3d(${heroPointer.x * -5}px, ${heroPointer.y * -3}px, 0)` }}>
+                  <BMWShowroomScene />
                 </div>
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] opacity-70" style={{ background: `radial-gradient(560px circle at ${50 + heroPointer.x * 18}% ${42 + heroPointer.y * 18}%, rgba(190,222,255,.22), transparent 68%)`, transition: "background 450ms ease-out" }} />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
-                <div aria-hidden="true" className="pointer-events-none absolute -right-[12%] top-[-28%] h-[90%] w-[58%] rotate-[22deg] bg-gradient-to-b from-[#c7d9f4]/[.12] via-[#9bb5dc]/[.035] to-transparent blur-3xl" />
-                <div aria-hidden="true" className="pointer-events-none absolute left-[36%] top-[-15%] h-[88%] w-[13%] rotate-[19deg] bg-gradient-to-b from-white/[.10] via-white/[.025] to-transparent blur-2xl" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-[#02050c] via-[#050a15]/80 to-transparent" />
-                <div aria-hidden="true" className="pointer-events-none absolute bottom-[9%] right-[5%] h-[2px] w-[66%] bg-gradient-to-r from-transparent via-[#a9c7ed]/40 to-transparent blur-[2px]" />
-
                 {/* Oversized model lettering sits behind the real car */}
                 <div aria-hidden="true" className="pointer-events-none absolute right-[4%] top-[2%] hidden select-none font-display text-[clamp(190px,27vw,430px)] font-medium leading-none tracking-[-.11em] text-[#d5e4fb]/[.22] sm:block" style={{ transform: `translate3d(${heroPointer.x * -9}px, ${heroPointer.y * -6}px, 0)`, transition: "transform 700ms cubic-bezier(.2,.8,.2,1)" }}>M5</div>
-                <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[27%] hidden h-[48vw] max-h-[560px] w-[48vw] max-w-[560px] rounded-full border border-[#b9c9e2]/[.09] sm:block" />
-                <div aria-hidden="true" className="pointer-events-none absolute right-[13%] top-[34%] hidden h-[36vw] max-h-[420px] w-[36vw] max-w-[420px] rounded-full border border-[#b9c9e2]/[.06] sm:block" />
 
                 {/* The cinematic hero artwork already contains the BMW. Do not stack a second cutout car over it. */}
                 <div aria-hidden="true" className="skies-mist pointer-events-none absolute bottom-[18%] right-[-8%] z-[3] h-[19%] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#c9def8]/[.2] to-transparent blur-2xl" style={{ animation: reducedMotion ? "none" : "skies-mist-drift 19s ease-in-out infinite alternate" }} />
@@ -377,7 +372,7 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[10%] right-[12%] z-[1] h-[8%] w-[47%] rounded-[50%] bg-[#b9d7ff]/35 blur-3xl" />
 
                 {/* More intentional editorial welcome */}
-                <div className="absolute left-[7%] top-[7%] z-10 w-[86%] max-w-[540px] animate-blur-in sm:left-[9.8%] sm:top-1/2 sm:w-[38%] sm:-translate-y-1/2 lg:left-[9.8%]">
+                <div className="absolute left-[7%] top-[7%] z-10 w-[86%] max-w-[540px] animate-blur-in sm:left-[9.8%] sm:top-1/2 sm:w-[36%] sm:-translate-y-1/2 lg:left-[9.8%]">
                   <div className="mb-5 flex items-center gap-3 sm:mb-7">
                     <span className="h-px w-9 bg-[#c8d8ef]/70" />
                     <p className="text-[9px] font-semibold uppercase tracking-[.34em] text-[#dce8fa]/85 sm:text-[10px]">A New Year · A New Drive</p>
