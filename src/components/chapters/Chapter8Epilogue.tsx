@@ -92,7 +92,7 @@ export function Chapter8Epilogue({
                 <img
                   src={`${import.meta.env.BASE_URL}images/${filename}`}
                   alt={`A memory from our story, photograph ${index + 1}`}
-                  loading={index === 0 ? 'eager' : 'lazy'}
+                  loading="eager"
                   decoding="async"
                   onLoad={() => setLoadedImages((current) => current.includes(filename) ? current : [...current, filename])}
                   onError={() => setLoadedImages((current) => current.filter((item) => item !== filename))}
