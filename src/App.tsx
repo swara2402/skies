@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ArcticRoadScene } from './components/ArcticRoadScene';
+import { BMWShowroomScene } from './components/BMWShowroomScene';
 import { Chapter1Storybook } from './components/chapters/Chapter1Storybook';
 import { Chapter2Memories } from './components/chapters/Chapter2Memories';
 import { Chapter3Chaos } from './components/chapters/Chapter3Chaos';
@@ -338,27 +339,9 @@ export default function App() {
                 <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[27%] hidden h-[48vw] max-h-[560px] w-[48vw] max-w-[560px] rounded-full border border-[#b9c9e2]/[.09] sm:block" />
                 <div aria-hidden="true" className="pointer-events-none absolute right-[13%] top-[34%] hidden h-[36vw] max-h-[420px] w-[36vw] max-w-[420px] rounded-full border border-[#b9c9e2]/[.06] sm:block" />
 
-                {/* Keep the exact BMW hero asset and its right-side placement */}
-                <div className="pointer-events-none absolute bottom-[5%] right-[-12%] z-[2] flex h-[42%] w-[112%] items-end justify-center sm:bottom-[10%] sm:right-[1%] sm:h-[75%] sm:w-[66%] lg:right-[2%] lg:w-[65%]">
-                  <div
-                    className="relative h-full w-full"
-                    style={{
-                      transform: `perspective(1100px) rotateY(${heroPointer.x * -2.2}deg) rotateX(${heroPointer.y * 1.1}deg) translate3d(${heroPointer.x * 7}px, ${heroPointer.y * -4}px, 0)`,
-                      transition: "transform 650ms cubic-bezier(.2,.8,.2,1)",
-                      willChange: "transform",
-                    }}
-                  >
-                    <img
-                      src={`${import.meta.env.BASE_URL}bmw.webp`}
-                      alt="BMW M5"
-                      fetchPriority="high"
-                      draggable={false}
-                      className="h-full w-full object-contain object-bottom drop-shadow-[0_34px_46px_rgba(0,0,0,.72)]"
-                    />
-                    <div aria-hidden="true" className="skies-reflection absolute inset-[12%_5%_8%] overflow-hidden opacity-70" style={{ maskImage: "linear-gradient(105deg, transparent 5%, black 30%, black 70%, transparent 95%)" }}>
-                      <div className="skies-reflection absolute -left-[30%] top-0 h-full w-[34%] bg-gradient-to-r from-transparent via-[#dceaff]/65 to-transparent blur-xl" style={{ animation: reducedMotion ? "none" : "skies-reflection 11s ease-in-out infinite" }} />
-                    </div>
-                  </div>
+                {/* Live 3D BMW showroom: the actual G90 M5 model, not a flat hero image. */}
+                <div className="pointer-events-none absolute bottom-[3%] right-[-10%] z-[2] h-[54%] w-[116%] sm:bottom-[5%] sm:right-[-1%] sm:h-[82%] sm:w-[72%] lg:right-[0%] lg:w-[70%]">
+                  <BMWShowroomScene />
                 </div>
                 <div aria-hidden="true" className="skies-mist pointer-events-none absolute bottom-[18%] right-[-8%] z-[3] h-[19%] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#b8cce8]/[.12] to-transparent blur-2xl" style={{ animation: reducedMotion ? "none" : "skies-mist-drift 19s ease-in-out infinite alternate" }} />
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-[8%] right-[9%] z-[2] h-[10%] w-[52%] rounded-[50%] bg-[#9ebde5]/[.13] blur-[34px]" />
