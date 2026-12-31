@@ -401,7 +401,14 @@ export function Chapter7Possibility({
           </div>
         ) : (
           /* Fully Unfolded Handmade Letter with Optional Real Photo Enclosure & Paced Question */
-          <div ref={letterViewportRef} className={`skies-letter-viewport w-full max-w-2xl max-h-[min(82dvh,760px)] overflow-y-auto overscroll-contain quiet-scroll space-y-6 ${stage === 'folding' ? 'possibility-letter-fold-out' : 'animate-blur-in possibility-letter-unfold-in'}`}>
+          <div
+            ref={letterViewportRef}
+            className={`skies-letter-viewport w-full max-w-2xl max-h-[min(82dvh,760px)] overflow-y-auto overscroll-contain quiet-scroll space-y-6 ${stage === 'folding' ? 'possibility-letter-fold-out' : 'animate-blur-in possibility-letter-unfold-in'}`}
+            style={{
+              maskImage: 'linear-gradient(to bottom, transparent 0px, black 22px, black calc(100% - 28px), transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 22px, black calc(100% - 28px), transparent 100%)',
+            }}
+          >
             <article className="storybook-letter-paper relative rounded-2xl px-7 py-9 sm:px-12 sm:py-12 shadow-[0_40px_100px_rgba(0,0,0,0.68)] border border-[#e3d7c3]/50">
               {/* Subtle realistic paper fold crease lines */}
               <div
@@ -483,6 +490,7 @@ export function Chapter7Possibility({
                 {data.reassurance}
               </p>
               <p className="mt-3 text-[11px] tracking-wide text-[#e8d7b2]/72">Just a little wish for the year ahead. No expectations attached.</p>
+              <p className="mt-2 text-[11px] italic tracking-wide text-[#d8d4e8]/75">No need to reply right now.</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#d9cba9]/85">
                 <button
                   type="button"
