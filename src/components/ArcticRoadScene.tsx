@@ -558,7 +558,7 @@ export function ArcticRoadScene({
         }
 
         speed = THREE.MathUtils.damp(speed, desiredSpeed, Math.abs(desiredSpeed) > Math.abs(speed) ? 2.6 : 3.8, dt);
-        t = THREE.MathUtils.clamp(t + speed * dt, 0.015, 0.975);
+        t = THREE.MathUtils.clamp(t + speed * dt, 0.015, 1.0);
         progressRef.current = t;
 
         // Locate closest destination bay for parking pull-off & wider manual steering
