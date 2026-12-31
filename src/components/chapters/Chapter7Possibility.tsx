@@ -509,7 +509,7 @@ export function Chapter7Possibility({
                   onClick={onContinueToEpilogue}
                   className="inline-flex items-center gap-2 rounded-full border border-[#e8d7b2]/35 bg-[#d8c49a]/10 px-5 py-2.5 text-xs font-medium tracking-wide text-[#fff2d5] transition-all duration-300 hover:border-[#f0d9a4]/75 hover:bg-[#d8c49a]/20"
                 >
-                  <span>There is more beyond the stars</span>
+                  <span>Turn the page · A few more memories</span>
                   <span aria-hidden="true">✦</span>
                 </button>
                 <button
