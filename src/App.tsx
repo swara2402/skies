@@ -346,18 +346,18 @@ export default function App() {
                 {/* Deep alpine-night atmosphere */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse at 78% 45%,rgba(190,145,151,.19),transparent 34%),radial-gradient(ellipse_at_72%_43%,rgba(96,130,170,.32),transparent_39%),radial-gradient(ellipse at 20% 75%,rgba(92,78,119,.22),transparent 42%),linear-gradient(112deg,#080e1c 0%,#101d31 48%,#040812 100%)]" />
                 {/* Soft-focus alpine BMW atmosphere from the visual reference; the crisp bmw.webp remains the hero car. */}
-                <div aria-hidden="true" className="skies-bg-drift pointer-events-none absolute inset-[-2%] z-[1] overflow-hidden">
+                <div aria-hidden="true" className="skies-bg-drift pointer-events-none absolute inset-[-2%] z-[1] overflow-hidden" style={{ animation: reducedMotion ? "none" : "skies-bg-drift 28s ease-in-out infinite alternate" }}>
                   <img
-                    src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/drive_m5_aurora_1798723129956.jpg"
+                    src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/hero_m5_midnight_1798723128614.jpg"
                     alt=""
                     draggable={false}
-                    className="h-full w-full object-cover object-[70%_58%] opacity-[.58] blur-[1px] saturate-[.96] brightness-[.82]"
+                    className="h-full w-full object-cover object-[68%_54%] opacity-[.76] saturate-[1.08] brightness-[.94]"
                     style={{
                       transform: `scale(1.055) translate3d(${heroPointer.x * -7}px, ${heroPointer.y * -4}px, 0)`,
                       transition: "transform 1100ms cubic-bezier(.2,.8,.2,1)",
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/62 via-[#0b1424]/12 to-[#050914]/18" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/54 via-[#0b1424]/8 to-[#050914]/8" />
                 </div>
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] opacity-70" style={{ background: `radial-gradient(560px circle at ${50 + heroPointer.x * 18}% ${42 + heroPointer.y * 18}%, rgba(173,205,238,.13), transparent 68%)`, transition: "background 450ms ease-out" }} />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
