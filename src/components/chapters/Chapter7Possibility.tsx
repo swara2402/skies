@@ -461,6 +461,12 @@ export function Chapter7Possibility({
               >
                 {data.closingLine}
               </p>
+
+              {/* Intentional breathing room after the closing line, like the quiet space at the end of a handwritten letter. */}
+              <div
+                aria-label="Space reserved for your final line"
+                className="mt-7 min-h-16 border-b border-dashed border-[#b9a98f]/30"
+              />
             </article>
 
             {/* New Year finale — no question or pressure, just a wish for the year ahead. */}
