@@ -202,14 +202,14 @@ async function main() {
         const image = document.querySelector('.c3-reveal-screen img');
         const text = document.querySelector('.c3-reveal-screen')?.innerText || '';
         const rect = image?.getBoundingClientRect();
-        return image && image.complete && image.naturalWidth > 0 && rect && rect.width > 120 && text.includes('Not the same.') && text.includes('Different rhythms.') && text.includes('A little patience.')
+        return image && image.complete && image.naturalWidth > 0 && rect && rect.width > 120 && text.includes('WHY WE') && text.includes('THE REASONS, BEYOND THE STARS')
           ? { width: image.naturalWidth, height: image.naturalHeight, renderedWidth: rect.width }
           : false;
-      })()`), 'Chapter III full-screen cosmic GIF and compatibility explanation load', 12000);
-      if (!reveal) throw new Error('Chapter III full-screen GIF or compatibility explanation is missing');
-      const compatibilityLines = await evaluate(`document.querySelectorAll('.c3-reveal-screen .c3-blend-line').length`);
-      if (compatibilityLines !== 2) throw new Error(`Chapter III expected 2 concise finale anchor lines, found ${compatibilityLines}`);
-      console.log('PASS Chapter III paired points, feathered cosmic GIF and concise poster-style finale');
+      })()`), 'Chapter III full-screen cosmic reveal and compatibility explanation load', 20000);
+      if (!reveal) throw new Error('Chapter III full-screen cosmic reveal or compatibility explanation is missing');
+      const compatibilityCards = await evaluate(`document.querySelectorAll('.c3-reveal-screen .c3-reason-card').length`);
+      if (compatibilityCards !== 6) throw new Error(`Chapter III expected 6 compatibility explanation cards, found ${compatibilityCards}`);
+      console.log('PASS Chapter III paired points, cosmic reveal and six compatibility explanations');
     }
 
     if (chapter === 4 || chapter === 5 || chapter === 7) {
