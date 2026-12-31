@@ -655,9 +655,9 @@ export function buildArcticWorld(
 
   const tPos = terrainGeo.attributes.position as THREE.BufferAttribute;
   const tColors = new Float32Array(tPos.count * 3);
-  const colorLow = new THREE.Color(0x162442);
-  const colorSnow = new THREE.Color(0x3a4f78);
-  const colorPeak = new THREE.Color(0x88a4cf);
+  const colorLow = new THREE.Color(0x1b2d4c);
+  const colorSnow = new THREE.Color(0x526b94);
+  const colorPeak = new THREE.Color(0xb4c9e8);
   const tmpColor = new THREE.Color();
 
   for (let i = 0; i < tPos.count; i += 1) {
@@ -691,7 +691,74 @@ export function buildArcticWorld(
   terrainMesh.receiveShadow = true;
   scene.add(terrainMesh);
 
-  // 3. Realistic multi-tiered snow-laden Arctic spruce forest & boulders
+  // 3. Layered alpine mountain ranges: jagged midnight ridgelines with moonlit snow caps.
+  // Two depth bands create the distant scale and silhouette of a real mountain pass.
+  const addMountainRidge = (side: -1 | 1, depth: number, spread: number, heightScale: number, tint: number) => {
+    const ridgeWidth = 250 * spread;
+    const segments = 18;
+    const ridge: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i <= segments; i += 1) {
+      const x = (i / segments) * ridgeWidth;
+      const envelope = 0.68 + 0.32 * Math.sin((i / segments) * Math.PI);
+      const peak = (i % 2 === 0 ? 1 : 0.58) * THREE.MathUtils.randFloat(38, 76) * heightScale * envelope;
+      ridge.push({ x, y: peak });
+    }
+    const vertices: number[] = [];
+    const colors: number[] = [];
+    const indices: number[] = [];
+    const baseY = -2;
+    const baseColor = new THREE.Color(tint);
+    const shadowColor = new THREE.Color(0x101d35);
+    const snowColor = new THREE.Color(0xc8d9f0);
+    for (let i = 0; i < ridge.length; i += 1) {
+      const p = ridge[i];
+      vertices.push(p.x, baseY, 0, p.x, p.y, 0, p.x, baseY, -18);
+      colors.push(baseColor.r, baseColor.g, baseColor.b, shadowColor.r, shadowColor.g, shadowColor.b, baseColor.r * 0.72, baseColor.g * 0.72, baseColor.b * 0.72);
+      if (i < ridge.length - 1) {
+        const a = i * 3;
+        indices.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
+        indices.push(a, a + 3, a + 2, a + 3, a + 5, a + 2);
+      }
+      // Snow cap facets sit just below the summit, broken into angular faces.
+      if (i > 0 && i < ridge.length - 1 && i % 2 === 0) {
+        const capY = p.y * 0.72;
+        const cap = new THREE.BufferGeometry();
+        cap.setAttribute('position', new THREE.Float32BufferAttribute([
+          p.x - ridgeWidth / segments * 0.48, capY * 0.72, 0.08,
+          p.x, p.y + 0.12, 0.08,
+          p.x + ridgeWidth / segments * 0.42, capY * 0.64, 0.08,
+          p.x, capY * 0.48, 0.1,
+        ], 3));
+        cap.setIndex([0, 1, 3, 1, 2, 3]);
+        cap.computeVertexNormals();
+        const capMat = new THREE.MeshStandardMaterial({ color: snowColor, roughness: 0.96, metalness: 0.01, side: THREE.DoubleSide });
+        const capMesh = new THREE.Mesh(cap, capMat);
+        capMesh.position.set(side * 105, 0, depth);
+        scene.add(capMesh);
+        disposables.geometries.push(cap);
+        disposables.materials.push(capMat);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0.02, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(side * 105, 0, depth);
+    mesh.scale.x = side;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    disposables.geometries.push(geo);
+    disposables.materials.push(mat);
+  };
+  ([-1, 1] as const).forEach((side) => {
+    addMountainRidge(side, -185, 1.0, 1.0, 0x263b5b);
+    addMountainRidge(side, -390, 1.28, 1.24, 0x1b2c49);
+  });
+
+  // 4. Realistic multi-tiered snow-laden Arctic spruce forest & boulders
   buildArcticForest(scene, curve, distFromRoad, distFromAnySite, sampleRoadHeight, disposables);
 
   // 4. Distant midnight sky dome + moon + twinkling stars + flowing GLSL aurora curtains
