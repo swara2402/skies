@@ -309,6 +309,10 @@ export default function App() {
                 onPointerLeave={() => setHeroPointer({ x: 0, y: 0 })}
               >
                 <style>{`
+                  @keyframes skies-bg-drift {
+                    0% { transform: scale(1.025) translate3d(-.5%,0,0); }
+                    100% { transform: scale(1.085) translate3d(.7%,-.6%,0); }
+                  }
                   @keyframes skies-mist-drift {
                     0% { transform: translate3d(-8%, 0, 0); opacity: 0; }
                     18% { opacity: .48; }
@@ -333,7 +337,7 @@ export default function App() {
                     100% { transform: translateX(145%) skewX(-18deg); opacity: 0; }
                   }
                   @media (prefers-reduced-motion: reduce) {
-                    .skies-mist, .skies-reflection, .skies-snow, .skies-aurora { animation: none !important; }
+                    .skies-bg-drift, .skies-mist, .skies-reflection, .skies-snow, .skies-aurora { animation: none !important; }
                   }
                 `}</style>
                 {/* Quiet, natural motion in the night sky — the car itself stays still. */}
@@ -342,7 +346,7 @@ export default function App() {
                 {/* Deep alpine-night atmosphere */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse at 78% 45%,rgba(190,145,151,.19),transparent 34%),radial-gradient(ellipse_at_72%_43%,rgba(96,130,170,.32),transparent_39%),radial-gradient(ellipse at 20% 75%,rgba(92,78,119,.22),transparent 42%),linear-gradient(112deg,#080e1c 0%,#101d31 48%,#040812 100%)]" />
                 {/* Soft-focus alpine BMW atmosphere from the visual reference; the crisp bmw.webp remains the hero car. */}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-[-2%] z-[1] overflow-hidden">
+                <div aria-hidden="true" className="skies-bg-drift pointer-events-none absolute inset-[-2%] z-[1] overflow-hidden">
                   <img
                     src="https://raw.githubusercontent.com/swara2402/ui_new/main/src/assets/images/drive_m5_aurora_1798723129956.jpg"
                     alt=""
@@ -355,6 +359,7 @@ export default function App() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-[#070d1b]/62 via-[#0b1424]/12 to-[#050914]/18" />
                 </div>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] opacity-70" style={{ background: `radial-gradient(560px circle at ${50 + heroPointer.x * 18}% ${42 + heroPointer.y * 18}%, rgba(173,205,238,.13), transparent 68%)`, transition: "background 450ms ease-out" }} />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 31% 67%,rgba(190,211,255,.8),transparent),radial-gradient(1.5px 1.5px at 68% 17%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 88% 72%,rgba(210,225,255,.8),transparent),radial-gradient(1px 1px at 53% 84%,rgba(255,255,255,.65),transparent)' }} />
                 <div aria-hidden="true" className="pointer-events-none absolute -right-[12%] top-[-28%] h-[90%] w-[58%] rotate-[22deg] bg-gradient-to-b from-[#c7d9f4]/[.12] via-[#9bb5dc]/[.035] to-transparent blur-3xl" />
                 <div aria-hidden="true" className="pointer-events-none absolute left-[36%] top-[-15%] h-[88%] w-[13%] rotate-[19deg] bg-gradient-to-b from-white/[.10] via-white/[.025] to-transparent blur-2xl" />
