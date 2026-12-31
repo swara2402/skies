@@ -69,14 +69,18 @@ async function checkViewport(width, height, mobile) {
 }
 
 async function clickButtonByText(text) {
-  const found = await evaluate(`(() => {
+  const target = await waitFor(() => evaluate(`(() => {
     const button = [...document.querySelectorAll('button,[role="button"]')]
-      .find((item) => (item.innerText || item.getAttribute('aria-label') || '').includes(${JSON.stringify(text)}));
+      .find((item) => (item.innerText || item.textContent || item.getAttribute('aria-label') || '').trim().includes(${JSON.stringify(text)}));
     if (!button || button.disabled) return false;
-    button.click();
-    return true;
-  })()`);
-  if (!found) throw new Error(`Could not click enabled button: ${text}`);
+    const rect = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    if (rect.width < 2 || rect.height < 2 || style.visibility === 'hidden' || style.display === 'none') return false;
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  })()`), `visible enabled button: ${text}`, 10000);
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: target.x, y: target.y });
+  await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: target.x, y: target.y, button: 'left', clickCount: 1 });
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: target.x, y: target.y, button: 'left', clickCount: 1 });
 }
 
 async function main() {
