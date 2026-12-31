@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MailOpen, Music2, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, MailOpen, Music2, Pause, Play, RotateCcw } from 'lucide-react';
 import type { ChapterId, SkiesStoryData } from '../../types/story';
 import { ChapterChrome } from './ChapterChrome';
 
