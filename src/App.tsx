@@ -22,6 +22,7 @@ import { Chapter4Moon } from './components/chapters/Chapter4Moon';
 import { Chapter5Eclipse } from './components/chapters/Chapter5Eclipse';
 import { Chapter6Promises } from './components/chapters/Chapter6Promises';
 import { Chapter7Possibility } from './components/chapters/Chapter7Possibility';
+import { Chapter8Epilogue } from './components/chapters/Chapter8Epilogue';
 import { TransitionCurtain } from './components/TransitionCurtain';
 import { CHAPTERS } from './data/defaultStory';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -48,6 +49,7 @@ export default function App() {
   const [introVisible, setIntroVisible] = useState<boolean>(true);
   const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
   const [audioOn, setAudioOn] = useState<boolean>(false);
+  const [showEpilogue, setShowEpilogue] = useState<boolean>(false);
 
   // Parked landmarks get the clean view by default; the driver can reopen the dock.
   useEffect(() => {
@@ -118,6 +120,7 @@ export default function App() {
       transitionLockRef.current = true;
       setJourneyPhase('transitioning');
       setIntroVisible(false);
+      setShowEpilogue(false);
       audioEngine.setDucked(true);
       driveInputRef.current.forward = 0;
       driveInputRef.current.steer = 0;
@@ -163,6 +166,7 @@ export default function App() {
       setUnlockedThrough((current) => Math.max(current, (activeChapter + 1) as ChapterId) as ChapterId);
     }
     transitionLockRef.current = true;
+    setShowEpilogue(false);
     setJourneyPhase('transitioning');
     audioEngine.playSoftChime(329.63);
 
@@ -568,10 +572,21 @@ export default function App() {
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
         />
+      ) : activeChapter === 7 && showEpilogue ? (
+        <Chapter8Epilogue
+          onReturnToRoad={returnToRoad}
+          audioOn={audioOn}
+          onToggleAudio={toggleAudio}
+        />
       ) : (
         <Chapter7Possibility
           data={story.chapter7}
           onReturnToRoad={returnToRoad}
+          onContinueToEpilogue={() => {
+            audioEngine.playSoftChime(784);
+            setShowEpilogue(true);
+            setJourneyPhase('reading');
+          }}
           onOpenEditor={() => {}}
           audioOn={audioOn}
           onToggleAudio={toggleAudio}
