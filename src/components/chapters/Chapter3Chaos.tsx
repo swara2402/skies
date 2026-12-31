@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Heart, Orbit, Sparkles, Stars } from 'lucide-react';
+import { Heart, Orbit, Sparkles, Stars } from 'lucide-react';
 import { ChapterChrome } from './ChapterChrome';
 
 interface Chapter3ChaosProps {
@@ -99,12 +99,16 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
         .c3-float { animation:c3Float 6s ease-in-out infinite }
         .c3-line { animation:c3Text .7s cubic-bezier(.2,.75,.2,1) both }
         .c3-glass { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 55px rgba(0,0,0,.25); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px) }
-        .c3-side-left { box-shadow:inset 0 0 42px rgba(105,145,255,.035),0 18px 55px rgba(0,0,0,.25) }
-        .c3-side-right { box-shadow:inset 0 0 42px rgba(255,130,194,.035),0 18px 55px rgba(0,0,0,.25) }
+        .c3-side-left,.c3-side-right { box-shadow:none; background:transparent; border:0; }
+        .c3-planet { position:relative; width:clamp(42px,5vw,68px); height:clamp(42px,5vw,68px); border-radius:50%; isolation:isolate; }
+        .c3-planet::before { content:''; position:absolute; z-index:-1; width:155%; height:42%; left:-27%; top:30%; border:1px solid currentColor; border-radius:50%; transform:rotate(-24deg); box-shadow:0 0 12px currentColor,inset 0 0 8px currentColor; opacity:.8; }
+        .c3-planet::after { content:''; position:absolute; z-index:1; width:155%; height:42%; left:-27%; top:30%; border:2px solid currentColor; border-left-color:transparent; border-right-color:transparent; border-radius:50%; transform:rotate(-24deg); opacity:.72; }
         .c3-kicker { color:#d7b9f4; font-size:9px; letter-spacing:.25em; text-transform:uppercase; font-family:Inter,ui-sans-serif,system-ui,sans-serif }
         .c3-title { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; letter-spacing:-.045em; line-height:1.02 }
         .c3-point-text,.c3-scene button { font-family:Inter,ui-sans-serif,system-ui,sans-serif }
-        .c3-point { transform:translateY(12px); animation:c3Entry .72s cubic-bezier(.2,.75,.2,1) both; user-select:none; -webkit-user-select:none }
+        .c3-point { transform:translateY(12px); animation:c3Entry .72s cubic-bezier(.2,.75,.2,1) both; user-select:none; -webkit-user-select:none; border-bottom:1px solid rgba(207,190,255,.13); padding:10px 2px; display:flex; align-items:flex-start; gap:9px; text-align:left; }
+        .c3-point:last-child { border-bottom-color:transparent; }
+        .c3-point-text { flex:1; min-width:0; }
         .c3-orb { animation:c3OrbPulse 7s ease-in-out infinite; transition:transform 1.3s cubic-bezier(.2,.75,.2,1),opacity 1s ease }
         .c3-reveal-core { animation:c3Core 1.8s cubic-bezier(.2,.75,.2,1) both }
         .c3-cosmic-gif { position:absolute; inset:0; z-index:1; display:block; width:100%; height:100%; max-height:none; object-fit:cover; object-position:center top; border-radius:0; filter:saturate(1.12) contrast(1.04); transform:scale(1); transition:filter 1.5s ease, transform 1.8s ease; }
@@ -191,27 +195,27 @@ export function Chapter3Chaos({ onReturnToRoad, audioOn, onToggleAudio }: Chapte
 
           <div className="relative min-h-0 flex-1">
             <div className="c3-panel absolute inset-0 grid grid-cols-2 gap-2 sm:gap-5">
-              <article className="c3-side c3-side-left c3-card c3-glass flex min-h-0 flex-col rounded-[20px] p-2.5 text-center sm:rounded-[30px] sm:p-5">
-                <div className="c3-float mx-auto mb-1 h-7 w-7 rounded-full bg-gradient-to-br from-sky-100 via-indigo-500 to-blue-950 shadow-[0_0_30px_rgba(100,130,255,.6)] sm:mb-2 sm:h-11 sm:w-11" />
+              <article className="c3-side c3-side-left flex min-h-0 flex-col px-2 text-center sm:px-5">
+                <div className="c3-planet c3-float mx-auto mb-3 text-[#aebaff] bg-[radial-gradient(circle_at_32%_28%,#e8eaff_0%,#8a9cff_22%,#4c4ca8_56%,#171735_100%)] shadow-[0_0_28px_rgba(126,145,255,.62)]" />
                 <div className="c3-kicker text-blue-200">HIS UNIVERSE</div>
                 <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HIM.</h2>
                 <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
-                    <div key={index} className="c3-point rounded-xl border border-blue-200/10 bg-[rgba(255,255,255,.025)] px-2 py-2 sm:px-3 sm:py-2.5" style={{ animationDelay:`${index * 100}ms` }}>
-                      <span className="sr-only">Point {index + 1}. </span><p className="c3-point-text font-serif text-[11px] leading-snug text-blue-50 sm:text-base">{point.him}</p>
+                    <div key={index} className="c3-point" style={{ animationDelay:`${index * 100}ms` }}>
+                      <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#aebaff]" /><span className="sr-only">Point {index + 1}. </span><p className="c3-point-text font-serif text-[11px] leading-relaxed text-blue-50 sm:text-base">{point.him}</p>
                     </div>
                   ))}
                 </div>
               </article>
 
-              <article className="c3-side c3-side-right c3-card c3-glass flex min-h-0 flex-col rounded-[20px] p-2.5 text-center sm:rounded-[30px] sm:p-5">
-                <div className="c3-float mx-auto mb-1 h-7 w-7 rounded-full bg-gradient-to-br from-pink-100 via-fuchsia-500 to-purple-950 shadow-[0_0_30px_rgba(229,92,196,.6)] sm:mb-2 sm:h-11 sm:w-11" />
+              <article className="c3-side c3-side-right flex min-h-0 flex-col px-2 text-center sm:px-5">
+                <div className="c3-planet c3-float mx-auto mb-3 text-[#f6a8e2] bg-[radial-gradient(circle_at_32%_28%,#ffe5f6_0%,#e879cf_22%,#8c3f9d_56%,#25112f_100%)] shadow-[0_0_28px_rgba(235,105,208,.62)]" />
                 <div className="c3-kicker text-pink-200">HER UNIVERSE</div>
                 <h2 className="c3-title mb-2 mt-1 text-2xl text-white sm:mb-3 sm:text-4xl">HER.</h2>
                 <div className="c3-list flex min-h-0 flex-1 flex-col justify-start gap-2 overflow-y-auto quiet-scroll">
                   {pairs.slice(0, revealedCount).map((point, index) => (
-                    <div key={index} className="c3-point rounded-xl border border-pink-200/10 bg-[rgba(255,255,255,.025)] px-2 py-2 sm:px-3 sm:py-2.5" style={{ animationDelay:`${index * 100 + 110}ms` }}>
-                      <span className="sr-only">Point {index + 1}. </span><p className="c3-point-text font-serif text-[11px] leading-snug text-pink-50 sm:text-base">{point.her}</p>
+                    <div key={index} className="c3-point" style={{ animationDelay:`${index * 100 + 110}ms` }}>
+                      <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f2a5df]" /><span className="sr-only">Point {index + 1}. </span><p className="c3-point-text font-serif text-[11px] leading-relaxed text-pink-50 sm:text-base">{point.her}</p>
                     </div>
                   ))}
                 </div>
